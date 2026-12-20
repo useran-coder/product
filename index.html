@@ -30136,5 +30136,142 @@ if(watchable()){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
 })();
 </script>
+<script id="v1373-edithistory-split">
+/* ============================================================================
+   v137.3 제품 수정이력 IndexedDB 분리 — 2단계(저장소에서 제거)
+   저장(localStorage)에서만 _editHistory 를 떼어내고, 메모리(OV 전역)와 getItem 결과에는
+   그대로 붙여 돌려준다 → 앱의 읽기 25곳·동기화 payload·수정이력 모달 전부 무변경.
+   [안전 순서] 원본을 먼저 저장 → IndexedDB 기록 완료 확인 → 그때서야 localStorage 를 줄인다.
+   어느 시점에 창을 닫아도 이력은 localStorage 나 IndexedDB 중 최소 한 곳에 반드시 있다.
+   되돌리기: localStorage.setItem('dbfHistStage','1') 후 새로고침
+   ============================================================================ */
+(function(){
+  if(window.__dbfHistSplit) return; window.__dbfHistSplit=true;
+  var OV_KEY='dbfastec_cost_overrides_v2', DB='dbfastec_cost_history_v1372', STORE='hist';
+  function stage1(){ try{ return localStorage.getItem('dbfHistStage')==='1'; }catch(e){ return false; } }
+
+  var mem={}, ready=false, cacheRaw=null, cacheOut=null, lastErr=null;
+  function arr(x){ return Array.isArray(x)?x:[]; }
+  function sig(r){ return String((r&&r.at)||'')+'|'+String((r&&r.by)||'')+'|'+String((r&&r.summary)||''); }
+  function union(a,b){ var seen={},out=[]; arr(a).concat(arr(b)).forEach(function(r){ if(!r)return; var k=sig(r); if(seen[k])return; seen[k]=1; out.push(r); });
+    out.sort(function(x,y){ return (+y.at||0)-(+x.at||0); }); return out.slice(0,20); }
+
+  var nativeGet=localStorage.getItem.bind(localStorage);
+  var prevSet=localStorage.setItem.bind(localStorage);
+
+  function open(){ return new Promise(function(res,rej){
+      var rq=indexedDB.open(DB,1);
+      rq.onupgradeneeded=function(){ var d=rq.result; if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'pn'}); };
+      rq.onsuccess=function(){ res(rq.result); }; rq.onerror=function(){ rej(rq.error); };
+    }); }
+  /* IndexedDB 기록 — 트랜잭션 완료까지 기다린다 */
+  function persist(pns){
+    if(!pns.length) return Promise.resolve(true);
+    return open().then(function(d){ return new Promise(function(res,rej){
+      var t=d.transaction(STORE,'readwrite'), st=t.objectStore(STORE);
+      pns.forEach(function(pn){ var g=st.get(pn); g.onsuccess=function(){ var prev=(g.result&&g.result.h)||[]; st.put({pn:pn,h:union(mem[pn],prev),at:Date.now()}); }; });
+      t.oncomplete=function(){ res(true); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error); };
+    }); }).catch(function(e){ lastErr=e; try{ console.warn('[HISTSPLIT] IndexedDB 기록 실패 — 축소 보류',e); }catch(_){} return false; });
+  }
+
+  function splitOf(text){
+    var ov; try{ ov=JSON.parse(String(text==null?'{}':text)); }catch(e){ return null; }
+    if(!ov||typeof ov!=='object') return null;
+    var slim={}, touched=[];
+    Object.keys(ov).forEach(function(pn){
+      var o=ov[pn];
+      if(o&&typeof o==='object'&&arr(o._editHistory).length){
+        mem[pn]=union(o._editHistory,mem[pn]); touched.push(pn);
+        var c={}; for(var f in o){ if(f!=='_editHistory') c[f]=o[f]; } slim[pn]=c;
+      } else slim[pn]=o;
+    });
+    return {slim:slim, touched:touched};
+  }
+
+  /* 저장: 원본 그대로 먼저 쓰고, IndexedDB 기록이 끝난 뒤에만 줄인다 */
+  var shrinking=false;
+  localStorage.setItem=function(k,v){
+    var r=prevSet(k,v);
+    if(k!==OV_KEY||stage1()||shrinking) return r;
+    var sp=splitOf(v); if(!sp||!sp.touched.length){ cacheRaw=null; cacheOut=null; return r; }
+    persist(sp.touched).then(function(ok){
+      if(!ok) return;                               /* 기록 실패 시 원본 유지 — 손실 없음 */
+      if(nativeGet(OV_KEY)!==String(v==null?'':v)) return;   /* 그 사이 다른 저장이 있었으면 건너뜀 */
+      shrinking=true;
+      try{ prevSet(OV_KEY,JSON.stringify(sp.slim)); }catch(e){}
+      finally{ shrinking=false; }
+      cacheRaw=null; cacheOut=null;
+    });
+    return r;
+  };
+
+  /* 읽기: 저장값에 이력을 다시 붙여 돌려준다 (원문 기준 캐시) */
+  localStorage.getItem=function(k){
+    var raw=nativeGet(k);
+    if(k!==OV_KEY||!ready||raw==null) return raw;
+    if(raw===cacheRaw&&cacheOut!=null) return cacheOut;
+    var ov; try{ ov=JSON.parse(raw); }catch(e){ return raw; }
+    if(!ov||typeof ov!=='object') return raw;
+    var n=0;
+    Object.keys(mem).forEach(function(pn){ var h=mem[pn]; if(!arr(h).length) return;
+      var o=ov[pn]; if(!o||typeof o!=='object') o=ov[pn]={};
+      if(!arr(o._editHistory).length){ o._editHistory=h; n++; } });
+    cacheRaw=raw; cacheOut=n?JSON.stringify(ov):raw;
+    return cacheOut;
+  };
+
+  /* OV 전역 복원 — 동기화 payload·수정이력 모달이 OV 를 직접 읽는다 */
+  function hydrateGlobals(){
+    var tgt=null;
+    try{ if(typeof OV!=='undefined'&&OV&&typeof OV==='object') tgt=OV; }catch(e){}
+    if(!tgt){ try{ if(window.OV&&typeof window.OV==='object') tgt=window.OV; }catch(e){} }
+    if(!tgt) return 0;
+    var n=0;
+    Object.keys(mem).forEach(function(pn){ var h=mem[pn]; if(!arr(h).length) return;
+      var o=tgt[pn]; if(!o||typeof o!=='object') o=tgt[pn]={};
+      if(!arr(o._editHistory).length){ o._editHistory=h; n++; } });
+    return n;
+  }
+
+  function load(){
+    open().then(function(d){ return new Promise(function(res){
+        var g=d.transaction(STORE,'readonly').objectStore(STORE).getAll();
+        g.onsuccess=function(){ res(g.result||[]); }; g.onerror=function(){ res([]); };
+      }); })
+    .then(function(rows){
+      rows.forEach(function(r){ if(r&&r.pn&&arr(r.h).length) mem[r.pn]=r.h; });
+      var leftover=[];
+      try{ var cur=JSON.parse(nativeGet(OV_KEY)||'{}')||{};
+        Object.keys(cur).forEach(function(pn){ var h=cur[pn]&&cur[pn]._editHistory; if(arr(h).length){ mem[pn]=union(h,mem[pn]); leftover.push(pn); } });
+      }catch(e){}
+      ready=true; cacheRaw=null; cacheOut=null;
+      var n=hydrateGlobals();
+      if(!leftover.length||stage1()){ log(n); return; }
+      /* 아직 localStorage 에 남은 이력: IndexedDB 기록 확인 후에만 축소 */
+      return persist(leftover).then(function(ok){
+        if(!ok){ log(n); return; }
+        try{ var cur2=JSON.parse(nativeGet(OV_KEY)||'{}')||{}, slim={};
+          Object.keys(cur2).forEach(function(pn){ var o=cur2[pn];
+            if(o&&typeof o==='object'&&arr(o._editHistory).length){ var c={}; for(var f in o){ if(f!=='_editHistory') c[f]=o[f]; } slim[pn]=c; }
+            else slim[pn]=o; });
+          shrinking=true; prevSet(OV_KEY,JSON.stringify(slim)); shrinking=false;
+          cacheRaw=null; cacheOut=null;
+        }catch(e){ shrinking=false; }
+        log(n);
+      });
+    })
+    .catch(function(e){ lastErr=e; try{ console.warn('[HISTSPLIT] 적재 실패 — 분리하지 않음',e); }catch(_){} });
+  }
+  function log(n){ try{ console.log('[HISTSPLIT] 이력 '+Object.keys(mem).length+'제품 적재, OV 복원 '+n+'건, 저장소 '+Math.round((nativeGet(OV_KEY)||'').length/1024)+'KB'); }catch(e){} }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(load,1200); },{once:true});
+  else setTimeout(load,1200);
+  [4000,9000,20000].forEach(function(ms){ setTimeout(function(){ if(ready) hydrateGlobals(); },ms); });
+
+  window.dbfHistSplit={ ready:function(){ return ready; }, mem:function(){ return mem; }, error:function(){ return lastErr&&String(lastErr); },
+    status:function(){ return {ready:ready, products:Object.keys(mem).length, records:Object.keys(mem).reduce(function(a,k){ return a+mem[k].length; },0),
+      storedKB:Math.round((nativeGet(OV_KEY)||'').length/1024), hydratedKB:Math.round((localStorage.getItem(OV_KEY)||'').length/1024), stage:stage1()?1:2}; } };
+})();
+</script>
 </body>
 </html>
