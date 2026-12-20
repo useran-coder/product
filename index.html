@@ -30009,5 +30009,132 @@ if(watchable()){
 }
 })();
 </script>
+<script id="v1372-edithistory-idb">
+/* ============================================================================
+   v137.2 제품 수정이력(_editHistory) IndexedDB 분리 — 1단계(복제 전용)
+   목적: dbfastec_cost_overrides_v2 1,432KB 중 _editHistory 673KB 를 IndexedDB로 옮겨
+         localStorage(원본당 약 5MB) 압박과 동기화 공유블롭 크기를 줄인다.
+   1단계는 IndexedDB에 '복제'만 한다. localStorage 원본·동기화 형식 변경 없음 → 되돌릴 필요 없음.
+   2단계(전사 배포 확인 후)에서 localStorage/동기화 payload 에서 이력을 제거한다.
+   읽기 API: await window.dbfHist.get(pn) / window.dbfHist.all() / window.dbfHist.stats()
+   ============================================================================ */
+(function(){
+  if(window.dbfHist) return;
+  var OV_KEY='dbfastec_cost_overrides_v2';
+  var DB='dbfastec_cost_history_v1372', STORE='hist', VERSION=1;
+  var dbp=null;
+  function open(){
+    if(dbp) return dbp;
+    dbp=new Promise(function(res,rej){
+      var rq=indexedDB.open(DB,VERSION);
+      rq.onupgradeneeded=function(){ var d=rq.result; if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'pn'}); };
+      rq.onsuccess=function(){ res(rq.result); };
+      rq.onerror=function(){ rej(rq.error); };
+    });
+    return dbp;
+  }
+  function tx(mode){ return open().then(function(d){ return d.transaction(STORE,mode).objectStore(STORE); }); }
+  function req(r){ return new Promise(function(res,rej){ r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+
+  function ovRaw(){ try{ return localStorage.getItem(OV_KEY)||'{}'; }catch(e){ return '{}'; } }
+  function parse(t){ try{ return JSON.parse(t)||{}; }catch(e){ return {}; } }
+  function histOf(o){ return (o&&Array.isArray(o._editHistory))?o._editHistory:[]; }
+  /* 같은 기록 판정: 시각+작성자+요약. 합집합을 최신순으로, 앱 상한과 같은 20건 */
+  function sig(r){ return String((r&&r.at)||'')+'|'+String((r&&r.by)||'')+'|'+String((r&&r.summary)||''); }
+  function union(a,b){
+    var seen={}, out=[];
+    (a||[]).concat(b||[]).forEach(function(r){ if(!r) return; var k=sig(r); if(seen[k]) return; seen[k]=1; out.push(r); });
+    out.sort(function(x,y){ return (+y.at||0)-(+x.at||0); });
+    return out.slice(0,20);
+  }
+
+  var running=false, pending=false;
+  function mirror(){
+    if(running){ pending=true; return Promise.resolve(null); }
+    running=true;
+    var ov=parse(ovRaw()), pns=Object.keys(ov).filter(function(k){ return histOf(ov[k]).length; });
+    if(!pns.length){ running=false; return Promise.resolve({written:0,records:0}); }
+    return open().then(function(d){
+      return new Promise(function(res,rej){
+        var t=d.transaction(STORE,'readwrite'), st=t.objectStore(STORE), written=0, records=0;
+        pns.forEach(function(pn){
+          var local=histOf(ov[pn]);
+          var g=st.get(pn);
+          g.onsuccess=function(){
+            var prev=(g.result&&Array.isArray(g.result.h))?g.result.h:[];
+            var m=union(prev,local);
+            if(prev.length!==m.length||JSON.stringify(prev)!==JSON.stringify(m)){
+              st.put({pn:pn,h:m,at:Date.now()}); written++;
+            }
+            records+=m.length;
+          };
+        });
+        t.oncomplete=function(){ res({written:written,records:records,products:pns.length}); };
+        t.onerror=function(){ rej(t.error); };
+      });
+    }).then(function(r){
+      running=false;
+      if(pending){ pending=false; setTimeout(mirror,1500); }
+      return r;
+    }, function(e){ running=false; try{ console.warn('[HISTIDB] 복제 실패',e); }catch(_){} return null; });
+  }
+
+  /* 저장 가로채기: OV 저장 시 이력만 뒤늦게(디바운스) 복제. 저장 경로 자체는 건드리지 않는다. */
+  var t0=0;
+  try{
+    var prevSet=localStorage.setItem.bind(localStorage);
+    localStorage.setItem=function(k,v){
+      var r=prevSet(k,v);
+      if(k===OV_KEY){ clearTimeout(t0); t0=setTimeout(mirror,2000); }
+      return r;
+    };
+  }catch(e){ try{ console.warn('[HISTIDB] setItem 후킹 실패',e); }catch(_){} }
+
+  window.dbfHist={
+    /* 한 제품의 이력 — IndexedDB ∪ localStorage (2단계 전환 후에도 그대로 동작) */
+    get:function(pn){
+      pn=String(pn==null?'':pn);
+      var local=histOf(parse(ovRaw())[pn]);
+      return tx('readonly').then(function(st){ return req(st.get(pn)); })
+        .then(function(rec){ return union(rec&&rec.h, local); })
+        .catch(function(){ return local; });
+    },
+    all:function(){
+      var ov=parse(ovRaw());
+      return tx('readonly').then(function(st){ return req(st.getAll()); })
+        .then(function(rows){
+          var out={};
+          (rows||[]).forEach(function(r){ if(r&&r.pn) out[r.pn]=r.h||[]; });
+          Object.keys(ov).forEach(function(pn){ var l=histOf(ov[pn]); if(l.length) out[pn]=union(out[pn],l); });
+          return out;
+        })
+        .catch(function(){ var out={}; Object.keys(ov).forEach(function(pn){ var l=histOf(ov[pn]); if(l.length) out[pn]=l; }); return out; });
+    },
+    stats:function(){
+      var raw=ovRaw(), ov=parse(raw), hb=0, hn=0;
+      Object.keys(ov).forEach(function(pn){ var h=histOf(ov[pn]); if(h.length){ hn+=h.length; hb+=JSON.stringify(h).length; } });
+      return tx('readonly').then(function(st){ return req(st.getAll()); }).then(function(rows){
+        var idbN=0; (rows||[]).forEach(function(r){ idbN+=(r&&r.h?r.h.length:0); });
+        return {ovKB:Math.round(raw.length/1024), historyKB:Math.round(hb/1024), historyRecordsLS:hn,
+                historyRecordsIDB:idbN, idbProducts:(rows||[]).length, stage:1};
+      });
+    },
+    mirror:mirror,
+    /* 백업 내려받기 — 사용자가 직접 부를 때만 실행 */
+    backup:function(){
+      return window.dbfHist.all().then(function(o){
+        var blob=new Blob([JSON.stringify({at:new Date().toISOString(),key:'dbfastec_cost_overrides_v2._editHistory',data:o},null,1)],{type:'application/json'});
+        var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download='cost_edit_history_backup.json'; document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} },2000);
+        return Object.keys(o).length;
+      });
+    }
+  };
+
+  function boot(){ setTimeout(mirror,4000); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
+})();
+</script>
 </body>
 </html>
