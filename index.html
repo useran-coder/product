@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script>window.APP_BUILD='v1381';</script>
+<script>window.APP_BUILD='v1382';</script>
 <script id="v1350-ls-read-cache">
 /* 같은 저장자료(수백 KB~1.5MB)를 제품 901개마다 다시 풀어 읽어 화면이 멈추던 것 방지.
    __lsr(키,기본값) = 읽기 전용 공용 객체. 받은 쪽에서 고치지 말 것(고칠 때는 각 블록의 read 사용) */
@@ -160,17 +160,17 @@ html.dbf-main-ready #dbfFullPageLoader{opacity:0!important;visibility:hidden!imp
   },15000);
 })();
 </script>
-<title>제품별 제조원가 통합관리 v138.1 | (주)동방파스텍</title>
+<title>제품별 제조원가 통합관리 v138.2 | (주)동방파스텍</title>
 <style id="v1336-version-first-paint-lock-style">
 /* 로딩 중 누적 구버전 스크립트가 버전 문구를 순차 변경해도 화면에는 최종 버전만 표시 */
 html body header #bomUserVersionWrap #bomAppVer{font-size:12px!important;white-space:nowrap!important}
-html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.1'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
+html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.2'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
 </style>
 <script id="v1336-browser-title-first-lock-script">
 (function(){
   'use strict';
-  var FINAL_VERSION='v138.1';
-  var FINAL_TITLE='제품별 제조원가 통합관리 v138.1 | (주)동방파스텍';
+  var FINAL_VERSION='v138.2';
+  var FINAL_TITLE='제품별 제조원가 통합관리 v138.2 | (주)동방파스텍';
   window.__DBF_FINAL_VERSION=FINAL_VERSION;
   window.__DBF_FINAL_TITLE=FINAL_TITLE;
   window.__dbfBlockedTitleWrites=0;
@@ -1863,12 +1863,12 @@ header .tabs #tab-dashboard.on{
 <button hidden id="salesImportBtn" onclick="document.getElementById('salesExcelInput').click()" title="거래처·제품·공용/전용/비규격 구분을 불러옵니다" type="button">📥 매출 엑셀</button>
 <button id="bomEditLogBtn" onclick="if(window.openBomEditLog){window.openBomEditLog()}" title="BOM 프로그램 수정이력" type="button">🕘 수정이력</button>
 <button id="bomSyncBtn" onclick="if(window.bomSyncSave){window.bomSyncSave(false)}" title="현재 변경사항을 구글시트에 즉시 저장·병합" type="button"><span class="sync-main">🔄 동기화</span><span class="sync-time"> · 미실행</span></button>
-<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.1</span></span>
+<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.2</span></span>
 <script id="v1336-visible-version-first-lock-script">
 (function(){
   'use strict';
   var el=document.getElementById('bomAppVer');if(!el)return;
-  var FIXED='버전 v138.1';
+  var FIXED='버전 v138.2';
   var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   if(!desc||!desc.get||!desc.set)return;
   try{
@@ -1878,7 +1878,7 @@ header .tabs #tab-dashboard.on{
       get:function(){return desc.get.call(el)},
       set:function(v){if(String(v||'')!==FIXED)window.__dbfBlockedVersionWrites=(window.__dbfBlockedVersionWrites||0)+1;return FIXED}
     });
-    el.setAttribute('data-version-locked','v138.1');
+    el.setAttribute('data-version-locked','v138.2');
   }catch(e){}
 })();
 </script>
@@ -2700,7 +2700,7 @@ function renderPrice(){
       <td><select class="p-mode" onchange="onPriceChange()">
         <option value="time"${!isFlat?' selected':''}>시간기준</option>
         <option value="flat"${isFlat?' selected':''}>정액</option></select></td>
-      <td class="num"><input class="p-rate" value="${esc(Math.round(num(pr.rate)*3600))}" inputmode="numeric" oninput="onPriceChange()" ${isFlat?'disabled':''} title="시간당 임율(원/시간)"></td>
+      <td class="num"><input class="p-rate" value="${esc(window.__wageR(pr.rate))}" inputmode="numeric" oninput="onPriceChange()" ${isFlat?'disabled':''} title="시간당 임율(원/시간)"></td>
       <td class="num"><input class="p-flat" value="${esc(pr.flat)}" inputmode="decimal" oninput="onPriceChange()" ${!isFlat?'disabled':''}></td>
       <td class="num muted">${used?f1(avgst):'-'}</td>
       <td class="num strong p-ex">${won(ex)}</td>
@@ -3970,8 +3970,8 @@ else document.addEventListener('DOMContentLoaded',initApp,{once:true});
   function byId(id){return document.getElementById(id);} 
   function escH(v){return (typeof esc==='function'?esc(v):String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]||c;}));}
   function products(){return (typeof PRODUCTS!=='undefined'&&PRODUCTS)?PRODUCTS:[];}
-  function loadD(){if(DRAW_CACHE!==null)return DRAW_CACHE;try{DRAW_CACHE=JSON.parse(localStorage.getItem(LS_DRAW)||'{}')||{};}catch(e){DRAW_CACHE={};}return DRAW_CACHE;}
-  window.invalidateDrawingCacheV81=function(){DRAW_CACHE=null;return loadD();};
+  var DRAW_EMPTY={};function loadD(){var v=window.__lsr(LS_DRAW,null);if(v&&typeof v==='object'){DRAW_EMPTY={};return v}return DRAW_EMPTY;}
+  window.invalidateDrawingCacheV81=function(){return loadD();};
   function saveD(){localStorage.setItem(LS_DRAW,JSON.stringify(loadD()||{}));}
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function productByPn(pn){return window.__pOf(products(),pn);}
@@ -3987,7 +3987,7 @@ else document.addEventListener('DOMContentLoaded',initApp,{once:true});
   function usageOf(p){var r=rec(p)||{},u=String(r.usage||'').trim(),cats=['공용품','전용품','레이저','내부보강','기타'],item=String((p&&p.item)||'').trim();if(u==='비규격')u='기타';if(r.usageManual===true&&cats.indexOf(u)>-1)return u;if(/\(L\)/i.test(item))return '레이저';if(/상하보강|이너프레임/i.test(item))return '내부보강';if(u==='전용품')return '전용품';if(u==='기타')return '기타';return '공용품';}
   function customerOf(p){return String(rec(p).customer||'').trim();}
   function usageChip(p){var u=usageOf(p),c=customerOf(p),cl=u==='전용품'?'dedicated':u==='레이저'?'laser':u==='내부보강'?'internal':'common',tx=u==='전용품'?'전용':u==='레이저'?'레이저':u==='내부보강'?'내부보강':'공용';return '<span class="usage-chip '+cl+'">'+tx+'</span>'+(u==='전용품'&&c?'<span class="usage-customer" title="'+escH(c)+'">'+escH(c)+'</span>':'');}
-  function drawButton(p){var h=hasDrawing(p),idx=products().indexOf(p);return '<button class="draw-toggle '+(h?'has':'none')+'" type="button" title="클릭하면 도면 있음/없음 전환" onclick="toggleDrawing(event,'+idx+')">'+(h?'있음':'없음')+'</button>';}
+  function drawButton(p){var h=hasDrawing(p),idx=products().indexOf(p);return '<button class="draw-toggle '+(h?'has':'none')+'" type="button" title="도면 파일(DWG·PDF)을 올리면 있음으로 자동 표시" onclick="toggleDrawing(event,'+idx+')">'+(h?'있음':'없음')+'</button>';}
   function statDraw(list){var total=list.length,has=0;list.forEach(function(p){if(hasDrawing(p))has++;});return {total:total,has:has,none:total-has,rate:total?has/total*100:0};}
   function statUsage(list){var total=list.length,common=0,ded=0,nonstd=0,customers={};list.forEach(function(p){var u=usageOf(p);if(u==='전용품'){ded++;customers[customerOf(p)||'업체 미지정']=1;}else if(u==='비규격')nonstd++;else common++;});return {total:total,common:common,ded:ded,nonstd:nonstd,commonRate:total?common/total*100:0,dedRate:total?ded/total*100:0,nonstdRate:total?nonstd/total*100:0,customerCount:Object.keys(customers).length};}
   function getVals(id){if(typeof window.isMultiFilterAll==='function'&&typeof window.getMultiFilterValues==='function'&&!window.isMultiFilterAll(id))return window.getMultiFilterValues(id)||[];var e=byId(id);return e&&e.value?[e.value]:[];}
@@ -4054,7 +4054,7 @@ else document.addEventListener('DOMContentLoaded',initApp,{once:true});
   var oldClear=window.clearF;window.clearF=function(){if(oldClear)oldClear();['f-draw','f-usage'].forEach(function(id){var e=byId(id);if(e)e.value='';});if(typeof resetViewLimit==='function')resetViewLimit();renderCost(false);};
   var oldExportJson=window.exportJson;window.exportJson=function(){var blob=new Blob([JSON.stringify({products:products(),prices:PRICES,base:BASE,overrides:OV,userBom:USER_BOM,drawings:loadD()},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Dongbang_Cost_Backup.json';a.click();URL.revokeObjectURL(a.href);if(typeof toast==='function')toast('백업 저장 완료');};
   window.shareData=async function(){var blob=new Blob([JSON.stringify({products:products(),prices:PRICES,base:BASE,overrides:OV,userBom:USER_BOM,drawings:loadD()})],{type:'application/json'});var file=new File([blob],'Dongbang_Cost_Backup.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'제품별 제조원가',text:'(주)동방파스텍 제품별 제조원가 데이터'});return;}catch(e){}}exportJson();};
-  window.importJson=function(ev){var f=ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(e){try{var d=JSON.parse(e.target.result);if(Array.isArray(d)){if(!confirm('제품 '+d.length+'건을 불러옵니다. 기존 제품목록을 교체할까요?'))return;PRODUCTS=d;saveProd();PRICES=seedPrices(PRICES);localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));}else if(d.products){if(!confirm('원가 백업을 불러옵니다. 현재 데이터를 덮어쓸까요?'))return;PRODUCTS=d.products;PRICES=d.prices||seedPrices();BASE=d.base||Object.assign({},DEFAULT_BASE);OV=d.overrides||{};USER_BOM=d.userBom||{};DRAW_CACHE=d.drawings||{};saveProd();localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));localStorage.setItem(LS_BASE,JSON.stringify(BASE));saveOV();saveUserBom();saveD();}else throw 0;buildFilters();renderCost();if(typeof renderPrice==='function')renderPrice();if(typeof renderBase==='function')renderBase();refreshOpenPage();if(typeof toast==='function')toast('불러오기 완료');}catch(err){if(typeof toast==='function')toast('올바른 파일이 아닙니다');}};rd.readAsText(f);ev.target.value='';};
+  window.importJson=function(ev){var f=ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(e){try{var d=JSON.parse(e.target.result);if(Array.isArray(d)){if(!confirm('제품 '+d.length+'건을 불러옵니다. 기존 제품목록을 교체할까요?'))return;PRODUCTS=d;saveProd();PRICES=seedPrices(PRICES);localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));}else if(d.products){if(!confirm('원가 백업을 불러옵니다. 현재 데이터를 덮어쓸까요?'))return;PRODUCTS=d.products;PRICES=d.prices||seedPrices();BASE=d.base||Object.assign({},DEFAULT_BASE);OV=d.overrides||{};USER_BOM=d.userBom||{};localStorage.setItem(LS_DRAW,JSON.stringify(d.drawings||{}));saveProd();localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));localStorage.setItem(LS_BASE,JSON.stringify(BASE));saveOV();saveUserBom();saveD();}else throw 0;buildFilters();renderCost();if(typeof renderPrice==='function')renderPrice();if(typeof renderBase==='function')renderBase();refreshOpenPage();if(typeof toast==='function')toast('불러오기 완료');}catch(err){if(typeof toast==='function')toast('올바른 파일이 아닙니다');}};rd.readAsText(f);ev.target.value='';};
   window.resetAll=function(){if(!confirm('제품·단가표·기준값·개별수정·BOM·도면 정보를 모두 초기화합니다. 진행할까요?'))return;[LS_PROD,LS_PRICE,LS_BASE,LS_OV,LS_USER_BOM,LS_DRAW].forEach(function(k){localStorage.removeItem(k);});DRAW_CACHE=null;load();buildFilters();renderCost();if(typeof renderPrice==='function')renderPrice();if(typeof renderBase==='function')renderBase();if(typeof toast==='function')toast('전체 초기화 완료');};
   window.exportXlsx=async function(){if(typeof XLSX==='undefined'&&typeof ensureXlsxLib==='function'){try{await ensureXlsxLib();}catch(e){if(oldExportXlsx)return oldExportXlsx();}}if(typeof XLSX==='undefined'){alert('엑셀 저장용 라이브러리를 불러오지 못했습니다.');return;}var wb=XLSX.utils.book_new();var head=['품번','품목','규격','공정수','전체공정','도면','도면번호','개정','담당','최종수정일','관리상태','공용/전용/비규격','특정업체','재료비','가공비','제조경비','제조원가','판매가참고','개별수정'];var rows=[head];products().forEach(function(p){var c=calc(p),r=rec(p);rows.push([p.pn,p.item,p.spec,(p.steps||[]).length,(p.steps||[]).map(function(s){return s.proc;}).join(' › '),r.has?'있음':'없음',r.docNo||'',r.rev||'',r.owner||'',r.date||'',r.status||'',usageOf(p),r.customer||'',Math.round(c.mat),Math.round(c.proc),Math.round(c.ovh),Math.round(c.withDef),Math.round(c.sale),c.custom?'Y':'']);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'제품별제조원가');var gr=[['품목군','제품수','도면있음','도면없음','도면보유율','공용품','전용품','비규격','비규격비중']];groupRows().forEach(function(g){gr.push([g.item,g.total,g.has,g.none,g.total?Number((g.has/g.total*100).toFixed(1)):0,g.common,g.ded,g.nonstd,g.total?Number((g.nonstd/g.total*100).toFixed(1)):0]);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(gr),'품목군분석');var ow=[['담당자','제품수','도면있음','도면없음','보유율','개정필요']];ownerRows().forEach(function(o){ow.push([o.owner,o.total,o.has,o.none,o.total?Number((o.has/o.total*100).toFixed(1)):0,o.revNeed]);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ow),'담당자별도면');var us=[['구분','제품수','비중']];var st=statUsage(products());us.push(['공용품',st.common,st.commonRate.toFixed(1)+'%']);us.push(['전용품',st.ded,st.dedRate.toFixed(1)+'%']);us.push(['비규격',st.nonstd,st.nonstdRate.toFixed(1)+'%']);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(us),'공용전용비규격비중');var d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');XLSX.writeFile(wb,'Dongbang_Mfg_Cost_Drawing_Lite_'+ymd+'.xlsx');if(typeof toast==='function')toast('엑셀 파일이 저장되었습니다');};
   function initLight(){ensureDom();loadD();buildDrawingFilter();buildUsageFilter();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLight,{once:true});else initLight();
@@ -5159,7 +5159,8 @@ header .tabs button{min-width:132px;flex:1 0 auto}
     {k:'CR',n:'CR',desc:'냉연강판',d:7.85,p:1300},
     {k:'STS201',n:'STS201',desc:'스테인리스 201',d:7.93,p:1400},
     {k:'STS304',n:'STS304',desc:'스테인리스 304',d:7.93,p:3800},
-    {k:'STS430',n:'STS430',desc:'스테인리스 430',d:7.70,p:1600}
+    {k:'STS430BEAD',n:'STS430 BEAD',desc:'스테인리스 430 BEAD',d:7.70,p:1600},
+    {k:'STS430',n:'STS430',desc:'스테인리스 430 H/L',d:7.70,p:1600}
   ];
   var DEFAULT_PRESS_TONS=[{ton:300,charge:24000,spm:25},{ton:250,charge:21000,spm:30},{ton:200,charge:18000,spm:35},{ton:160,charge:15000,spm:40},{ton:80,charge:11000,spm:50},{ton:45,charge:8000,spm:60}];
   var DEFAULT_LASER_RATES=[{t:5,p:.45},{t:3.2,p:.35},{t:3,p:.35},{t:2.3,p:.32},{t:1.6,p:.30},{t:1.2,p:.28},{t:.8,p:.25}];
@@ -5185,7 +5186,8 @@ header .tabs button{min-width:132px;flex:1 0 auto}
   function materialByKey(k){return COST_MATERIALS.find(function(m){return m.k===k;})||COST_MATERIALS[0];}
   function gradePrice(k){var m=materialByKey(k);return num((BASE.materialPrices||{})[m.k]||BASE.matkg||m.p);}
   function gradeDensity(k){var m=materialByKey(k);return num((BASE.materialDensities||{})[m.k]||m.d);}
-  function inferAllowance(steps){var s=(steps||[]).map(function(x){return (x.proc||'')+' '+(x.equip||'');}).join(' ').toLowerCase();if(/laser|레이저/.test(s))return'laser';if(/press|프레스|타발|펀칭/.test(s))return'press';return'none';}
+  window.gradeDensity=gradeDensity;window.__wageR=function(r){var v=(Number(r)||0)*3600,t=Math.round(v/10)*10;return Math.abs(v-t)<2.5?t:Math.round(v)};window.gradePrice=gradePrice;
+  function inferAllowance(steps){var s=(steps||[]).map(function(x){return (x.proc||'')+' '+(x.equip||'');}).join(' ').toLowerCase();if(/laser|레이저/.test(s))return'laser';if(/press|프레스|타발|펀칭|블랭킹|블랭크|피어싱|blank|pierc/.test(s))return'press';return'none';}
   function allowanceValues(kind,sw,sl){
     if(kind==='press')return{sw:num(BASE.pressScrapW),sl:num(BASE.pressScrapL)};
     if(kind==='laser')return{sw:num(BASE.laserScrapW),sl:num(BASE.laserScrapL)};
@@ -5211,8 +5213,8 @@ header .tabs button{min-width:132px;flex:1 0 auto}
   window.setModalMaterialMode=function(mode){modalMatMode=mode||'dimension';document.querySelectorAll('.m-dimension').forEach(function(e){e.classList.toggle('hidden',modalMatMode!=='dimension');});document.querySelectorAll('.m-direct').forEach(function(e){e.classList.toggle('hidden',modalMatMode!=='direct');});if($('m-mode-dim'))$('m-mode-dim').classList.toggle('on',modalMatMode==='dimension');if($('m-mode-direct'))$('m-mode-direct').classList.toggle('on',modalMatMode==='direct');recalcModal();};
   window.modalGradeChange=function(){var g=val('m-grade');setVal('m-density',gradeDensity(g));if($('m-matkg'))$('m-matkg').placeholder=gradePrice(g);};
   window.modalAllowanceChange=function(){var a=val('m-allow'),steps=readModalSteps().steps,res=a==='auto'?inferAllowance(steps):a,av=allowanceValues(res,val('m-scrapw'),val('m-scrapl'));var custom=a==='custom';if(!custom){setVal('m-scrapw',av.sw);setVal('m-scrapl',av.sl);}if($('m-scrapw'))$('m-scrapw').readOnly=!custom;if($('m-scrapl'))$('m-scrapl').readOnly=!custom;};
-  function modalMaterial(){return{mode:modalMatMode,grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),recoverWeight:val('m-recoverw')};}
-  openDetail=function(idx){curIdx=idx;var p=PRODUCTS[idx],ov=OV[p.pn]||{},md=ov.material||{};$('m-title').textContent=(p.item||'')+'  ·  '+(p.pn||'');$('m-sub').textContent=p.spec||'';$('stepbody').innerHTML=(p.steps||[]).map(function(s,i){return detailRow(s,i,(ov.steps&&ov.steps[i]!=null)?ov.steps[i]:'');}).join('');fillGradeSelect('m-grade',md.grade||'EGI');modalMatMode=md.mode||((ov.matw!=null&&ov.matw!=='')?'direct':'dimension');setVal('m-density',md.density!==undefined?md.density:gradeDensity(md.grade||'EGI'));setVal('m-matkg',ov.matkg!==undefined?ov.matkg:(md.unitPrice||''));setVal('m-recoverw',md.recoverWeight||'');setVal('m-thickness',md.thickness||'');setVal('m-width',md.width||'');setVal('m-length',md.length||'');setVal('m-useqty',md.qty||1);setVal('m-allow',md.allow||'auto');setVal('m-scrapw',md.scrapW||'');setVal('m-scrapl',md.scrapL||'');setVal('m-matw',ov.matw!==undefined?ov.matw:(md.weight||''));setVal('m-ovh',ov.ovh??'');setVal('m-profit',ov.profit??'');setModalMaterialMode(modalMatMode);modalGradeChange();modalAllowanceChange();renumSteps();recalcModal();$('overlay').classList.remove('hidden');};
+  function modalMaterial(){return{laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMatMode,grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),recoverWeight:val('m-recoverw')};}
+  openDetail=function(idx){curIdx=idx;var p=PRODUCTS[idx],ov=OV[p.pn]||{},md=ov.material||{};$('m-title').textContent=(p.item||'')+'  ·  '+(p.pn||'');$('m-sub').textContent=p.spec||'';$('stepbody').innerHTML=(p.steps||[]).map(function(s,i){return detailRow(s,i,(ov.steps&&ov.steps[i]!=null)?ov.steps[i]:'');}).join('');fillGradeSelect('m-grade',md.grade||'EGI');modalMatMode=md.mode||((ov.matw!=null&&ov.matw!=='')?'direct':'dimension');setVal('m-density',(md.density!=null&&md.density!=='')?md.density:gradeDensity(md.grade||'EGI'));setVal('m-matkg',ov.matkg!==undefined?ov.matkg:(md.unitPrice||''));setVal('m-recoverw',md.recoverWeight||'');setVal('m-thickness',md.thickness||'');setVal('m-width',md.width||'');setVal('m-length',md.length||'');setVal('m-useqty',md.qty||1);setVal('m-allow',md.allow||'auto');setVal('m-scrapw',md.scrapW||'');setVal('m-scrapl',md.scrapL||'');setVal('m-matw',ov.matw!==undefined?ov.matw:(md.weight||''));setVal('m-ovh',ov.ovh??'');setVal('m-profit',ov.profit??'');setModalMaterialMode(modalMatMode);modalGradeChange();modalAllowanceChange();renumSteps();recalcModal();$('overlay').classList.remove('hidden');};
   window.__dbfCoreOpenDetail=openDetail;
   recalcModal=function(){if(curIdx==null)return;var rs=readModalSteps(),steps=rs.steps,ovs=rs.ovs;var md=modalMaterial();var ov={steps:ovs,material:md,matw:modalMatMode==='direct'?val('m-matw'):'',matkg:val('m-matkg'),ovh:val('m-ovh'),profit:val('m-profit')};document.querySelectorAll('#stepbody tr').forEach(function(tr,j){var pr=priceOf(steps[j].proc);tr.querySelector('.d-mode').textContent=pr.mode==='flat'?'정액':'시간기준';var bv=baseStepCost(steps[j]);tr.querySelector('.d-base').textContent=won(bv);tr.querySelector('.stepov').placeholder=won(bv);});var c=computeCost(steps,ov),m=c.material;$('m-procsum').textContent=won(c.proc);$('ph-matkg').textContent='강종 기준 '+won(gradePrice(m.grade))+'원/kg';$('ph-ovh').textContent='기준값 '+f1(BASE.ovh)+'%';$('ph-profit').textContent='기준값 '+f1(BASE.profit)+'%';$('m-matkg').placeholder=gradePrice(m.grade);$('m-ovh').placeholder=BASE.ovh;$('m-profit').placeholder=BASE.profit;if($('m-material-result'))$('m-material-result').innerHTML='<div class="mr"><span class="k">적용 치수</span><span class="v">'+(m.mode==='direct'?'직접 중량':f1(m.calcW)+' × '+f1(m.calcL)+' mm')+'</span></div><div class="mr"><span class="k">소재 1매 중량</span><span class="v">'+m.one.toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg</span></div><div class="mr"><span class="k">제품당 총중량</span><span class="v">'+m.weight.toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg</span></div><div class="mr"><span class="k">재료비(차감 전)</span><span class="v">'+won(m.gross)+' 원</span></div><div class="mr total"><span class="k">순 재료비</span><span class="v">'+won(m.net)+' 원</span></div>';$('m-summary').innerHTML='<div class="srow"><span class="lab">재료비 ('+m.grade+' · '+m.weight.toLocaleString('ko-KR',{maximumFractionDigits:4})+'kg × '+won(m.unit)+'원)</span><span class="val">'+won(c.mat)+' 원</span></div>'+(m.scrapCredit>0?'<div class="srow"><span class="lab">스크랩 회수 차감 ('+m.recoverW+'kg × '+won(m.recoverPrice)+'원)</span><span class="val" style="color:#1e9e5a">− '+won(m.scrapCredit)+' 원</span></div>':'')+'<div class="srow"><span class="lab">가공비</span><span class="val">'+won(c.proc)+' 원</span></div><div class="srow"><span class="lab">제조경비 ('+f1(c.ovhR)+'%)</span><span class="val">'+won(c.ovh)+' 원</span></div><div class="srow"><span class="lab">소계</span><span class="val">'+won(c.base)+' 원</span></div><div class="srow"><span class="lab">불량반영 ('+f1(BASE.defect)+'%)</span><span class="val">'+won(c.withDef)+' 원</span></div><div class="srow total"><span class="lab">제조원가 (개당)</span><span class="val">'+won(c.withDef)+' 원</span></div><div class="srow saleline"><span class="lab">판매가 참고 (이윤 '+f1(c.profR)+'%)</span><span class="val">'+won(c.sale)+' 원</span></div>';};
   saveProduct=function(){var p=PRODUCTS[curIdx],rs=readModalSteps(),steps=rs.steps,ovs=rs.ovs,clean=steps.filter(function(s){return s.proc||s.st!=='';}),newOV={},j2=0;steps.forEach(function(s,j){if(s.proc||s.st!==''){if(ovs[j]!=null)newOV[j2]=ovs[j];j2++;}});p.steps=clean;var md=modalMaterial(),temp={material:md,matw:modalMatMode==='direct'?val('m-matw'):'',matkg:val('m-matkg')};var cm=calculateMaterial(clean,temp);var ovh=val('m-ovh'),profit=val('m-profit'),hasMat=md.grade!=='EGI'||num(md.thickness)>0||num(md.width)>0||num(md.length)>0||num(md.recoverWeight)>0||modalMatMode==='direct'&&num(val('m-matw'))>0||val('m-matkg')!=='';var hasAny=Object.keys(newOV).length||hasMat||ovh||profit;if(hasAny)OV[p.pn]={steps:newOV,material:md,matw:modalMatMode==='direct'?val('m-matw'):cm.weight,matkg:val('m-matkg'),ovh:ovh,profit:profit};else delete OV[p.pn];PRICES=seedPrices(PRICES);localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));saveProd();saveOV();buildFilters();renderCost();closeModal();toast('재료 속성과 제조원가가 저장되었습니다');};
@@ -5524,7 +5526,7 @@ header .tabs button{min-width:132px;flex:1 0 auto}
   };
   window.quickAddStep=function(){QUICK_STEPS.push({proc:'',st:'',qty:1,override:''});renderQuickSteps();quickCalc();setTimeout(function(){var rows=document.querySelectorAll('#qk-stepbody tr'),tr=rows[rows.length-1];if(tr){tr.scrollIntoView({block:'nearest',behavior:'smooth'});var inp=tr.querySelector('.qk-proc');if(inp)inp.focus();}},30);};
   window.quickDeleteStep=function(i){QUICK_STEPS.splice(i,1);renderQuickSteps();quickCalc();};
-  window.quickLoadProduct=function(){var idx=quickGet('qk-product'),p=idx===''?null:PRODUCTS[+idx],ov=p?(OV[p.pn]||{}):{},md=ov.material||{};quickSet('qk-name',p?(p.item+' · '+p.pn):'');QUICK_STEPS=p?(p.steps||[]).map(function(s,i){var pr=priceOf(s.proc||'');var q=(s.qty!=null&&s.qty!=='')?s.qty:((pr.mode==='flat'&&pr.factor!=null)?pr.factor:1);return{proc:s.proc,st:s.st,qty:q,override:(ov.steps&&ov.steps[i]!=null)?ov.steps[i]:'',source:s};}):[{proc:'',st:'',qty:1,override:''}];fillGradeSelect('qk-grade',md.grade||'EGI');quickSet('qk-matmode',md.mode||((ov.matw!=null&&ov.matw!=='')?'direct':'dimension'));quickSet('qk-density',md.density!==undefined?md.density:gradeDensity(md.grade||'EGI'));quickSet('qk-matkg',ov.matkg!==undefined?ov.matkg:(md.unitPrice||''));quickSet('qk-t',md.thickness||'');quickSet('qk-w',md.width||'');quickSet('qk-l',md.length||'');quickSet('qk-useqty',md.qty||1);quickSet('qk-allow',md.allow||'auto');quickSet('qk-sw',md.scrapW||'');quickSet('qk-sl',md.scrapL||'');quickSet('qk-matw',ov.matw||md.weight||'');quickSet('qk-recoverw',md.recoverWeight||0);quickSet('qk-ovh',ov.ovh!==undefined?ov.ovh:BASE.ovh);quickSet('qk-defect',BASE.defect);quickSet('qk-profit',ov.profit!==undefined?ov.profit:BASE.profit);quickMaterialMode();quickGradeChange();quickAllowanceChange();renderQuickSteps();quickCalc();};
+  window.quickLoadProduct=function(){var idx=quickGet('qk-product'),p=idx===''?null:PRODUCTS[+idx],ov=p?(OV[p.pn]||{}):{},md=ov.material||{};quickSet('qk-name',p?(p.item+' · '+p.pn):'');QUICK_STEPS=p?(p.steps||[]).map(function(s,i){var pr=priceOf(s.proc||'');var q=(s.qty!=null&&s.qty!=='')?s.qty:((pr.mode==='flat'&&pr.factor!=null)?pr.factor:1);return{proc:s.proc,st:s.st,qty:q,override:(ov.steps&&ov.steps[i]!=null)?ov.steps[i]:'',source:s};}):[{proc:'',st:'',qty:1,override:''}];fillGradeSelect('qk-grade',md.grade||'EGI');quickSet('qk-matmode',md.mode||((ov.matw!=null&&ov.matw!=='')?'direct':'dimension'));quickSet('qk-density',(md.density!=null&&md.density!=='')?md.density:gradeDensity(md.grade||'EGI'));quickSet('qk-matkg',ov.matkg!==undefined?ov.matkg:(md.unitPrice||''));quickSet('qk-t',md.thickness||'');quickSet('qk-w',md.width||'');quickSet('qk-l',md.length||'');quickSet('qk-useqty',md.qty||1);quickSet('qk-allow',md.allow||'auto');quickSet('qk-sw',md.scrapW||'');quickSet('qk-sl',md.scrapL||'');quickSet('qk-matw',ov.matw||md.weight||'');quickSet('qk-recoverw',md.recoverWeight||0);quickSet('qk-ovh',ov.ovh!==undefined?ov.ovh:BASE.ovh);quickSet('qk-defect',BASE.defect);quickSet('qk-profit',ov.profit!==undefined?ov.profit:BASE.profit);quickMaterialMode();quickGradeChange();quickAllowanceChange();renderQuickSteps();quickCalc();};
   window.quickCalc=function(){if(!quickEl('qk-summary'))return;var md=quickMaterialObject(),ov={material:md,matw:quickGet('qk-matmode')==='direct'?quickGet('qk-matw'):'',matkg:quickGet('qk-matkg')},m=calculateMaterial(QUICK_STEPS,ov),proc=0;QUICK_STEPS.forEach(function(s){var base=baseStepCost(s);proc+=(s.override!==''&&s.override!=null)?num(s.override):base;});var ovhR=num(quickGet('qk-ovh')),def=num(quickGet('qk-defect')),prof=num(quickGet('qk-profit')),ovh=(m.net+proc)*ovhR/100,sub=m.net+proc+ovh,cost=def>0?sub/(1-def/100):sub,sale=cost*(1+prof/100),order=num(quickGet('qk-orderqty'))||1;if(quickEl('qk-procsum'))quickEl('qk-procsum').textContent=won(proc);if(quickEl('qk-material-result'))quickEl('qk-material-result').innerHTML='<div class="mr"><span class="k">적용 치수</span><span class="v">'+(m.mode==='direct'?'직접 중량':f1(m.calcW)+' × '+f1(m.calcL)+' mm')+'</span></div><div class="mr"><span class="k">총중량</span><span class="v">'+m.weight.toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg</span></div><div class="mr"><span class="k">kg 단가</span><span class="v">'+won(m.unit)+' 원</span></div><div class="mr"><span class="k">회수 차감</span><span class="v">− '+won(m.scrapCredit)+' 원</span></div><div class="mr total"><span class="k">순 재료비</span><span class="v">'+won(m.net)+' 원</span></div>';quickEl('qk-summary').innerHTML='<div class="srow"><span class="lab">재료비</span><span class="val">'+won(m.net)+' 원</span></div><div class="srow"><span class="lab">가공비</span><span class="val">'+won(proc)+' 원</span></div><div class="srow"><span class="lab">제조경비 ('+f1(ovhR)+'%)</span><span class="val">'+won(ovh)+' 원</span></div><div class="srow"><span class="lab">불량반영 ('+f1(def)+'%)</span><span class="val">'+won(cost)+' 원</span></div><div class="srow total"><span class="lab">개당 제조원가</span><span class="val">'+won(cost)+' 원</span></div><div class="srow saleline"><span class="lab">개당 판매가 참고</span><span class="val">'+won(sale)+' 원</span></div>';quickEl('qk-total').innerHTML='<div class="big">'+won(sale)+' 원 / 개</div><div class="sub">수량 '+won(order)+'개 · 판매가 참고 총액 '+won(sale*order)+'원 · 제조원가 총액 '+won(cost*order)+'원</div>';window.QUICK_LAST={material:m,proc:proc,ovh:ovh,cost:cost,sale:sale};};
   window.quickSaveToProduct=function(){
     var idx=quickGet('qk-product');if(idx===''){toast('저장할 기존 제품을 선택하세요');return;}
@@ -6503,7 +6505,7 @@ window.smartSearchPhrase=smartSearchPhrase;window.smartSearchTokens=smartSearchT
     if(proc==='조립/포장')return '조립 개당단가 '+w(postRateV8('asm',80))+'원 + 포장비 ['+packingBasisV8()+']';
     if(proc.indexOf('리벳')>-1)return '리벳 작업수량 × 개당 단가';
     if(fixed[proc])return fixed[proc];
-    return '임율 '+w(n(pr.rate)*3600)+'원/시간 × S/T(초) ÷ 3,600'+(avgst>0?' · 평균 '+f(avgst)+'초 기준 참고':'');
+    return '임율 '+w(window.__wageR(pr.rate))+'원/시간 × S/T(초) ÷ 3,600'+(avgst>0?' · 평균 '+f(avgst)+'초 기준 참고':'');
   }
   window.priceCalculationBasisV8=basisForV8;
 
@@ -9673,12 +9675,19 @@ header .hbtns #bomSyncBtn{order:10!important}
   }
   function processHash(v){var str=String(v==null?'':v),h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
   function stepPlain(s){s=s||{};return {proc:s.proc||'',st:s.st==null?'':s.st,gubun:s.gubun||'',part:s.part||'',equip:s.equip||'',qty:s.qty==null?'':s.qty,costMode:s.costMode||''}}
-  function normalizeProductSteps(p,pn,recordStamp){var a=Array.isArray(p&&p.steps)?p.steps:[];return a.map(function(raw,i){var x=clone(raw)||{},sid=String(x._syncId||'');if(!sid)sid='ps_'+processHash(String(pn)+'|'+i+'|'+JSON.stringify(stepPlain(x)));x._syncId=sid;x._updatedAt=Number(x._updatedAt||recordStamp||0);x._order=Number.isFinite(Number(x._order))?Number(x._order):i;return x})}
+  function normalizeProductSteps(p,pn,recordStamp){var a=Array.isArray(p&&p.steps)?p.steps:[];return a.map(function(raw,i){var x=clone(raw)||{},sid=String(x._syncId||'');if(!sid)sid='ps_'+processHash(String(pn)+'|'+i+'|'+JSON.stringify(stepPlain(x)));x._syncId=sid;x._updatedAt=Number(x._updatedAt||recordStamp||0);x._order=Number.isFinite(Number(x._order))?Number(x._order):i;return x}).map(function(x,i,all){if(i===0)window.__stepIds(all);return x})}
+  /* 겹친 번호는 순서대로 _d1,_d2 를 붙여 늘 같은 결과로 나눔 */
+  window.__stepIds=function(a){var seen={};(a||[]).forEach(function(x){if(x&&x._syncId)seen[x._syncId]=(seen[x._syncId]||0)+1});var used={};(a||[]).forEach(function(x){if(!x||!x._syncId)return;var k=x._syncId;if(!used[k]){used[k]=1;return}var b=k.replace(/_d\d+$/,''),n=1;while(used[b+'_d'+n]||seen[b+'_d'+n])n++;x._syncId=b+'_d'+n;used[x._syncId]=1});return a};
+  function baseId(k){return String(k||'').replace(/_d\d+$/,'')}
+  /* 한쪽이 이미 하나로 줄어든 상태면 줄지 않은 쪽 번호에 맞추고 그쪽 순서를 씀 */
+  function healCollapsed(small,big,delSmall){var g={},h={},hit=false;small.forEach(function(x){var b=baseId(x._syncId);(g[b]=g[b]||[]).push(x)});big.forEach(function(x){var b=baseId(x._syncId);(h[b]=h[b]||[]).push(x)});
+    Object.keys(g).forEach(function(b){var s1=g[b],L=h[b]||[];if(s1.length!==1||L.length<2||L.some(function(x){return Number(delSmall[x._syncId]||0)>0}))return;var x=s1[0],pj=JSON.stringify(stepPlain(x)),c=L.filter(function(y){return JSON.stringify(stepPlain(y))===pj}).pop()||L.filter(function(y){return y.proc===x.proc}).pop();if(!c)return;x._syncId=c._syncId;hit=true});return hit}
   function mergeProcessSteps(rp,lp,pn,rt,lt,preferLocal){
     var ra=normalizeProductSteps(rp,pn,rt),la=normalizeProductSteps(lp,pn,lt),rm={},lm={},ids={},rd=clone(rp&&rp._deletedStepIds||{})||{},ld=clone(lp&&lp._deletedStepIds||{})||{};
+    var healR=healCollapsed(ra,la,rd),healL=!healR&&healCollapsed(la,ra,ld);
     ra.forEach(function(x){rm[x._syncId]=x;ids[x._syncId]=1});la.forEach(function(x){lm[x._syncId]=x;ids[x._syncId]=1});Object.keys(rd).concat(Object.keys(ld)).forEach(function(k){ids[k]=1});
     var chosen={};Object.keys(ids).forEach(function(k){var r=rm[k],l=lm[k],rut=Number(r&&r._updatedAt||rt||0),lut=Number(l&&l._updatedAt||lt||0),del=Math.max(Number(rd[k]||0),Number(ld[k]||0)),x;if(lut>rut)x=l;else if(rut>lut)x=r;else x=preferLocal?(l||r):(r||l);var ut=Math.max(rut,lut);if(del>0&&del>=ut)return;if(x)chosen[k]=clone(x)});
-    var ro=Number(rp&&rp._processOrderUpdatedAt||rt||0),lo=Number(lp&&lp._processOrderUpdatedAt||lt||0),order=(lo>ro||lo===ro&&preferLocal?la:ra).map(function(x){return x._syncId}),seen={},out=[];
+    var ro=Number(rp&&rp._processOrderUpdatedAt||rt||0),lo=Number(lp&&lp._processOrderUpdatedAt||lt||0),order=(healR?la:healL?ra:lo>ro||lo===ro&&preferLocal?la:ra).map(function(x){return x._syncId}),seen={},out=[];
     order.forEach(function(k){if(chosen[k]&&!seen[k]){chosen[k]._order=out.length;out.push(chosen[k]);seen[k]=1}});Object.keys(chosen).sort(function(a,b){return Number(chosen[a]._order||0)-Number(chosen[b]._order||0)}).forEach(function(k){if(!seen[k]){chosen[k]._order=out.length;out.push(chosen[k]);seen[k]=1}});return out
   }
   function mergeProductRecord(rp,lp,pn,rt,lt,preferLocal){var side=lt>rt?'local':rt>lt?'remote':preferLocal?'local':'remote',base=clone(side==='local'?lp:rp)||clone(side==='local'?rp:lp)||{};base.steps=mergeProcessSteps(rp||{},lp||{},pn,rt,lt,preferLocal);base._deletedStepIds=mergeMaxMap(rp&&rp._deletedStepIds,lp&&lp._deletedStepIds);base._processOrderUpdatedAt=Math.max(Number(rp&&rp._processOrderUpdatedAt||0),Number(lp&&lp._processOrderUpdatedAt||0));base._processUpdatedAt=Math.max(Number(rp&&rp._processUpdatedAt||0),Number(lp&&lp._processUpdatedAt||0),rt,lt);return base}
@@ -9911,6 +9920,7 @@ header .hbtns #bomSyncBtn{order:10!important}
     if(busy)return false;if(silent&&window.__popupBusyV1350&&window.__popupBusyV1350())return true;var s;try{s=validate(readInputs())}catch(e){if(!silent)setStatus(e.message,'bad');return false}
     trackChanges(true);
     /* 제품 팝업에 아직 저장하지 않은 입력이 있으면 원격 불러오기로 화면/기준자료를 바꾸지 않는다. */
+    var pov=document.getElementById('overlay');if(window.__v12410PopupDirty&&(!pov||pov.classList.contains('hidden')))window.__v12410PopupDirty=false;
     if(window.__v12410PopupDirty){if(silent){finishButton('idle');return true}setStatus('제품 팝업에 저장하지 않은 공정 수정이 있어 불러오기를 중단했습니다. 팝업에서 먼저 저장하거나 닫아 주세요.','bad');toast('제품 팝업의 수정내용을 먼저 저장해 주세요.');return false}
     /* 로컬 변경이 있는 상태에서 불러오기로 덮어쓰지 않는다. 먼저 병합 저장하도록 안내한다. */
     if(dirty||autoTimer||changeTrackTimer){if(silent){scheduleAutoSave();finishButton('idle');return true}setStatus('로컬 변경사항이 있어 불러오기를 중단했습니다. 먼저 저장(병합)을 실행하세요.','bad');toast('로컬 변경사항을 먼저 저장(병합)해 주세요.');return false}
@@ -13506,6 +13516,7 @@ header .tabs #tab-drawowner{order:130}
   }
   function updateLaserRows(){
     var rows=[].slice.call(document.querySelectorAll('#overlay #stepbody tr')),ld=laserDetail(modalMaterialNow()),laserRows=[];
+    if(window.__laserFlat){rows.forEach(function(tr){var pe=tr.querySelector('.d-proc');tr.classList.toggle('v68-laser-row',isLaser(pe&&pe.value))});return}
     rows.forEach(function(tr){
       var procEl=tr.querySelector('.d-proc'),proc=procEl?String(procEl.value||'').trim():'',laser=isLaser(proc),modeEl=tr.querySelector('.d-mode-select'),qtyEl=tr.querySelector('.d-qty');
       tr.classList.toggle('v68-laser-row',laser);
@@ -13743,6 +13754,10 @@ header .tabs #tab-drawowner{order:130}
   function stepMode(s){var m=String(s&&s.calcMode||'');if(m==='time'||m==='flat')return m;try{var p=typeof priceOf==='function'?priceOf(s.proc):null;return p&&p.mode==='flat'?'flat':'time'}catch(e){return'time'}}
   function stepQty(s){var q=num(s&&s.qty);return q>0?q:1}
 
+  /* 레이저 수량단가 = 두께별 단가 × 둘레 × 소재수량 × 배수 × 산정수량. 치수가 없으면 null → 공정단가표 단가 */
+  window.__laserFlat=function(s,md){if(!s||!isLaser(s.proc)||stepMode(s)!=='flat')return null;var ld=detail(md||{});return ld.ready?ld.base*stepQty(s):null};
+  window.__lmul=currentMultiplier;
+  window.__laserMat=function(){return materialFromModal()};
   /* 저장된 제품 원가에 레이저 배수 반영 */
   var priorCompute=window.computeCost;
   if(typeof priorCompute==='function'&&!priorCompute.__v69LaserMultiplier){
@@ -13771,7 +13786,7 @@ header .tabs #tab-drawowner{order:130}
       var s=p&&p.steps?p.steps[i]:null,ov=(typeof OV!=='undefined'&&p)?(OV[p.pn]||{}):{};
       if(s&&isLaser(s.proc)&&stepMode(s)==='flat'){
         var over=ov.steps&&ov.steps[i];if(over!=null&&over!=='')return{val:num(over),over:true};
-        var ld=detail(ov.material||{});return{val:ld.ready?ld.base*stepQty(s):0,over:false};
+        var lv=window.__laserFlat(s,ov.material||{});return{val:lv!=null?lv:(typeof window.baseStepCost==='function'?num(window.baseStepCost(s)):0),over:false};
       }
       return priorStepCost.apply(this,arguments);
     };
@@ -13792,7 +13807,8 @@ header .tabs #tab-drawowner{order:130}
       if(!laser)return;laserRows.push(tr);tr.classList.add('v68-laser-row');
       if(!mode||mode.value==='flat'){
         if(qty){if(!num(qty.value))qty.value=1;qty.disabled=false;qty.classList.remove('v65-time-disabled')}
-        var q=qty?stepQty({qty:qty.value}):1,base=ld.ready?ld.base:0,applied=base*q,bc=tr.querySelector('.d-base'),ov=tr.querySelector('.stepov'),hidden=tr.querySelector('.d-mode');
+        var q=qty?stepQty({qty:qty.value}):1,pf=0;try{pf=num((priceOf(p.value)||{}).flat)}catch(e){}
+        var base=ld.ready?ld.base:pf,applied=base*q,bc=tr.querySelector('.d-base'),ov=tr.querySelector('.stepov'),hidden=tr.querySelector('.d-mode');
         if(bc){bc.textContent=money(base);bc.removeAttribute('title')}
         if(ov)ov.placeholder=money(applied);
         if(hidden)hidden.textContent='수량단가';
@@ -15565,7 +15581,7 @@ async function parseResponse(r){var tx=await r.text(),d;try{d=JSON.parse(tx)}cat
 async function apiGet(action,params){return parseResponse(await fetch(apiUrl(action,params),{cache:'no-store'}))}
 async function apiPost(action,data){var s=requireConfig();return parseResponse(await fetch(String(s.url).trim(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:action,key:s.key},data||{}))}))}
 function updateDriveCell(pn,map){var r=map[pn]||{},has=!!r.fileId,name=clean(r.fileName);document.querySelectorAll('.draw-drive-actions[data-pn]').forEach(function(box){if(clean(box.getAttribute('data-pn'))!==pn)return;var td=box.closest('td');if(!td)return;td.innerHTML='<div class="draw-drive-actions" data-pn="'+esc(pn)+'">'+(has?'<button type="button" class="download" data-drive-download="'+esc(pn)+'">다운로드</button><button type="button" data-drive-upload="'+esc(pn)+'">교체</button><button type="button" class="danger" data-drive-delete="'+esc(pn)+'">삭제</button>':'<button type="button" class="primary" data-drive-upload="'+esc(pn)+'">도면 업로드</button>')+'</div>'+(name?'<span class="draw-drive-name" title="'+esc(name)+'">'+esc(name)+'</span>':'')})}
-async function refreshFiles(manual){if(refreshBusy)return false;refreshBusy=true;var progress=null;try{if(manual&&typeof window.toast==='function')window.toast('구글드라이브 도면 목록을 확인합니다.');var d=await apiGet('drawing_list',{}),list=Array.isArray(d.files)?d.files:[],map=read(DRAW_KEY,{}),active={},changed=[];list.forEach(function(m){if(!m||!m.pn)return;var pn=String(m.pn),old=map[pn]||{};active[pn]=true;var nr=Object.assign({},old,{has:true,status:'보유',date:old.date||today(),fileId:m.fileId||'',fileName:m.fileName||'',fileMime:m.mimeType||'',fileSize:Number(m.size)||0,fileUrl:m.viewUrl||'',downloadUrl:m.downloadUrl||'',fileUploadedAt:m.uploadedAt||'',fileUploadedBy:m.uploadedBy||'',fileFolderId:m.folderId||''});if(JSON.stringify(old)!==JSON.stringify(nr)){map[pn]=nr;changed.push(pn)}});Object.keys(map).forEach(function(pn){var r=map[pn]||{};if(r.fileId&&!active[pn]){var nr=Object.assign({},r,{has:false,status:'미등록'});['fileId','fileName','fileMime','fileSize','fileUrl','downloadUrl','fileUploadedAt','fileUploadedBy','fileFolderId'].forEach(function(k){delete nr[k]});map[pn]=nr;changed.push(pn)}});if(changed.length){write(DRAW_KEY,map);try{if(typeof window.invalidateDrawingCacheV81==='function')window.invalidateDrawingCacheV81()}catch(e){}Array.from(new Set(changed)).forEach(function(pn){window.applyDrawingStatusInPlaceV82(pn,!!(map[pn]&&map[pn].has));updateDriveCell(pn,map)});scheduleSync()}else syncVisibleButtons();if(manual&&typeof window.toast==='function')window.toast('도면파일 '+list.length.toLocaleString()+'건 확인 완료'+(changed.length?' · '+changed.length+'건 반영':''));return true}catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+e.message);return false}finally{refreshBusy=false}}
+async function refreshFiles(manual){if(refreshBusy)return false;refreshBusy=true;var progress=null;try{if(manual&&typeof window.toast==='function')window.toast('구글드라이브 도면 목록을 확인합니다.');var d=await apiGet('drawing_list',{}),list=Array.isArray(d.files)?d.files:[],map=read(DRAW_KEY,{}),active={},changed=[];list.forEach(function(m){if(!m||!m.pn)return;var pn=String(m.pn),old=map[pn]||{};active[pn]=true;var nr=Object.assign({},old,{has:true,status:'보유',date:old.date||today(),fileId:m.fileId||'',fileName:m.fileName||'',fileMime:m.mimeType||'',fileSize:Number(m.size)||0,fileUrl:m.viewUrl||'',downloadUrl:m.downloadUrl||'',fileUploadedAt:m.uploadedAt||'',fileUploadedBy:m.uploadedBy||'',fileFolderId:m.folderId||''});if(JSON.stringify(old)!==JSON.stringify(nr)){map[pn]=nr;changed.push(pn)}});var okDel=window.__dgMiss(map,active,d);Object.keys(map).forEach(function(pn){var r=map[pn]||{};if(r.fileId&&okDel[pn]){var nr=Object.assign({},r,{has:false,status:'미등록'});['fileId','fileName','fileMime','fileSize','fileUrl','downloadUrl','fileUploadedAt','fileUploadedBy','fileFolderId'].forEach(function(k){delete nr[k]});map[pn]=nr;changed.push(pn)}});if(changed.length){write(DRAW_KEY,map);try{if(typeof window.invalidateDrawingCacheV81==='function')window.invalidateDrawingCacheV81()}catch(e){}Array.from(new Set(changed)).forEach(function(pn){window.applyDrawingStatusInPlaceV82(pn,!!(map[pn]&&map[pn].has));updateDriveCell(pn,map)});scheduleSync()}else syncVisibleButtons();if(manual&&typeof window.toast==='function')window.toast('도면파일 '+list.length.toLocaleString()+'건 확인 완료'+(changed.length?' · '+changed.length+'건 반영':''));return true}catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+e.message);return false}finally{refreshBusy=false}}
 window.refreshDrawingFilesV79=refreshFiles;window.refreshDrawingFilesV85=refreshFiles;
 function initials(name,email){var s=clean(name)||clean(email).split('@')[0]||'?';return s.slice(0,2).toUpperCase()}
 function normalizeAccounts(v){var out=[],seen={};(Array.isArray(v)?v:[]).forEach(function(a){var name='',email='';if(a&&typeof a==='object'){name=clean(a.name);email=clean(a.email).toLowerCase()}else email=clean(a).toLowerCase();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!seen[email]){seen[email]=1;out.push({name:name,email:email})}});return out}
@@ -15933,7 +15949,7 @@ window.refreshDrawingAggregatesV88=refreshAggregates;
   window.quickDragLeave=function(ev){var tr=ev.currentTarget;if(tr&&!tr.contains(ev.relatedTarget))tr.classList.remove('qk-drop-before','qk-drop-after')};
   window.quickDropStep=function(ev,target){ev.preventDefault();var from=dragIndex;if(from==null&&ev.dataTransfer)from=parseInt(ev.dataTransfer.getData('text/plain'),10);if(!Number.isInteger(from)||from<0||from>=Q.length){window.quickDragEnd();return}var tr=ev.currentTarget,r=tr.getBoundingClientRect(),insert=target+(ev.clientY>r.top+r.height/2?1:0),x=Q.splice(from,1)[0];if(from<insert)insert--;insert=Math.max(0,Math.min(insert,Q.length));Q.splice(insert,0,x);dragIndex=null;clearDrag();renderSteps();window.quickCalc()};
   window.quickDragEnd=function(){dragIndex=null;clearDrag()};
-  window.quickLoadProduct=function(){var idx=val('qk-product'),p=idx===''?null:products()[+idx],old=p&&typeof OV!=='undefined'?(OV[p.pn]||{}):{},md=old.material||{};setVal('qk-name',p?(p.item+' · '+p.pn):'');Q=p?(p.steps||[]).map(function(s,i){return{proc:s.proc||'',gubun:s.gubun||'',part:s.part||'',equip:s.equip||'',st:s.st==null?'':s.st,qty:s.qty==null||s.qty===''?defaultQty(s):s.qty,calcMode:modeOf(s),override:old.steps&&old.steps[i]!=null?old.steps[i]:''}}):[{proc:'',gubun:'',part:'',equip:'',st:'',qty:1,calcMode:'time',override:''}];multiplier=n(md.laserMultiplier)>0?n(md.laserMultiplier):1;try{if(typeof fillGradeSelect==='function')fillGradeSelect('qk-grade',md.grade||'EGI')}catch(e){}setVal('qk-matmode',md.mode||((old.matw!=null&&old.matw!=='')?'direct':'dimension'));setVal('qk-density',md.density!==undefined?md.density:(typeof gradeDensity==='function'?gradeDensity(md.grade||'EGI'):''));setVal('qk-matkg',old.matkg!==undefined?old.matkg:(md.unitPrice||''));setVal('qk-t',md.thickness||'');setVal('qk-w',md.width||'');setVal('qk-l',md.length||'');setVal('qk-useqty',md.qty||1);setVal('qk-allow',md.allow||'auto');setVal('qk-sw',md.scrapW||'');setVal('qk-sl',md.scrapL||'');setVal('qk-matw',old.matw||md.weight||'');setVal('qk-recoverw',md.recoverWeight||0);setVal('qk-ovh',old.ovh!==undefined?old.ovh:(typeof BASE!=='undefined'?BASE.ovh:0));setVal('qk-defect',typeof BASE!=='undefined'?BASE.defect:0);setVal('qk-profit',old.profit!==undefined?old.profit:(typeof BASE!=='undefined'?BASE.profit:0));window.quickMaterialMode();window.quickGradeChange();window.quickAllowanceChange();renderSteps();window.quickCalc()};
+  window.quickLoadProduct=function(){var idx=val('qk-product'),p=idx===''?null:products()[+idx],old=p&&typeof OV!=='undefined'?(OV[p.pn]||{}):{},md=old.material||{};setVal('qk-name',p?(p.item+' · '+p.pn):'');Q=p?(p.steps||[]).map(function(s,i){return{proc:s.proc||'',gubun:s.gubun||'',part:s.part||'',equip:s.equip||'',st:s.st==null?'':s.st,qty:s.qty==null||s.qty===''?defaultQty(s):s.qty,calcMode:modeOf(s),override:old.steps&&old.steps[i]!=null?old.steps[i]:''}}):[{proc:'',gubun:'',part:'',equip:'',st:'',qty:1,calcMode:'time',override:''}];multiplier=n(md.laserMultiplier)>0?n(md.laserMultiplier):1;try{if(typeof fillGradeSelect==='function')fillGradeSelect('qk-grade',md.grade||'EGI')}catch(e){}setVal('qk-matmode',md.mode||((old.matw!=null&&old.matw!=='')?'direct':'dimension'));setVal('qk-density',(md.density!=null&&md.density!=='')?md.density:(typeof gradeDensity==='function'?gradeDensity(md.grade||'EGI'):''));setVal('qk-matkg',old.matkg!==undefined?old.matkg:(md.unitPrice||''));setVal('qk-t',md.thickness||'');setVal('qk-w',md.width||'');setVal('qk-l',md.length||'');setVal('qk-useqty',md.qty||1);setVal('qk-allow',md.allow||'auto');setVal('qk-sw',md.scrapW||'');setVal('qk-sl',md.scrapL||'');setVal('qk-matw',old.matw||md.weight||'');setVal('qk-recoverw',md.recoverWeight||0);setVal('qk-ovh',old.ovh!==undefined?old.ovh:(typeof BASE!=='undefined'?BASE.ovh:0));setVal('qk-defect',typeof BASE!=='undefined'?BASE.defect:0);setVal('qk-profit',old.profit!==undefined?old.profit:(typeof BASE!=='undefined'?BASE.profit:0));window.quickMaterialMode();window.quickGradeChange();window.quickAllowanceChange();renderSteps();window.quickCalc()};
   window.quickSaveToProduct=function(){var idx=val('qk-product');if(idx===''){if(typeof toast==='function')toast('저장할 기존 제품을 선택하세요');return}var p=products()[+idx];if(!p)return;var steps=[],ovs={};Q.forEach(function(s){if(!(clean(s.proc)||clean(s.st)))return;var i=steps.length,mode=modeOf(s);steps.push({proc:clean(s.proc),gubun:clean(s.gubun),part:clean(s.part),equip:clean(s.equip),st:clean(s.st)===''?'':n(s.st),qty:mode==='flat'?defaultQty(s):1,calcMode:mode});if(s.override!==''&&s.override!=null)ovs[i]=n(s.override)});p.steps=steps;var md=materialObject(),cm;try{cm=calculateMaterial(steps,{material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):'',matkg:val('qk-matkg')})}catch(e){cm={weight:n(val('qk-matw'))}}var prev=(typeof OV!=='undefined'&&OV[p.pn])||{};OV[p.pn]=Object.assign({},prev,{steps:ovs,material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):cm.weight,matkg:val('qk-matkg'),ovh:val('qk-ovh'),profit:val('qk-profit')});try{saveProd();saveOV();if(typeof LS_PRICE!=='undefined')localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));if(typeof buildFilters==='function')buildFilters();if(typeof renderCost==='function')renderCost(false);clearTimeout(syncTimer);syncTimer=window.__v123QueueSync?window.__v123QueueSync():null;if(typeof toast==='function')toast('제품별 원가 팝업과 같은 공정 기준으로 저장했습니다')}catch(e){console.error(e)}};
   window.quickReset=function(){setVal('qk-product','');window.quickLoadProduct()};
   function renderQuickV89(){fillProducts();rewriteHeader();if(!Q.length)window.quickLoadProduct();else{renderSteps();window.quickCalc()}}
@@ -15987,7 +16003,7 @@ function syncNow(){try{if(window.__v123QueueSync)window.__v123QueueSync(true);el
 function stripNoteColumns(root){(root||document).querySelectorAll('#view-draw .draw-inline-table,#view-drawowner .draw-inline-table').forEach(function(t){var hr=t.tHead&&t.tHead.rows&&t.tHead.rows[0];if(!hr)return;var idx=-1;Array.prototype.some.call(hr.cells,function(c,i){if(clean(c.textContent)==='비고'){idx=i;return true}return false});if(idx<0)return;Array.prototype.forEach.call(t.rows,function(r){if(r.cells&&r.cells[idx])r.deleteCell(idx)});var cg=t.querySelector('colgroup');if(cg&&cg.children[idx])cg.removeChild(cg.children[idx]);t.setAttribute('data-v90-note-removed','1')})}
 function scheduleStrip(){requestAnimationFrame(function(){stripNoteColumns(document);setTimeout(function(){stripNoteColumns(document)},0)})}
 async function removeDrawing(pn,btn){pn=clean(pn);if(!pn||deleting[pn])return;var map=read(DRAW_KEY,{}),r=map[pn]||{},fileId=clean(r.fileId);if(!confirm('현재 품번의 구글드라이브 도면을 삭제하고 도면 없음으로 변경할까요?'))return;deleting[pn]=true;var old=btn?btn.textContent:'';if(btn){btn.setAttribute('data-v90-busy','1');btn.textContent='삭제 중'}try{var s=syncState(),d=await api('drawing_delete',{pn:pn,fileId:fileId,deletedBy:s.user||''},'POST');if(Number(d.remainingActive||0)>0)throw new Error('서버에 활성 도면 기록이 '+d.remainingActive+'건 남아 있습니다. Apps Script v11 배포 여부를 확인하세요.');var m=tombstone(pn,new Date().toISOString());updateCell(pn,m);applyStatus(pn,false);syncNow();scheduleStrip();if(typeof window.toast==='function')window.toast('도면을 삭제하고 도면 없음으로 변경했습니다.');setTimeout(function(){refreshFiles(false)},900)}catch(e){if(btn){btn.removeAttribute('data-v90-busy');btn.textContent=old||'삭제'}alert('도면 삭제 실패\n\n'+(e&&e.message?e.message:e))}finally{delete deleting[pn]}}
-async function refreshFiles(manual){if(refreshing)return false;refreshing=true;try{var d=await api('drawing_list',{},'GET'),list=Array.isArray(d.files)?d.files:[],map=read(DRAW_KEY,{}),active=Object.create(null),changed=[];list.forEach(function(m){var pn=clean(m&&m.pn);if(!pn)return;active[pn]=m;var local=map[pn]||{},deletedAt=parseTime(local.fileDeletedAt),uploadedAt=parseTime(m.uploadedAt);if(deletedAt&&(!uploadedAt||uploadedAt<=deletedAt))return;var before=JSON.stringify(local);map=revive(pn,m);local=map[pn];if(JSON.stringify(local)!==before)changed.push(pn)});map=read(DRAW_KEY,{});Object.keys(map).forEach(function(pn){var r=map[pn]||{};if(clean(r.fileId)&&!active[pn]){map=tombstone(pn,r.fileDeletedAt||new Date().toISOString());changed.push(pn)}});map=read(DRAW_KEY,{});Array.from(new Set(changed)).forEach(function(pn){updateCell(pn,map);applyStatus(pn,!!(map[pn]&&map[pn].has))});if(changed.length)syncNow();scheduleStrip();if(manual&&typeof window.toast==='function')window.toast('도면파일 '+list.length.toLocaleString()+'건 확인 완료'+(changed.length?' · '+Array.from(new Set(changed)).length+'건 반영':''));return true}catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+(e&&e.message?e.message:e));return false}finally{refreshing=false}}
+async function refreshFiles(manual){if(refreshing)return false;refreshing=true;try{var d=await api('drawing_list',{},'GET'),list=Array.isArray(d.files)?d.files:[],map=read(DRAW_KEY,{}),active=Object.create(null),changed=[];list.forEach(function(m){var pn=clean(m&&m.pn);if(!pn)return;active[pn]=m;var local=map[pn]||{},deletedAt=parseTime(local.fileDeletedAt),uploadedAt=parseTime(m.uploadedAt);if(deletedAt&&(!uploadedAt||uploadedAt<=deletedAt))return;var before=JSON.stringify(local);map=revive(pn,m);local=map[pn];if(JSON.stringify(local)!==before)changed.push(pn)});map=read(DRAW_KEY,{});var okDel=window.__dgMiss(map,active,d);Object.keys(map).forEach(function(pn){var r=map[pn]||{};if(clean(r.fileId)&&okDel[pn]){map=tombstone(pn,r.fileDeletedAt||new Date().toISOString());changed.push(pn)}});map=read(DRAW_KEY,{});Array.from(new Set(changed)).forEach(function(pn){updateCell(pn,map);applyStatus(pn,!!(map[pn]&&map[pn].has))});if(changed.length)syncNow();scheduleStrip();if(manual&&typeof window.toast==='function')window.toast('도면파일 '+list.length.toLocaleString()+'건 확인 완료'+(changed.length?' · '+Array.from(new Set(changed)).length+'건 반영':''));return true}catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+(e&&e.message?e.message:e));return false}finally{refreshing=false}}
 function capture(e){var b=e.target&&e.target.closest?e.target.closest('[data-drive-delete]'):null;if(!b)return;e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();removeDrawing(b.getAttribute('data-drive-delete'),b)}
 function wrapRender(name){var fn=window[name];if(typeof fn!=='function'||fn.__v90NoteStrip)return;var w=function(){var r=fn.apply(this,arguments);scheduleStrip();return r};w.__v90NoteStrip=true;w.__v90Raw=fn;window[name]=w}
 function wrapStatus(){var fn=window.applyDrawingStatusInPlaceV82;if(typeof fn!=='function'||fn.__v90Tombstone)return;var w=function(pn,has){pn=clean(pn);if(has){var map=read(DRAW_KEY,{}),r=map[pn]||{};if(clean(r.fileId)&&r.fileDeletedAt){delete r.fileDeletedAt;map[pn]=r;write(DRAW_KEY,map)}}var out=fn.apply(this,arguments);updateCell(pn);scheduleStrip();return out};w.__v90Tombstone=true;w.__v90Raw=fn;window.applyDrawingStatusInPlaceV82=w}
@@ -16316,7 +16332,7 @@ async function refreshServer(manual){
     var d=await api('drawing_list',{},'GET'),list=Array.isArray(d.files)?d.files:[],serverT=d.tombstones&&typeof d.tombstones==='object'?d.tombstones:{},map=read(DRAW_KEY,{}),g=normalizeGuard(read(GUARD_KEY,{})),active=Object.create(null),changed=[];
     Object.keys(serverT).forEach(function(pn){var at=clean(serverT[pn]);if(!at)return;var old=parseTime(g[pn]&&g[pn].deletedAt);if(parseTime(at)>=old)g[pn]={deletedAt:at,source:'server'}});
     list.forEach(function(m){var pn=clean(m&&m.pn);if(!pn)return;active[pn]=true;var del=parseTime(g[pn]&&g[pn].deletedAt),up=parseTime(m.uploadedAt);if(del&&(!up||up<=del))return;if(del&&up>del)delete g[pn];var old=map[pn]||{},nr=Object.assign({},old,{has:true,status:'보유',date:old.date||new Date().toISOString().slice(0,10),fileId:m.fileId||'',fileName:m.fileName||'',fileMime:m.mimeType||'',fileSize:Number(m.size)||0,fileUrl:m.viewUrl||'',downloadUrl:m.downloadUrl||'',fileUploadedAt:m.uploadedAt||'',fileUploadedBy:m.uploadedBy||'',fileFolderId:m.folderId||'',fileFolderName:m.folderName||'',groupName:m.groupName||''});delete nr.fileDeletedAt;if(JSON.stringify(old)!==JSON.stringify(nr)){map[pn]=nr;changed.push(pn)}});
-    Object.keys(map).forEach(function(pn){var r=map[pn]||{};if(clean(r.fileId)&&!active[pn]){var at=(g[pn]&&g[pn].deletedAt)||nowIso();g[pn]={deletedAt:at,source:g[pn]&&g[pn].source||'server-missing'};map[pn]=blank(r,at);changed.push(pn)}});
+    var okDel=window.__dgMiss(map,active,d);Object.keys(map).forEach(function(pn){var r=map[pn]||{};if(clean(r.fileId)&&okDel[pn]){var at=(g[pn]&&g[pn].deletedAt)||nowIso();g[pn]={deletedAt:at,source:g[pn]&&g[pn].source||'server-missing'};map[pn]=blank(r,at);changed.push(pn)}});
     var z=persistSanitized(map,g);changed=Array.from(new Set(changed.concat(z.changed).concat(Object.keys(serverT))));refreshUi(changed,z.map);lastServerRefresh=Date.now();
     if(manual&&typeof window.toast==='function')window.toast('도면파일 '+list.length.toLocaleString()+'건 확인 완료'+(changed.length?' · '+changed.length+'건 정리':''));return true;
   }catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+(e&&e.message?e.message:e));return false}finally{refreshing=false}
@@ -16404,8 +16420,16 @@ function decorateTable(table,map){if(!table||!table.tBodies||!table.tBodies.leng
 function decorateView(viewId){var view=id(viewId);if(!view)return;var map=readMap();view.querySelectorAll('.draw-inline-table').forEach(function(t){decorateTable(t,map)});setVersion()}
 function scheduleDecorate(viewId){viewId=viewId||'';if(decorateQueued[viewId])return;decorateQueued[viewId]=true;var run=function(){decorateQueued[viewId]=false;if(viewId)decorateView(viewId);else scheduleDecorateVisible()};if(window.requestAnimationFrame)requestAnimationFrame(run);else setTimeout(run,0)}
 function scheduleDecorateVisible(){['view-draw','view-drawowner'].forEach(function(v){var e=id(v);if(e&&!e.classList.contains('hidden'))scheduleDecorate(v)})}
-function applyFiles(list){var map=readMap(),latest={},pns={},changed=[];(list||[]).forEach(function(m){var pn=clean(m&&m.pn),kind=kindOf(m);if(!pn||!kind)return;var key=pn+'|'+kind;if(!latest[key]||clean(m.uploadedAt)>clean(latest[key].uploadedAt))latest[key]=m;pns[pn]=true});Object.keys(map).forEach(function(pn){pns[pn]=true});Object.keys(pns).forEach(function(pn){var before=JSON.stringify(migrateRecord(map[pn]||{})),r=migrateRecord(map[pn]||{});['DWG','PDF'].forEach(function(kind){var m=latest[pn+'|'+kind];if(m)setTyped(r,kind,m);else clearTyped(r,kind)});r=recompute(r);map[pn]=r;if(before!==JSON.stringify(r))changed.push(pn)});saveMap(map);finishChanges(changed,map);return map}
-async function refreshFiles(manual){if(refreshing)return false;refreshing=true;try{if(manual)showProgress('DWG · PDF 도면 목록을 확인하는 중…');var d=await apiGet('drawing_list',{});applyFiles(Array.isArray(d.files)?d.files:[]);lastRefresh=Date.now();if(manual&&typeof window.toast==='function')window.toast('도면파일 '+Number(d.count||0).toLocaleString()+'건 확인 완료');return true}catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+e.message);return false}finally{refreshing=false;hideProgress()}}
+window.__dgMiss=function(map,active,d){
+  var T=d&&d.tombstones&&typeof d.tombstones==='object'?d.tombstones:null,have=0,miss=[];
+  Object.keys(map||{}).forEach(function(pn){var r=map[pn]||{};if(!(r.dwgFileId||r.pdfFileId||r.fileId))return;have++;if(!active[pn])miss.push(pn)});
+  var few=miss.length<=Math.max(2,Math.floor(have*.2))&&miss.length<have,ok={};
+  miss.forEach(function(pn){var r=map[pn],up=Math.max(Date.parse(r.dwgFileUploadedAt||'')||0,Date.parse(r.pdfFileUploadedAt||'')||0,Date.parse(r.fileUploadedAt||'')||0);if(T?(T[pn]&&(Date.parse(T[pn])||0)>=up):few)ok[pn]=1});
+  var kept=miss.length-Object.keys(ok).length;if(kept)console.warn('[도면] 서버 목록에 없지만 삭제 기록도 없어 그대로 둔 도면 '+kept+'건');
+  return ok;
+};
+function applyFiles(list,d){var map=readMap(),latest={},pns={},changed=[];(list||[]).forEach(function(m){var pn=clean(m&&m.pn),kind=kindOf(m);if(!pn||!kind)return;var key=pn+'|'+kind;if(!latest[key]||clean(m.uploadedAt)>clean(latest[key].uploadedAt))latest[key]=m;pns[pn]=true});Object.keys(map).forEach(function(pn){pns[pn]=true});var act={};(list||[]).forEach(function(m){var q=clean(m&&m.pn);if(q)act[q]=1});var okDel=window.__dgMiss(map,act,d);Object.keys(pns).forEach(function(pn){var before=JSON.stringify(migrateRecord(map[pn]||{})),r=migrateRecord(map[pn]||{});['DWG','PDF'].forEach(function(kind){var m=latest[pn+'|'+kind];if(m)setTyped(r,kind,m);else if(okDel[pn])clearTyped(r,kind)});r=recompute(r);map[pn]=r;if(before!==JSON.stringify(r))changed.push(pn)});saveMap(map);finishChanges(changed,map);return map}
+async function refreshFiles(manual){if(refreshing)return false;refreshing=true;try{if(manual)showProgress('DWG · PDF 도면 목록을 확인하는 중…');var d=await apiGet('drawing_list',{});applyFiles(Array.isArray(d.files)?d.files:[],d);lastRefresh=Date.now();if(manual&&typeof window.toast==='function')window.toast('도면파일 '+Number(d.count||0).toLocaleString()+'건 확인 완료');return true}catch(e){if(manual)alert('도면파일 새로고침 실패\n\n'+e.message);return false}finally{refreshing=false;hideProgress()}}
 function fileToBase64(file){return new Promise(function(resolve,reject){var rd=new FileReader();rd.onload=function(){resolve(String(rd.result||'').split(',').pop()||'')};rd.onerror=function(){reject(new Error('파일을 읽지 못했습니다.'))};rd.readAsDataURL(file)})}
 function chooseFile(pn,kind){var input=document.createElement('input');input.type='file';input.accept=kind==='PDF'?'.pdf,application/pdf':'.dwg';input.hidden=true;document.body.appendChild(input);input.onchange=async function(){var file=input.files&&input.files[0];input.remove();if(!file)return;if(file.size>MAX_FILE){alert('파일은 8MB 이하만 업로드할 수 있습니다.');return}if(kind==='PDF'&&!/\.pdf$/i.test(file.name)){alert('PDF 파일을 선택해 주세요.');return}if(kind==='DWG'&&!/\.dwg$/i.test(file.name)){alert('DWG 파일을 선택해 주세요.');return}var key=pn+'|'+kind;if(uploading[key])return;uploading[key]=true;try{showProgress(kind+' 도면을 업로드하는 중…');var p=productByPn(pn),base64=await fileToBase64(file),s=syncState(),d=await apiPost('drawing_upload',{pn:pn,item:p.item||'',spec:p.spec||'',groupName:p.item||'품목 미지정',fileName:file.name,mimeType:file.type||'application/octet-stream',base64:base64,uploadedBy:(window.getDrawingRegistrantV1285?window.getDrawingRegistrantV1285().name:s.user)||s.user||'사용자 미등록',uploaderEmail:(window.getDrawingRegistrantV1285?window.getDrawingRegistrantV1285().email:''),allowedAccounts:(window.getDrawingShareAccountsV1285?window.getDrawingShareAccountsV1285():[]),allowedEmails:(window.getDrawingShareAccountsV1285?window.getDrawingShareAccountsV1285().map(function(a){return a.email}):[]),fileKind:kind});var map=readMap(),r=migrateRecord(map[pn]||{});setTyped(r,kind,d.file||{});map[pn]=recompute(r);saveMap(map);finishChanges([pn],map);if(typeof window.toast==='function')window.toast(kind+' 도면 '+actionLabel+' 완료')}catch(e){alert(kind+' 도면 업로드 실패\n\n'+e.message)}finally{uploading[key]=false;hideProgress()}};input.click()}
 function downloadFile(pn,kind){var map=readMap(),m=typedMeta(map[pn]||{},kind),url=m.downloadUrl||m.viewUrl;if(!url){alert(kind+' 도면 파일이 없습니다.');return}window.open(url,'_blank','noopener')}
@@ -17523,7 +17547,7 @@ function openHistoryBox(pn){
 function reapplySavedFields(idx){
   var p=getProduct(Number(idx));if(!p)return;var ov=getOverride(p.pn),m=ov.material||{};
   try{if(typeof window.setModalMaterialMode==='function')window.setModalMaterialMode(m.mode||((ov.matw!==''&&ov.matw!=null)?'direct':'dimension'))}catch(e){}
-  setInput('m-grade',m.grade||'EGI');setInput('m-density',m.density!==undefined?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));setInput('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);setInput('m-recoverw',m.recoverWeight);setInput('m-thickness',m.thickness);setInput('m-width',m.width);setInput('m-length',m.length);setInput('m-useqty',m.qty||1);setInput('m-allow',m.allow||'auto');setInput('m-scrapw',m.scrapW);setInput('m-scrapl',m.scrapL);setInput('m-matw',ov.matw!==undefined?ov.matw:m.weight);setInput('m-ovh',ov.ovh);setInput('m-profit',ov.profit);
+  setInput('m-grade',m.grade||'EGI');setInput('m-density',(m.density!=null&&m.density!=='')?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));setInput('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);setInput('m-recoverw',m.recoverWeight);setInput('m-thickness',m.thickness);setInput('m-width',m.width);setInput('m-length',m.length);setInput('m-useqty',m.qty||1);setInput('m-allow',m.allow||'auto');setInput('m-scrapw',m.scrapW);setInput('m-scrapl',m.scrapL);setInput('m-matw',ov.matw!==undefined?ov.matw:m.weight);setInput('m-ovh',ov.ovh);setInput('m-profit',ov.profit);
   var mult=id('laserMultiplierV69');if(mult)mult.value=num(m.laserMultiplier)||1;
   try{if(typeof window.recalcModal==='function')window.recalcModal()}catch(e){}
   renderInlineMeta(String(p.pn||''));
@@ -17566,7 +17590,7 @@ function reapplyMaterialFast(idx){
   var p=null;try{p=(typeof PRODUCTS!=='undefined'&&PRODUCTS[Number(idx)])?PRODUCTS[Number(idx)]:null}catch(e){}if(!p)return;
   var ov={};try{ov=(typeof OV!=='undefined'&&OV[p.pn])?OV[p.pn]:{}}catch(e){}var m=ov.material||{};
   try{if(typeof window.setModalMaterialMode==='function')window.setModalMaterialMode(m.mode||((ov.matw!==''&&ov.matw!=null)?'direct':'dimension'))}catch(e){}
-  setInputValue('m-grade',m.grade||'EGI');setInputValue('m-density',m.density!==undefined?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));setInputValue('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);setInputValue('m-recoverw',m.recoverWeight);setInputValue('m-thickness',m.thickness);setInputValue('m-width',m.width);setInputValue('m-length',m.length);setInputValue('m-useqty',m.qty||1);setInputValue('m-allow',m.allow||'auto');setInputValue('m-scrapw',m.scrapW);setInputValue('m-scrapl',m.scrapL);setInputValue('m-matw',ov.matw!==undefined?ov.matw:m.weight);setInputValue('m-ovh',ov.ovh);setInputValue('m-profit',ov.profit);var lm=id('laserMultiplierV69');if(lm)lm.value=Number(m.laserMultiplier)||1;
+  setInputValue('m-grade',m.grade||'EGI');setInputValue('m-density',(m.density!=null&&m.density!=='')?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));setInputValue('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);setInputValue('m-recoverw',m.recoverWeight);setInputValue('m-thickness',m.thickness);setInputValue('m-width',m.width);setInputValue('m-length',m.length);setInputValue('m-useqty',m.qty||1);setInputValue('m-allow',m.allow||'auto');setInputValue('m-scrapw',m.scrapW);setInputValue('m-scrapl',m.scrapL);setInputValue('m-matw',ov.matw!==undefined?ov.matw:m.weight);setInputValue('m-ovh',ov.ovh);setInputValue('m-profit',ov.profit);var lm=id('laserMultiplierV69');if(lm)lm.value=Number(m.laserMultiplier)||1;
 }
 function formatEditDate(t){try{return new Date(t).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function refreshEditMetaFast(idx){
@@ -18582,7 +18606,7 @@ function persistFinal(idx,material,proc,owner){
   saveOwner(idx,owner,true);return pn;
 }
 function clearLoading(){var ov=id('overlay');if(!ov)return;['v123-opening','v83-modal-loading','v76-modal-loading','v84-preparing','v86-atomic-open','v87-preparing'].forEach(function(c){ov.classList.remove(c)});ov.classList.add('v1247-ready');ov.classList.remove('hidden');var l=id('v123ModalLoading');if(l)l.style.display='none';var body=ov.querySelector('.mbody'),foot=ov.querySelector('.mfoot');[body,foot].forEach(function(e){if(e){e.style.display='';e.style.visibility='visible';e.style.opacity='1';e.style.pointerEvents='auto'}})}
-function reapplyMaterial(idx){var p=productAt(idx);if(!p)return;var ov={};try{ov=(typeof OV!=='undefined'&&OV[p.pn])?OV[p.pn]:(read(OV_KEY,{})[p.pn]||{})}catch(e){ov=read(OV_KEY,{})[p.pn]||{}}var m=ov.material||{},set=function(k,v){var e=id(k);if(e)e.value=v==null?'':v};try{if(typeof window.setModalMaterialMode==='function')window.setModalMaterialMode(m.mode||((ov.matw!==''&&ov.matw!=null)?'direct':'dimension'))}catch(e){}set('m-grade',m.grade||'EGI');set('m-density',m.density!==undefined?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));set('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);set('m-recoverw',m.recoverWeight);set('m-thickness',m.thickness);set('m-width',m.width);set('m-length',m.length);set('m-useqty',m.qty||1);set('m-allow',m.allow||'auto');set('m-scrapw',m.scrapW);set('m-scrapl',m.scrapL);set('m-matw',ov.matw!==undefined?ov.matw:m.weight);set('m-ovh',ov.ovh);set('m-profit',ov.profit);var lm=id('laserMultiplierV69');if(lm)lm.value=number(m.laserMultiplier)||1}
+function reapplyMaterial(idx){var p=productAt(idx);if(!p)return;var ov={};try{ov=(typeof OV!=='undefined'&&OV[p.pn])?OV[p.pn]:(read(OV_KEY,{})[p.pn]||{})}catch(e){ov=read(OV_KEY,{})[p.pn]||{}}var m=ov.material||{},set=function(k,v){var e=id(k);if(e)e.value=v==null?'':v};try{if(typeof window.setModalMaterialMode==='function')window.setModalMaterialMode(m.mode||((ov.matw!==''&&ov.matw!=null)?'direct':'dimension'))}catch(e){}set('m-grade',m.grade||'EGI');set('m-density',(m.density!=null&&m.density!=='')?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));set('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);set('m-recoverw',m.recoverWeight);set('m-thickness',m.thickness);set('m-width',m.width);set('m-length',m.length);set('m-useqty',m.qty||1);set('m-allow',m.allow||'auto');set('m-scrapw',m.scrapW);set('m-scrapl',m.scrapL);set('m-matw',ov.matw!==undefined?ov.matw:m.weight);set('m-ovh',ov.ovh);set('m-profit',ov.profit);var lm=id('laserMultiplierV69');if(lm)lm.value=number(m.laserMultiplier)||1}
 function finalOpen(idx){
   idx=Number(idx);var p=productAt(idx);if(!p||typeof coreOpen!=='function')return false;activeIndex=idx;try{curIdx=idx}catch(e){}window.__v1249ActiveIndex=idx;
   var ov=id('overlay');if(ov)ov.classList.remove('hidden');try{if(typeof window.__dbfSetupDetailTable==='function')window.__dbfSetupDetailTable();coreOpen.call(this,idx);try{curIdx=idx}catch(e){}reapplyMaterial(idx);ensureOwnerHeader(idx);try{if(typeof window.refreshCostModalTitleV115==='function')window.refreshCostModalTitleV115(idx)}catch(e){}try{if(typeof window.renderInlineMeta==='function')window.renderInlineMeta(clean(p.pn))}catch(e){}try{if(typeof window.recalcModal==='function')window.recalcModal()}catch(e){}try{if(typeof window.__v1248EnhanceModalControls==='function')window.__v1248EnhanceModalControls()}catch(e){}clearLoading();return true}catch(e){console.error('v124.9 open',e);clearLoading();if(typeof window.toast==='function')window.toast('제품 정보를 불러오지 못했습니다.');return false}
@@ -20202,7 +20226,7 @@ function getFiltered(){
   }
   return out
 }
-function drawCell(p,r,idx){var h=!!r.has;return '<button class="draw-toggle '+(h?'has':'none')+'" type="button" title="클릭하면 도면 있음/없음 전환" onclick="toggleDrawing(event,'+idx+')">'+(h?'있음':'없음')+'</button>'}
+function drawCell(p,r,idx){var h=!!r.has;return '<button class="draw-toggle '+(h?'has':'none')+'" type="button" title="도면 파일(DWG·PDF)을 올리면 있음으로 자동 표시" onclick="toggleDrawing(event,'+idx+')">'+(h?'있음':'없음')+'</button>'}
 function usageChipFast(p,r){var u=usage(p,r),c=String(r.customer||'').trim(),cl=u==='전용품'?'dedicated':u==='레이저'?'laser':u==='내부보강'?'internal':'common',tx=u==='전용품'?'전용':u==='레이저'?'레이저':u==='내부보강'?'내부보강':'공용';return '<span class="usage-chip '+cl+'">'+tx+'</span>'+(u==='전용품'&&c?'<span class="usage-customer" title="'+escH(c)+'">'+escH(c)+'</span>':'')}
 function renderKpisFast(items){var n=items.length||1,costSum=0,procSum=0,cust=0,has=0;for(var i=0;i<items.length;i++){var o=items[i];costSum+=Number(o.c.withDef)||0;procSum+=Number(o.c.proc)||0;if(o.c.custom)cust++;if(o.r.has)has++}var rate=0;try{rate=(Number(BASE.wage)||0)/3600}catch(e){}var data=[['대상 제품',items.length.toLocaleString(),'개'],['도면 보유율',(items.length?has/items.length*100:0).toFixed(1),'%'],['평균 제조원가',won(costSum/n),'원'],['평균 가공비',won(procSum/n),'원'],['기본 임률',typeof f1==='function'?f1(rate):rate.toFixed(1),'원/초'],['개별수정 제품',cust.toLocaleString(),'개']];var k=id('kpis');if(k)k.innerHTML=data.map(function(a){return '<div class="kpi"><div class="k">'+a[0]+'</div><div class="v">'+a[1]+' <small>'+a[2]+'</small></div></div>'}).join('')}
 function fastRender(resetLimit){
@@ -20563,7 +20587,7 @@ window.addEventListener('load',setVersion,{once:true});
 var DASH_VERSION='v129.3';
 var activeView='dashboard',userNavigated=false,wrappedSwitch=null;
 var KEYS={products:'dbfastec_cost_products_v2',hidden:'dbfastec_cost_hidden_products_v1',draw:'dbfastec_cost_drawings_v1',material:'dbfastec_material_price_history_v1',edit:'dbfastec_bom_edit_log_v1',process:'dbfastec_process_history_v120',overrides:'dbfastec_cost_overrides_v2',sync:'dbfastec_bom_gsync_v1'};
-var GRADES=[['EGI','전기아연도금강판',1100],['HGI','용융아연도금강판',1100],['PO','산세강판',1030],['CR','냉연강판',1300],['STS201','스테인리스 201',1400],['STS304','스테인리스 304',3800],['STS430','스테인리스 430',1600]];
+var GRADES=[['EGI','전기아연도금강판',1100],['HGI','용융아연도금강판',1100],['PO','산세강판',1030],['CR','냉연강판',1300],['STS201','스테인리스 201',1400],['STS304','스테인리스 304',3800],['STS430BEAD','스테인리스 430 BEAD',1600],['STS430','스테인리스 430 H/L',1600]];
 function id(x){return document.getElementById(x)}
 function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function clean(v){return String(v==null?'':v).trim()}
@@ -21375,7 +21399,7 @@ window.addEventListener('load',render,{once:true});window.addEventListener('bomD
   function detailTable(rows){
     return '<table class="v1302-customer-detail-table"><colgroup><col style="width:112px"><col style="width:190px"><col><col style="width:78px"><col style="width:130px"><col style="width:115px"><col style="width:105px"><col style="width:105px"></colgroup><thead><tr><th>품번</th><th>품목</th><th>규격</th><th class="center">도면</th><th>도면번호</th><th>담당자</th><th>수정일</th><th>관리상태</th></tr></thead><tbody>'+rows.map(function(x){
       var p=x.p,r=x.r,idx=products().indexOf(p),draw='<span class="v1302-draw-state '+(r.has?'has':'none')+'">'+(r.has?'있음':'없음')+'</span>';
-      if(typeof window.toggleDrawing==='function')draw='<button type="button" class="draw-toggle '+(r.has?'has':'none')+'" onclick="toggleDrawing(event,'+idx+')" title="클릭하면 도면 있음/없음 전환">'+(r.has?'있음':'없음')+'</button>';
+      if(typeof window.toggleDrawing==='function')draw='<button type="button" class="draw-toggle '+(r.has?'has':'none')+'" onclick="toggleDrawing(event,'+idx+')" title="도면 파일(DWG·PDF)을 올리면 있음으로 자동 표시">'+(r.has?'있음':'없음')+'</button>';
       return '<tr><td class="pn">'+esc(p.pn||'')+'</td><td class="strong" title="'+esc(p.item||'')+'">'+esc(p.item||'')+'</td><td title="'+esc(p.spec||'')+'">'+esc(p.spec||'')+'</td><td class="center">'+draw+'</td><td title="'+esc(r.docNo)+'">'+esc(r.docNo||'-')+'</td><td>'+esc(r.owner||'담당자 미지정')+'</td><td>'+esc(r.date||'-')+'</td><td>'+esc(r.status)+'</td></tr>';
     }).join('')+'</tbody></table>';
   }
@@ -21858,7 +21882,7 @@ if(typeof rawCompute==='function'){
 }
 function modalMode(){return id('m-mode-direct')&&id('m-mode-direct').classList.contains('on')?'direct':'dimension'}
 function modalStepsDom(){return [].slice.call(document.querySelectorAll('#stepbody tr')).map(function(tr){return {proc:clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),equip:clean(tr.querySelector('.d-equip')&&tr.querySelector('.d-equip').value),st:n(tr.querySelector('.d-st')&&tr.querySelector('.d-st').value)}})}
-function modalWeight(){if(typeof window.calculateMaterialCost!=='function')return n(id('m-matw')&&id('m-matw').value);var material={mode:modalMode(),grade:clean(id('m-grade')&&id('m-grade').value)||'EGI',density:clean(id('m-density')&&id('m-density').value),unitPrice:clean(id('m-matkg')&&id('m-matkg').value),recoverWeight:clean(id('m-recoverw')&&id('m-recoverw').value),thickness:clean(id('m-thickness')&&id('m-thickness').value),width:clean(id('m-width')&&id('m-width').value),length:clean(id('m-length')&&id('m-length').value),qty:clean(id('m-useqty')&&id('m-useqty').value)||1,allow:clean(id('m-allow')&&id('m-allow').value)||'auto',scrapW:clean(id('m-scrapw')&&id('m-scrapw').value),scrapL:clean(id('m-scrapl')&&id('m-scrapl').value),weight:clean(id('m-matw')&&id('m-matw').value)};try{return n(window.calculateMaterialCost(modalStepsDom(),{material:material,matw:modalMode()==='direct'?material.weight:'',matkg:material.unitPrice}).weight)}catch(e){return n(material.weight)}}
+function modalWeight(){if(typeof window.calculateMaterialCost!=='function')return n(id('m-matw')&&id('m-matw').value);var material={laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMode(),grade:clean(id('m-grade')&&id('m-grade').value)||'EGI',density:clean(id('m-density')&&id('m-density').value),unitPrice:clean(id('m-matkg')&&id('m-matkg').value),recoverWeight:clean(id('m-recoverw')&&id('m-recoverw').value),thickness:clean(id('m-thickness')&&id('m-thickness').value),width:clean(id('m-width')&&id('m-width').value),length:clean(id('m-length')&&id('m-length').value),qty:clean(id('m-useqty')&&id('m-useqty').value)||1,allow:clean(id('m-allow')&&id('m-allow').value)||'auto',scrapW:clean(id('m-scrapw')&&id('m-scrapw').value),scrapL:clean(id('m-scrapl')&&id('m-scrapl').value),weight:clean(id('m-matw')&&id('m-matw').value)};try{return n(window.calculateMaterialCost(modalStepsDom(),{material:material,matw:modalMode()==='direct'?material.weight:'',matkg:material.unitPrice}).weight)}catch(e){return n(material.weight)}}
 function syncPlateModal(){var w=modalWeight(),rate=plateRate();document.querySelectorAll('#stepbody tr').forEach(function(tr){var proc=clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),q=tr.querySelector('.d-qty');tr.classList.toggle('v1304-plating-step',isPlate(proc));if(!isPlate(proc)||!q){q&&q.classList.remove('v1304-plating-weight');return}q.readOnly=true;q.disabled=false;q.value=w?String(Number(w.toFixed(4))):'0';q.classList.add('v1304-plating-weight');q.title='제품당 총중량 자동 연동 (kg/개)';var mode=tr.querySelector('.d-mode'),base=tr.querySelector('.d-base'),ov=tr.querySelector('.stepov'),cost=w*rate;if(mode)mode.textContent='중량×단가';if(base)base.textContent=(typeof won==='function'?won(cost):Math.round(cost).toLocaleString());if(ov)ov.placeholder=(typeof won==='function'?won(cost):Math.round(cost).toLocaleString())})}
 var baseRecalc=window.recalcModal;if(typeof baseRecalc==='function'){var recalcWrap=function(){syncPlateModal();var r=baseRecalc.apply(this,arguments);syncPlateModal();return r};recalcWrap.__v1304PlateRecalc=true;window.recalcModal=recalcWrap;try{recalcModal=recalcWrap}catch(e){}}
 var baseOpen=window.openDetail;if(typeof baseOpen==='function'){var openWrap=function(){var r=baseOpen.apply(this,arguments);syncPlateModal();return r};openWrap.__v1304PlateOpen=true;window.__cpF(openWrap,baseOpen);window.openDetail=openWrap;try{openDetail=openWrap}catch(e){}}
@@ -22095,7 +22119,7 @@ header .tabs #tab-dashboard.on{
   function modalMode(){var b=id('m-mode-direct');return b&&b.classList.contains('on')?'direct':'dimension'}
   function modalMaterial(){
     return {
-      mode:modalMode(),grade:clean(id('m-grade')&&id('m-grade').value)||'EGI',density:clean(id('m-density')&&id('m-density').value),
+      laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMode(),grade:clean(id('m-grade')&&id('m-grade').value)||'EGI',density:clean(id('m-density')&&id('m-density').value),
       unitPrice:clean(id('m-matkg')&&id('m-matkg').value),recoverWeight:clean(id('m-recoverw')&&id('m-recoverw').value),
       thickness:clean(id('m-thickness')&&id('m-thickness').value),width:clean(id('m-width')&&id('m-width').value),
       length:clean(id('m-length')&&id('m-length').value),qty:clean(id('m-useqty')&&id('m-useqty').value)||'1',
@@ -22124,6 +22148,7 @@ header .tabs #tab-dashboard.on{
       var over=ov.steps&&ov.steps[i];
       if(over!=null&&over!==''){proc+=n(over);return;}
       if(isPlate(s&&s.proc)){proc+=weight*priceForPlate(s.proc);return;}
+      if(window.__laserFlat){var lv=window.__laserFlat(s,ov.material||(window.__v69InModalRecalc?window.__laserMat():{}));if(lv!=null){proc+=lv;return}}
       try{proc+=typeof baseStepCost==='function'?n(baseStepCost(s)):0}catch(e){}
     });
     var mat=matInfo.net!=null?n(matInfo.net):n(matInfo.gross)-n(matInfo.scrapCredit);
@@ -23200,7 +23225,7 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
   function val(id){var e=document.getElementById(id);return e?e.value:''}
   function modalOwnCost(){
     var rs=typeof window.readModalSteps==='function'?window.readModalSteps():{steps:[],ovs:{}};
-    var md={mode:modalMode(),grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),recoverWeight:val('m-recoverw'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),weight:val('m-matw')};
+    var md={laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMode(),grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),recoverWeight:val('m-recoverw'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),weight:val('m-matw')};
     var ov={steps:rs.ovs||{},material:md,matw:modalMode()==='direct'?val('m-matw'):'',matkg:val('m-matkg'),ovh:val('m-ovh'),profit:val('m-profit')};
     var own=typeof window.computeCost==='function'?window.computeCost(rs.steps||[],ov):computeCost(rs.steps||[],ov);
     return {steps:rs.steps||[],own:own};
@@ -25330,7 +25355,7 @@ function modalMode(){var b=id('m-mode-direct');return b&&b.classList.contains('o
 function val(x){var e=id(x);return e?e.value:''}
 function modalOwn(steps){
   var ovs={};document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr,j){var x=clean(tr.querySelector('.stepov')&&tr.querySelector('.stepov').value);if(x!=='')ovs[j]=x});
-  var md={mode:modalMode(),grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),recoverWeight:val('m-recoverw'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),weight:val('m-matw')};
+  var md={laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMode(),grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),recoverWeight:val('m-recoverw'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),weight:val('m-matw')};
   var ov={steps:ovs,material:md,matw:modalMode()==='direct'?val('m-matw'):'',matkg:val('m-matkg'),ovh:val('m-ovh'),profit:val('m-profit')};
   try{return typeof window.computeCost==='function'?window.computeCost(steps||[],ov):null}catch(e){return null}
 }
@@ -26605,6 +26630,7 @@ function rowCost(tr){
   var step=stepFromRow(tr),pr=price(step.proc),mode=modeOf(tr,step.proc,pr),unit=0,applied=0,qty=step.qty===''?0:num(step.qty);
   step.calcMode=mode;
   try{if(typeof window.unitBaseStepCostV62==='function')unit=num(window.unitBaseStepCostV62(step))}catch(e){}
+  if(window.__laserFlat&&/레이저|laser/i.test(step.proc)&&mode==='flat')try{var lq=qty||1,lv=window.__laserFlat(Object.assign({},step,{qty:lq}),window.__laserMat());if(lv!=null)return{unit:lv/lq,applied:lv,mode:mode,price:pr}}catch(e){}
   if(!unit)try{if(typeof window.baseStepCost==='function')unit=num(window.baseStepCost(step))}catch(e){}
   if(!unit){
     if(mode==='flat')unit=num(pr&&pr.flat);
@@ -26789,10 +26815,13 @@ window.importDataExcelV53=importExcelV1348;window.__v1348BuildBackup=buildBackup
 window.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='dataXlsxImportInputV53')return;e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();var f=t.files&&t.files[0];try{t.value=''}catch(_){}if(f)importExcelV1348(f)},true);
 function stablePnFromTitle(){var title=clean(id('m-title')&&id('m-title').textContent),a=products(),best='';for(var i=0;i<a.length;i++){var pn=clean(a[i]&&a[i].pn);if(pn&&title.indexOf(pn)>=0&&pn.length>best.length)best=pn}return best}
 function productContext(){var a=products(),pn=activePn||clean(id('overlay')&&id('overlay').dataset.v1348Pn)||stablePnFromTitle(),idx=-1;if(pn){for(var i=0;i<a.length;i++)if(clean(a[i]&&a[i].pn)===pn){idx=i;break}}if(idx<0){try{idx=Number(typeof curIdx!=='undefined'?curIdx:window.curIdx)}catch(e){}if((!Number.isInteger(idx)||idx<0)&&Number.isInteger(Number(window.__v1249ActiveIndex)))idx=Number(window.__v1249ActiveIndex);if(a[idx])pn=clean(a[idx].pn)}return idx>=0&&a[idx]?{a:a,p:a[idx],idx:idx,pn:pn}:null}
-function captureSteps(ctx){var before=clone(ctx.p.steps||[]),steps=[],ovSteps={},kept=0;document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr,rowIndex){var proc=clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),stRaw=clean(tr.querySelector('.d-st')&&tr.querySelector('.d-st').value);if(!proc&&stRaw==='')return;var oi=Number(tr.getAttribute('data-orig')),s=(Number.isInteger(oi)&&oi>=0&&before[oi])?clone(before[oi]):{};s.proc=proc;s.gubun=clean(tr.querySelector('.d-gubun')&&tr.querySelector('.d-gubun').value);s.part=clean(tr.querySelector('.d-part')&&tr.querySelector('.d-part').value);s.equip=clean(tr.querySelector('.d-equip')&&tr.querySelector('.d-equip').value);s.st=numberOrText(stRaw);var q=tr.querySelector('.d-qty'),m=tr.querySelector('.d-mode-select');if(q)s.qty=numberOrText(q.value);if(m){s.costMode=clean(m.value);s.calcMode=clean(m.value)}s._syncId=s._syncId||('p:'+ctx.pn+':'+rowIndex+':'+hash([s.proc,s.gubun,s.part,s.equip,String(s.st)].join('|')));steps.push(s);var o=clean(tr.querySelector('.stepov')&&tr.querySelector('.stepov').value);if(o!=='')ovSteps[kept]=numberOrText(o);kept++});return {before:before,steps:steps,ovSteps:ovSteps}}
+function captureSteps(ctx){var before=window.__stepIds(clone(ctx.p.steps||[])),steps=[],ovSteps={},kept=0;document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr,rowIndex){var proc=clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),stRaw=clean(tr.querySelector('.d-st')&&tr.querySelector('.d-st').value);if(!proc&&stRaw==='')return;var oi=Number(tr.getAttribute('data-orig')),s=(Number.isInteger(oi)&&oi>=0&&before[oi])?clone(before[oi]):{};s.proc=proc;s.gubun=clean(tr.querySelector('.d-gubun')&&tr.querySelector('.d-gubun').value);s.part=clean(tr.querySelector('.d-part')&&tr.querySelector('.d-part').value);s.equip=clean(tr.querySelector('.d-equip')&&tr.querySelector('.d-equip').value);s.st=numberOrText(stRaw);var q=tr.querySelector('.d-qty'),m=tr.querySelector('.d-mode-select');if(q)s.qty=numberOrText(q.value);if(m){s.costMode=clean(m.value);s.calcMode=clean(m.value)}s._syncId=s._syncId||('p:'+ctx.pn+':'+rowIndex+':'+hash([s.proc,s.gubun,s.part,s.equip,String(s.st)].join('|')));steps.push(s);var o=clean(tr.querySelector('.stepov')&&tr.querySelector('.stepov').value);if(o!=='')ovSteps[kept]=numberOrText(o);kept++});
+  window.__stepIds(steps);var was={},now={},del=clone(ctx.p._deletedStepIds||{})||{};before.forEach(function(x){if(x&&x._syncId)was[x._syncId]=JSON.stringify(stepPlain(x))});
+  steps.forEach(function(x,i){now[x._syncId]=1;x._order=i;delete del[x._syncId];if(was[x._syncId]!==JSON.stringify(stepPlain(x))||!x._updatedAt){x._updatedAt=ctx.at;x._updatedBy=ctx.by}});
+  Object.keys(was).forEach(function(k){if(!now[k])del[k]=ctx.at});ctx.p._deletedStepIds=del;return {before:before,steps:steps,ovSteps:ovSteps}}
 function addProcessHistory(ctx,before,after){var map=read(HIST_KEY,{}),arr=Array.isArray(map[ctx.pn])?map[ctx.pn]:[];arr.unshift({at:ctx.at,by:ctx.by,pn:ctx.pn,item:ctx.p.item||'',before:clone(before),after:clone(after),source:'제품별원가 공정팝업 v134.8'});map[ctx.pn]=arr.slice(0,30);if(!write(HIST_KEY,map))throw new Error('공정 변경이력을 저장하지 못했습니다.');var item={steps:clone(after),at:ctx.at,by:ctx.by};var latest=read(LATEST_KEY,{});latest[ctx.pn]=item;write(LATEST_KEY,latest);var legacy=read(LEGACY_LATEST_KEY,{});legacy[ctx.pn]=item;write(LEGACY_LATEST_KEY,legacy)}
 function addEditLog(ctx,before,after){var logs=read(EDIT_KEY,[]);if(!Array.isArray(logs))logs=[];logs.unshift({t:ctx.at,u:ctx.by,c:'제품별원가 공정수정',d:ctx.pn+' · '+clean(ctx.p.item)+' · 공정 '+before.length+'→'+after.length+'개',pn:ctx.pn,src:'v134.8'});var seen={};logs=logs.filter(function(x){var k=[x.t,x.u,x.c,x.d].join('|');if(seen[k])return false;seen[k]=1;return true}).slice(0,1000);write(EDIT_KEY,logs);write(SHADOW_KEY,logs)}
-function updateMeta(ctx){var m=read(META_KEY,{sections:{},records:{}});if(!m||typeof m!=='object')m={};m.sections=m.sections||{};m.records=m.records||{};m.records.products=m.records.products||{};m.sections.products=Math.max(time(m.sections.products),ctx.at);m.sections.processHistory=Math.max(time(m.sections.processHistory),ctx.at);m.records.products[ctx.pn]=ctx.at;write(META_KEY,m)}
+function updateMeta(ctx){var m=read(META_KEY,{sections:{},records:{}});if(!m||typeof m!=='object')m={};m.sections=m.sections||{};m.records=m.records||{};m.records.products=m.records.products||{};m.sections.products=Math.max(time(m.sections.products),ctx.at);m.sections.processHistory=Math.max(time(m.sections.processHistory),ctx.at);m.records.products[ctx.pn]=ctx.at;m.records.overrides=m.records.overrides||{};m.records.overrides[ctx.pn]=ctx.at;m.sections.overrides=Math.max(time(m.sections.overrides),ctx.at);write(META_KEY,m)}
 
 function cleanupDuplicateStorageV1349(){
   /* 원본 데이터가 아닌 중복/복구용 사본만 정리하여 저장 여유 공간을 확보한다. */
@@ -26836,7 +26865,7 @@ function addProcessHistoryV1349(ctx,before,after){
 }
 function addEditLogV1349(ctx,before,after){
   var logs=read(EDIT_KEY,[]);if(!Array.isArray(logs))logs=[];
-  logs.unshift({t:ctx.at,u:ctx.by,c:'제품별원가 공정수정',d:ctx.pn+' · '+clean(ctx.p.item)+' · 공정 '+before.length+'→'+after.length+'개',pn:ctx.pn,src:'v134.9'});
+  logs.unshift({t:ctx.at,u:ctx.by,c:'제품별원가 공정수정',d:ctx.pn+' · '+clean(ctx.p.item)+' · 공정 '+before.length+'→'+after.length+'개'+(ctx.costChanged&&ctx.costChanged.length?' · '+ctx.costChanged.join('·')+' 변경':''),pn:ctx.pn,src:'v134.9'});
   var seen={};logs=logs.filter(function(x){var k=[x.t,x.u,x.c,x.d].join('|');if(seen[k])return false;seen[k]=1;return true}).slice(0,1000);
   if(!write(EDIT_KEY,logs)){cleanupDuplicateStorageV1349();if(!write(EDIT_KEY,logs.slice(0,500)))console.warn('수정이력 저장 여유 공간 부족')}
 }
@@ -26847,6 +26876,31 @@ async function restoreIdbProductsV1349(){
     if(changed){try{PRODUCTS=a;window.PRODUCTS=a}catch(e){}try{if(typeof window.resetBomProductLinkIndex==='function')window.resetBomProductLinkIndex();if(typeof window.renderCost==='function')window.renderCost(false);if(typeof window.refreshMainDashboard==='function')window.refreshMainDashboard()}catch(e){}}
     return changed;
   }catch(e){return false}
+}
+function popupCostV1382(ov,ctx,cap){
+  var v=function(k){var e=id(k);return clean(e&&e.value)},num=function(x){return Number(clean(x).replace(/,/g,''))||0},prev=clone(ov)||{};
+  if(Object.keys(cap.ovSteps).length)ov.steps=cap.ovSteps;else delete ov.steps;
+  if(id('m-grade')){
+    var direct=!!(id('m-mode-direct')&&id('m-mode-direct').classList.contains('on')),g=v('m-grade')||'EGI',bd=0;
+    try{bd=num(window.gradeDensity(g))}catch(e){}
+    var de=v('m-density');if(de!==''&&bd&&Math.abs(num(de)-bd)<1e-6)de='';
+    var al=v('m-allow')||'auto',le=id('laserMultiplierV69'),oldMat=prev.material||{},lm=le?(num(le.value)||1):(num(oldMat.laserMultiplier)||1),w=v('m-matw'),u=v('m-matkg');
+    var m={mode:direct?'direct':'dimension',grade:g,density:de,unitPrice:u,thickness:v('m-thickness'),width:v('m-width'),length:v('m-length'),qty:v('m-useqty')||1,allow:al,scrapW:al==='custom'?v('m-scrapw'):'',scrapL:al==='custom'?v('m-scrapl'):'',recoverWeight:v('m-recoverw'),laserMultiplier:lm};
+    var on=g!=='EGI'||de!==''||u!==''||num(m.thickness)||num(m.width)||num(m.length)||num(m.qty)!==1||al!=='auto'||num(m.recoverWeight)||lm!==1||(direct&&w!=='');
+    if(on){
+      ov.material=m;if(u!=='')ov.matkg=u;else delete ov.matkg;
+      if(direct){if(w!=='')ov.matw=w;else delete ov.matw}
+      else{var c=null;try{c=window.calculateMaterialCost(cap.steps,{material:m,matkg:u})}catch(e){}if(c&&num(c.weight)>0)ov.matw=Number(c.weight.toFixed(6));else delete ov.matw}
+    }else{delete ov.material;delete ov.matkg;delete ov.matw}
+    if(v('m-ovh')!=='')ov.ovh=v('m-ovh');else delete ov.ovh;
+    if(v('m-profit')!=='')ov.profit=v('m-profit');else delete ov.profit;
+  }
+  var fu=clone(prev._fieldUpdated||{})||{},ch=[],nm={material:'재료 속성',matkg:'재료단가',matw:'소재중량',ovh:'제조경비율',profit:'이윤율'};
+  Object.keys(nm).forEach(function(f){if(JSON.stringify(prev[f])!==JSON.stringify(ov[f])){fu[f]=ctx.at;ch.push(nm[f])}});ov._fieldUpdated=fu;
+  var sm=clone(prev._stepOverridesById||{})||{},ids={},so=0;
+  cap.steps.forEach(function(s,i){var k=s._syncId,x=cap.ovSteps[i],o=sm[k];ids[k]=1;if(x!=null&&x!==''){if(!o||o.deleted||String(o.value)!==String(x)){sm[k]={value:x,updatedAt:ctx.at,updatedBy:ctx.by};so=1}}else if(o&&!o.deleted){sm[k]={deleted:true,updatedAt:ctx.at,updatedBy:ctx.by};so=1}});
+  Object.keys(sm).forEach(function(k){if(!ids[k]&&!sm[k].deleted){sm[k]={deleted:true,updatedAt:ctx.at,updatedBy:ctx.by};so=1}});
+  if(so)ch.push('적용단가');ov._stepOverridesById=sm;ov._modifiedAt=ctx.at;ov._modifiedBy=ctx.by;ctx.costChanged=ch;return ch;
 }
 async function saveProcessV1348(){
   if(saving)return false;
@@ -26860,7 +26914,7 @@ async function saveProcessV1348(){
     ctx.p.steps=clone(cap.steps);ctx.p._processUpdatedAt=ctx.at;ctx.p._processUpdatedBy=ctx.by;ctx.p._processOrderUpdatedAt=ctx.at;ctx.a[ctx.idx]=ctx.p;
     try{PRODUCTS=ctx.a;window.PRODUCTS=ctx.a}catch(e){}
     var storageMode=await persistProductV1349(ctx);
-    var ov=read(OV_KEY,{}),ovItem=ov[ctx.pn]||{};ovItem.steps=cap.ovSteps;ovItem._processUpdatedAt=ctx.at;
+    var ov=read(OV_KEY,{}),ovItem=ov[ctx.pn]||{};var matNote=popupCostV1382(ovItem,ctx,cap);ovItem._processUpdatedAt=ctx.at;
     saveMapEntryV1349(OV_KEY,OV_PATCH_KEY,ctx.pn,ovItem);ov[ctx.pn]=ovItem;try{OV=ov;window.OV=ov}catch(e){}
     addProcessHistoryV1349(ctx,cap.before,cap.steps);addEditLogV1349(ctx,cap.before,cap.steps);
     var guards=read(GUARD_KEY,{});guards[ctx.pn]={at:ctx.at,by:ctx.by,steps:clone(cap.steps)};if(!write(GUARD_KEY,guards)){var one={};one[ctx.pn]=guards[ctx.pn];try{sessionStorage.setItem(GUARD_KEY,JSON.stringify(one))}catch(e){}}
@@ -26869,7 +26923,8 @@ async function saveProcessV1348(){
     if(!verify||!sameSteps(verify.steps,cap.steps))throw new Error('저장 후 제품 공정 검증에 실패했습니다.');
     try{['resetBomProductLinkIndex','invalidateCostCacheV75','invalidatePerformanceCacheV76','invalidatePerformanceCacheV83'].forEach(function(n){if(typeof window[n]==='function')window[n]()})}catch(e){}
     var ovl=id('overlay');if(ovl)ovl.classList.add('hidden');
-    try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'products,processHistory',pn:ctx.pn,field:'steps',v1349:true,storageMode:storageMode}}));window.dispatchEvent(new CustomEvent('bomSharedHistoryApplied',{detail:{v1349:true,pn:ctx.pn}}))}catch(e){}
+    window.__v12410PopupDirty=false;try{if(typeof window.__v127SetPopupDirty==='function')window.__v127SetPopupDirty(false)}catch(e){}
+    try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'products,processHistory,overrides',pn:ctx.pn,field:'steps',v1349:true,storageMode:storageMode}}));window.dispatchEvent(new CustomEvent('bomSharedHistoryApplied',{detail:{v1349:true,pn:ctx.pn}}))}catch(e){}
     requestAnimationFrame(function(){try{if(typeof window.renderCost==='function')window.renderCost(false);if(typeof window.refreshMainDashboard==='function')window.refreshMainDashboard()}catch(e){}});
     setTimeout(function(){try{if(typeof window.__v123QueueSync==='function')window.__v123QueueSync(false);else if(typeof window.bomSyncSave==='function')window.bomSyncSave(true)}catch(e){}},160);
     toastMsg('공정 변경 내용이 저장되었습니다.');return true;
@@ -26877,13 +26932,29 @@ async function saveProcessV1348(){
   finally{saving=false;if(btn){btn.disabled=false;btn.textContent=old||'저장'}}
 }
 window.__v1348SaveProduct=saveProcessV1348;
+function healStepsV1382(){
+  var a=products(),h=mergedHistoryV1349(),n=0,at=Date.now(),m=null;
+  a.forEach(function(p){var pn=clean(p&&p.pn),st=p&&p.steps,r=h[pn];if(!Array.isArray(r)||!r.length||!Array.isArray(st)||!st.length)return;
+    var last=r.reduce(function(x,y){return time(y&&y.at)>time(x&&x.at)?y:x}),af=last&&last.after;if(!Array.isArray(af)||af.length<=st.length)return;
+    var uq={},ids=0;af.forEach(function(x){var k=clean(x&&x._syncId);if(k&&!uq[k]){uq[k]=1;ids++}else if(!k)ids++});if(ids>=af.length||ids!==st.length)return;
+    var pl=af.map(function(x){return JSON.stringify(stepPlain(x))});if(!st.every(function(x){return pl.indexOf(JSON.stringify(stepPlain(x)))>=0}))return;
+    p.steps=window.__stepIds(clone(af));p.steps.forEach(function(x,i){x._order=i;x._updatedAt=at});var d=p._deletedStepIds||{};p.steps.forEach(function(x){delete d[x._syncId]});p._processUpdatedAt=at;p._processOrderUpdatedAt=at;
+    m=m||read(META_KEY,{sections:{},records:{}})||{};m.sections=m.sections||{};m.records=m.records||{};m.records.products=m.records.products||{};m.records.products[pn]=at;m.sections.products=at;n++});
+  if(!n)return 0;write(PROD_KEY,a);write(META_KEY,m);window.__healedV1382=(window.__healedV1382||0)+n;
+  try{['resetBomProductLinkIndex','invalidateCostCacheV75'].forEach(function(k){if(typeof window[k]==='function')window[k]()});if(typeof window.renderCost==='function')window.renderCost(false)}catch(e){}
+  try{if(typeof window.__v123QueueSync==='function')window.__v123QueueSync(false)}catch(e){}
+  toastMsg('동기화 중 줄어든 공정 되살림 · 제품 '+n+'개');return n;
+}
+window.__healStepsV1382=healStepsV1382;
+window.addEventListener('load',function(){setTimeout(healStepsV1382,4000)},{once:true});
+window.addEventListener('bomSyncApplied',function(){clearTimeout(window.__healT);window.__healT=setTimeout(healStepsV1382,600)});
 window.addEventListener('pointerdown',function(e){var r=e.target&&e.target.closest&&e.target.closest('#view-cost tr.prod-row[data-pn]');if(r){activePn=clean(r.getAttribute('data-pn'));var ov=id('overlay');if(ov)ov.dataset.v1348Pn=activePn}},true);
 window.addEventListener('click',function(e){var save=e.target&&e.target.closest&&e.target.closest('#v1327ProcessSaveBtn,#overlay .mfoot .save,#overlay .mfoot button[onclick*="saveProduct"]');if(save){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();saveProcessV1348();return}var history=e.target&&e.target.closest&&e.target.closest('#bomEditLogBtn');if(history){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();openAllHistoryV1348()}},true);
 function installOpenTracker(){var cur=window.openDetail;if(typeof cur!=='function'||cur.__v1348StablePn)return;openBase=cur;var fn=function(idx){var a=products(),p=a[Number(idx)];if(p)activePn=clean(p.pn);var r=cur.apply(this,arguments),ov=id('overlay');if(ov&&activePn)ov.dataset.v1348Pn=activePn;return r};copyProps(fn,cur);fn.__v1348StablePn=true;window.openDetail=fn;try{openDetail=fn}catch(e){}}
 function latestHistoryAt(pn){var map=mergedHistoryV1349(),arr=Array.isArray(map[pn])?map[pn]:[],mx=0;arr.forEach(function(r){mx=Math.max(mx,time(r&&r.at))});return mx}
 function restoreGuards(){var guards=read(GUARD_KEY,{}),a=products(),changed=false;Object.keys(guards).forEach(function(pn){var g=guards[pn],p=a.find(function(x){return clean(x&&x.pn)===clean(pn)});if(!p||!g||!Array.isArray(g.steps))return;var pat=time(p._processUpdatedAt),hat=latestHistoryAt(pn),gat=time(g.at);if(gat>=pat&&gat>=hat&&!sameSteps(p.steps,g.steps)){p.steps=clone(g.steps);p._processUpdatedAt=gat;p._processUpdatedBy=clean(g.by)||p._processUpdatedBy||'저장값 복구';changed=true}});if(changed){write(PROD_KEY,a);try{PRODUCTS=a;window.PRODUCTS=a}catch(e){}try{if(typeof window.renderCost==='function')window.renderCost(false)}catch(e){}}return changed}
 ['bomSyncApplied','bomDataChanged'].forEach(function(n){window.addEventListener(n,function(){setTimeout(restoreGuards,40)})});window.addEventListener('storage',function(e){if(e&&[PROD_KEY,HIST_KEY].indexOf(e.key)>=0)setTimeout(restoreGuards,50)});
-function quickModal(){if(recalcFrame)return;recalcFrame=requestAnimationFrame(function(){recalcFrame=0;var sum=0;document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr){var st=Number(clean(tr.querySelector('.d-st')&&tr.querySelector('.d-st').value).replace(/,/g,''))||0,proc=clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),pr={};try{pr=typeof window.priceOf==='function'?window.priceOf(proc)||{}:(window.PRICES&&window.PRICES[proc])||{}}catch(e){}var mode=(tr.querySelector('.d-mode-select')&&tr.querySelector('.d-mode-select').value)||(pr.mode==='flat'?'flat':'time'),q=Number(clean(tr.querySelector('.d-qty')&&tr.querySelector('.d-qty').value).replace(/,/g,''))||1,base=mode==='flat'?(Number(pr.flat)||0):st*(Number(pr.rate)||0),applied=mode==='flat'?base*q:base,ov=tr.querySelector('.stepov'),v=ov&&clean(ov.value);sum+=v!==''?(Number(v.replace(/,/g,''))||0):applied;var be=tr.querySelector('.d-base');if(be)be.textContent=Math.round(base).toLocaleString('ko-KR');var me=tr.querySelector('.d-mode');if(me)me.textContent=mode==='flat'?'수량단가':'시간기준'});var ps=id('m-procsum');if(ps)ps.textContent=Math.round(sum).toLocaleString('ko-KR')})}
+function quickModal(){if(recalcFrame)return;recalcFrame=requestAnimationFrame(function(){recalcFrame=0;var sum=0;document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr){var st=Number(clean(tr.querySelector('.d-st')&&tr.querySelector('.d-st').value).replace(/,/g,''))||0,proc=clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),pr={};try{pr=typeof window.priceOf==='function'?window.priceOf(proc)||{}:(window.PRICES&&window.PRICES[proc])||{}}catch(e){}var mode=(tr.querySelector('.d-mode-select')&&tr.querySelector('.d-mode-select').value)||(pr.mode==='flat'?'flat':'time'),q=Number(clean(tr.querySelector('.d-qty')&&tr.querySelector('.d-qty').value).replace(/,/g,''))||1,base=mode==='flat'?(Number(pr.flat)||0):st*(Number(pr.rate)||0),applied=mode==='flat'?base*q:base,ov=tr.querySelector('.stepov'),v=ov&&clean(ov.value);if(mode==='flat'&&/레이저|laser|도금|표면처리/i.test(proc)){var lv=null;try{lv=window.__laserFlat?window.__laserFlat({proc:proc,calcMode:'flat',qty:q},window.__laserMat()):null}catch(e){}sum+=v!==''?(Number(v.replace(/,/g,''))||0):lv!=null?lv:(Number(clean(ov&&ov.placeholder).replace(/,/g,''))||0);return}sum+=v!==''?(Number(v.replace(/,/g,''))||0):applied;var be=tr.querySelector('.d-base');if(be)be.textContent=Math.round(base).toLocaleString('ko-KR');var me=tr.querySelector('.d-mode');if(me)me.textContent=mode==='flat'?'수량단가':'시간기준'});var ps=id('m-procsum');if(ps)ps.textContent=Math.round(sum).toLocaleString('ko-KR')})}
 function installFastRecalcFinal(){var cur=window.recalcModal;if(cur&&cur.__v1348IdleRecalc)return;if(typeof cur==='function')recalcBase=cur;var fn=function(){quickModal();clearTimeout(recalcTimer);var args=arguments,self=this;recalcTimer=setTimeout(function(){if(typeof recalcBase==='function'&&recalcBase!==fn)try{recalcBase.apply(self,args)}catch(e){}},650)};fn.__v1348IdleRecalc=true;window.recalcModal=fn;try{recalcModal=fn}catch(e){}}
 function fmt(t){try{return new Date(Number(t)||Date.parse(t)).toLocaleString('ko-KR')}catch(e){return ''}}
 function allHistoryRows(){var out=[],push=function(t,u,c,d,pn,src){t=time(t);if(!t)return;out.push({t:t,u:clean(u)||'이름없음',c:clean(c)||'수정',d:clean(d),pn:clean(pn),src:src||''})};[read(EDIT_KEY,[]),read(SHADOW_KEY,[])].forEach(function(a){if(Array.isArray(a))a.forEach(function(x){push(x.t||x.at,x.u||x.user||x.by,x.c||x.cat,x.d||x.detail,x.pn,'edit')})});var hm=mergedHistoryV1349();Object.keys(hm||{}).forEach(function(pn){(Array.isArray(hm[pn])?hm[pn]:[]).forEach(function(x){var b=Array.isArray(x.before)?x.before.length:'-',a=Array.isArray(x.after)?x.after.length:'-';push(x.at,x.by,'공정수정',pn+' · 공정 '+b+'→'+a+'개',pn,'process')})});var ov=read(OV_KEY,{});Object.keys(ov||{}).forEach(function(pn){var h=ov[pn]&&ov[pn]._editHistory;if(Array.isArray(h))h.forEach(function(x){push(x.at||x.t,x.by||x.user,'원가수정',x.detail||x.d||pn,pn,'override')})});var seen={};out=out.filter(function(x){var k=[x.t,x.u,x.c,x.d,x.pn].join('|');if(seen[k])return false;seen[k]=1;return true});out.sort(function(a,b){return b.t-a.t});return out.slice(0,2000)}
@@ -28670,6 +28741,128 @@ window.addEventListener('load',boot,{once:true});
 
 
 <!-- ===== 원자재 단가 v210 · 3개 프로그램 공통 화면 (제조원가 · 받기 전용) ===== -->
+<style id="v1382-matprice-sales-css">
+#view-matprice{width:100%;max-width:1680px;margin:0 auto}
+#view-matprice .mp-grade-table tr.mp-scrap-auto-row input.mp-month{background:#fff!important;border-color:#dce3ec!important;color:#1b2435!important}
+#view-matprice .mp-grade-head .mp-grade-current{font-size:11.5px;color:#8b6a6a!important;background:#fff8f8!important;border:1px solid #f3dede!important;border-radius:7px;padding:5px 8px}
+#view-matprice .mp-grade-head .mp-grade-current b{color:#a23d3d!important;font-size:13px}
+#view-matprice .mp-card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;border-top:1px solid #e4e9f0;background:#fbfcfe}
+#view-matprice .mp-card-foot .mp-card-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#view-matprice .mp-card-foot .mp-low-legend{margin-left:auto}
+#view-matprice .mp-trend-wrap[hidden]{display:none}
+#view-matprice .mp-trend-toggle{border:1px solid #a9c0df;border-radius:7px;background:#f5f9ff;color:#245f9d;padding:7px 11px;font-weight:900;font-size:11.5px;cursor:pointer}
+#view-matprice .mp-trend-toggle:hover{background:#245f9d;color:#fff;border-color:#245f9d}
+#view-matprice .mp-extra-table th:nth-child(4){width:46px;text-align:center}
+#view-matprice>.note{margin:0 0 10px;padding:10px 12px;background:#f5f9ff;border-left:4px solid #2f6fb0;border-radius:7px;color:#5f6f85;font-size:11px;line-height:1.5}
+#view-matprice>.card{margin:0 0 14px;border:1px solid #dbe2ec;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 4px rgba(20,40,74,.05)}
+#view-matprice .ch{display:flex;align-items:center;gap:8px;padding:11px 13px;background:#fff;color:#16284a;border-bottom:1px solid #e1e7f0;font-size:13px;font-weight:900}
+#view-matprice .cb{padding:12px}
+#view-matprice .material-price-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:11px 12px;background:#f7f9fc;border:1px solid #e2e8f1;border-radius:12px}
+#view-matprice .mp-year-picker{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#view-matprice .mp-year-picker>span{font-size:11.5px;font-weight:800;color:#5c6b7f;white-space:nowrap}
+#view-matprice .mp-year-picker select{height:38px;min-width:104px;padding:0 32px 0 12px;border:1px solid #cfd8e6;border-radius:9px;background:#fff;color:#16284a;font-size:13px;font-weight:800}
+#view-matprice .mp-tool-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+#view-matprice .mp-btn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:0 13px;border:1px solid transparent;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 1px 3px rgba(20,40,74,.08);cursor:pointer;transition:.15s}
+#view-matprice .mp-btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(20,40,74,.12)}
+#view-matprice .mp-btn .mp-ico{font-size:14px;font-weight:900;line-height:1}
+#view-matprice .mp-btn-primary{background:linear-gradient(135deg,#245f9d,#183d70);color:#fff;border-color:#183d70}
+#view-matprice .mp-btn-market{background:linear-gradient(135deg,#fff5dd,#ffe7aa);color:#7d4d00;border-color:#ebc66f}
+#view-matprice .mp-btn-export{background:#fff;color:#167544;border-color:#9fcfb5}
+#view-matprice .mp-btn-import{background:#fff;color:#245f9d;border-color:#acc5e2}
+#view-matprice .material-price-box{border:0;background:#fff;overflow:visible}
+#view-matprice .mp-grade-stack{display:flex;flex-direction:column;gap:14px}
+#view-matprice .mp-grade-card{border:1px solid #dbe2ec;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 4px rgba(20,40,74,.05)}
+#view-matprice .mp-grade-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;background:#f8fafc;border-bottom:1px solid #e1e7f0}
+#view-matprice .mp-grade-head .mp-grade-name{font-size:15px;font-weight:900;color:#16284a}
+#view-matprice .mp-grade-head .mp-grade-desc{font-size:11px;color:#6b7890;font-weight:700}
+#view-matprice .mp-grade-head .mp-grade-current{font-size:11.5px;color:#59677d;font-weight:700}
+#view-matprice .mp-grade-head .mp-grade-current b{color:#0b5e34;font-size:13px}
+#view-matprice .mp-grade-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#view-matprice .mp-grade-actions input{width:92px;border:1px solid #e3c882;border-radius:7px;padding:6px 7px;text-align:right;background:#fffaf0;font-weight:900;color:#855600}
+#view-matprice .mp-grade-actions button{border:1px solid #b8c9de;border-radius:7px;padding:6px 9px;background:#fff;color:#234e85;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer}
+#view-matprice .mp-grade-actions button.apply{border-color:#a8d6bc;background:#eaf7ef;color:#0b7a43}
+#view-matprice .mp-grade-actions button:hover{background:#2f6fb0;color:#fff;border-color:#2f6fb0}
+#view-matprice .mp-grade-actions button.apply:hover{background:#1e9e5a;border-color:#1e9e5a;color:#fff}
+#view-matprice .mp-grade-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#view-matprice .mp-grade-table{width:100%;min-width:1120px;border-collapse:collapse;table-layout:fixed}
+#view-matprice .mp-grade-table th{position:static;background:#4b5563;color:#fff;padding:7px 5px;border-right:1px solid #677180;font-size:10.5px;text-align:center;white-space:nowrap}
+#view-matprice .mp-grade-table th:first-child{width:210px;text-align:left;padding-left:10px}
+#view-matprice .mp-grade-table th:last-child{width:38px}
+#view-matprice .mp-grade-table td{padding:4px;border-right:1px solid #e4e9f0;border-bottom:1px solid #edf1f6;background:#fff;height:36px}
+#view-matprice .mp-grade-table input{width:100%;height:29px;border:1px solid #dce3ec;border-radius:5px;padding:5px 6px;text-align:right;font-size:11.5px;background:#fff;color:#1b2435;font-family:inherit}
+#view-matprice .mp-grade-table input.mp-vendor{text-align:left;font-weight:700;color:#25354d}
+#view-matprice .mp-grade-table td.mp-month-min{background:#fffbe9}
+#view-matprice .mp-grade-table td.mp-month-min input{background:#fff9d9;border-color:#eadf9a;color:#745f16;font-weight:900;box-shadow:inset 0 0 0 1px rgba(234,223,154,.10)}
+#view-matprice .mp-scrap-auto-label{display:inline-flex;align-items:center;flex:0 0 auto;border-radius:5px;padding:3px 5px;background:#fff3bd;color:#8a5a00;font-size:10px;font-weight:900;white-space:nowrap}
+#view-matprice .mp-vendor-inline{display:flex;align-items:center;gap:4px;width:100%}
+#view-matprice .mp-vendor-inline .mp-vendor{min-width:0;flex:1 1 auto;width:auto;height:33px}
+#view-matprice .mp-row-icon,#view-matprice .mp-apply-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0;border-radius:7px;font-family:inherit;font-weight:900;line-height:1;box-shadow:none}
+#view-matprice .mp-row-icon{width:29px;height:29px;border:1px solid #b9cbe0;background:#fff;color:#245f9d;font-size:17px;cursor:pointer}
+#view-matprice .mp-row-add:hover{background:#245f9d;color:#fff}
+#view-matprice .mp-row-del{border-color:#efc8c8;color:#b42323;font-size:16px}
+#view-matprice .mp-row-del:hover{background:#b42323;color:#fff}
+#view-matprice .mp-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-top:1px solid #e4e9f0;background:#fbfcfe}
+#view-matprice .mp-card-foot .mp-add-vendor{border:1px dashed #9bb9db;border-radius:7px;background:#fff;color:#245f9d;padding:7px 12px;font-weight:900;font-size:11.5px;cursor:pointer}
+#view-matprice .mp-card-foot .mp-low-legend{font-size:10.5px;color:#796018;background:#fff3bd;border:1px solid #ead16e;border-radius:6px;padding:4px 8px;font-weight:800}
+#view-matprice .mp-trend{margin:9px 11px 11px;padding:9px 10px;background:#fafbfd;border:1px solid #e8edf4;border-radius:9px}
+#view-matprice .mp-trend-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:10.5px;color:#6b7890;margin-bottom:3px}
+#view-matprice .mp-trend-head b{font-size:12px;color:#16284a}
+#view-matprice .mp-trend svg{display:block;width:100%;height:auto}
+#view-matprice .mp-no-trend{margin:9px 11px 11px;padding:14px;text-align:center;background:#fafbfd;border:1px dashed #dbe2ec;border-radius:9px;color:#7b8798;font-size:11px}
+#view-matprice .mp-special-card .mp-grade-head{background:#fffaf0}
+#view-matprice .mp-special-card.scrap .mp-grade-name{color:#8a5a00}
+#view-matprice .mp-extra-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;border-bottom:1px solid #e1e7f0;background:#fffaf0;color:inherit;text-align:left;font-family:inherit;cursor:pointer}
+#view-matprice .mp-extra-toggle:hover{background:#fff7e6}
+#view-matprice .mp-extra-toggle .mp-grade-name{font-size:15px;font-weight:900;color:#16284a}
+#view-matprice .mp-extra-toggle .mp-grade-desc{font-size:11px;color:#6b7890;font-weight:700}
+#view-matprice .mp-extra-toggle-note{margin-left:auto;font-size:10.5px;color:#8a5a00;font-weight:800}
+#view-matprice .mp-extra-arrow{font-size:16px;color:#8a5a00;font-weight:900;line-height:1}
+#view-matprice .mp-extra-body[hidden]{display:none}
+#view-matprice .mp-extra-table{width:100%;border-collapse:collapse;table-layout:fixed}
+#view-matprice .mp-extra-table th{background:#4b5563;color:#fff;padding:8px;text-align:left;font-size:11px}
+#view-matprice .mp-extra-table th:nth-child(1){width:180px}
+#view-matprice .mp-extra-table th:nth-child(2){width:150px}
+#view-matprice .mp-extra-table td{padding:6px 8px;border-bottom:1px solid #edf1f6}
+#view-matprice .mp-extra-table input{width:100%;border:1px solid #dce3ec;border-radius:6px;padding:7px 8px;font-family:inherit;font-size:12px}
+#view-matprice .mp-extra-table input.mp-extra-amount{text-align:right;font-weight:900;color:#1b4d80}
+#view-matprice .mp-one-line,#view-matprice .mp-market-one-line{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;white-space:nowrap}
+#view-matprice .mp-one-line b{font-size:12.5px;color:#16284a;font-variant-numeric:tabular-nums}
+#view-matprice .mp-market-one-line input{width:82px!important;min-width:0;height:33px!important;text-align:right!important}
+#view-matprice .mp-apply-icon{width:29px;height:29px;border:1px solid #92c7ab;background:#edf8f2;color:#167544;font-size:15px;cursor:pointer}
+#view-matprice .mp-apply-icon:hover{background:#1e9e5a;color:#fff;border-color:#1e9e5a}
+#view-matprice .mp-apply-icon.is-applied{background:#168a4f;color:#fff;border-color:#168a4f;box-shadow:0 0 0 3px rgba(22,138,79,.15)}
+#view-matprice .market-apply.is-applied{background:#c77b00;color:#fff;border-color:#c77b00}
+#view-matprice .mp-grade-actions{margin-left:0;width:100%}
+#view-matprice .mp-grade-table{min-width:1050px}
+#view-matprice .material-price-tools{align-items:stretch}
+#view-matprice .mp-tool-actions{margin-left:0}
+#view-matprice{font-size:13px!important}
+#view-matprice .mp-grade-head .mp-grade-name,#view-matprice .mp-extra-toggle .mp-grade-name{font-size:16px!important;}
+#view-matprice>.note,#view-matprice .ch,#view-matprice .mp-year-picker>span,#view-matprice .mp-year-picker select,#view-matprice .mp-btn,#view-matprice .mp-src-badge,#view-matprice .mp-readonly-badge,#view-matprice .mp-lab,#view-matprice .mp-market-ro,#view-matprice .mp-grade-head .mp-grade-desc,#view-matprice .mp-grade-head .mp-grade-current,#view-matprice .mp-grade-head .mp-grade-current b,#view-matprice .mp-grade-actions input,#view-matprice .mp-grade-actions button,#view-matprice .mp-grade-table,#view-matprice .mp-grade-table th,#view-matprice .mp-grade-table td,#view-matprice .mp-grade-table input,#view-matprice .mp-grade-table td.mp-ro,#view-matprice .mp-grade-table td.mp-vendor-cell,#view-matprice .mp-scrap-auto-label,#view-matprice .mp-card-foot .mp-add-vendor,#view-matprice .mp-card-foot .mp-low-legend,#view-matprice .mp-low-legend,#view-matprice .mp-no-trend,#view-matprice .mp-extra-toggle .mp-grade-desc,#view-matprice .mp-extra-toggle-note,#view-matprice .mp-extra-table,#view-matprice .mp-extra-table th,#view-matprice .mp-extra-table td,#view-matprice .mp-extra-table input,#view-matprice .mp-one-line b{font-size:13px!important;}
+#view-matprice #mp-updated,#view-matprice #mp-sync-badge{font-size:13px!important;}
+#view-matprice .mp-trend,#view-matprice .mp-trend .mp-trend-head,#view-matprice .mp-trend .mp-trend-head b,#view-matprice .mp-trend .mp-trend-head span,#view-matprice .mp-trend svg,#view-matprice .mp-trend svg text,#view-matprice .mp-trend svg text[font-size]{font-size:14px!important;}
+#view-matprice .mp-trend svg text.mp-trend-month-label,#view-matprice .mp-trend svg text.mp-trend-value-label,#view-matprice .mp-trend svg text.mp-trend-change-label{font-size:14px!important;}
+#view-matprice .mp-special-card.scrap .mp-grade-head{background:#fff!important;}
+#view-matprice .mp-btn-sync{background:#0ea5e9!important;
+  color:#fff!important;
+  border-color:#0ea5e9!important;}
+#view-matprice .mp-vendor-inline .mp-del-row,#view-matprice .mp-vendor-inline .mp-row-del{display:none!important;}
+#view-matprice input.mp-vendor[readonly],#view-matprice input.mp-month[readonly]{background:#fff!important;
+  cursor:help;}
+#view-matprice .mp-grade-table td.mp-month-min{background:#fff!important;}
+#view-matprice .mp-grade-table td.mp-month-min input.mp-month{background:rgba(255,235,59,.25)!important;
+  border-color:#dce3ec!important;
+  box-shadow:none!important;}
+#view-matprice .mp-extra-table th:nth-child(3),#view-matprice .mp-extra-table td:nth-child(3){text-align:left!important}
+#view-matprice td.mp-scrap-sales-v1230 input.mp-month{background:#dcfce7!important;border-color:#86efac!important;color:#166534!important;font-weight:700}
+#view-matprice td.mp-scrap-sales-v1230.mp-month-min input.mp-month{background:#fef9c3!important;border-color:#86efac!important}
+html body:not(#_) #view-matprice{max-width:100%!important}
+html body:not(#_) #view-matprice .mp-grade-actions{margin-left:auto!important;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;width:auto!important}
+@media(min-width:1100px){html body:not(#_) #view-matprice .mp-grade-head{flex-wrap:nowrap!important}html body:not(#_) #view-matprice .mp-grade-desc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}html body:not(#_) #view-matprice .mp-grade-current,html body:not(#_) #view-matprice .mp-grade-actions button{white-space:nowrap}}
+html body:not(#_) #view-matprice .mp-gap{font-size:12px!important;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:700;white-space:nowrap}
+html body:not(#_) #view-matprice .mp-gap.up{background:#fef2f2;color:#b91c1c}html body:not(#_) #view-matprice .mp-gap.dn{background:#eff6ff;color:#1d4ed8}html body:not(#_) #view-matprice .mp-gap.ok{background:#ecfdf5;color:#047857}
+#view-matprice .mp-sortth{cursor:pointer;user-select:none}#view-matprice .mp-sortth::after{content:attr(data-ar);margin-left:3px;font-size:9px;color:#2f6fb0}
+</style>
 <script id="matprice-v210">
 /* =============================================================================
    원자재 단가 페이지 v200 — 매입현황(ERP) 기준 단일 원천
@@ -28683,11 +28876,11 @@ window.addEventListener('load',boot,{once:true});
 'use strict';
 if(window.__matPriceV200)return; window.__matPriceV200=true;
 
-var MODE='read';   // 'edit'(매출목표·매입분석) | 'read'(제조원가)
-var SRC ='none';    // 'file'(매입현황 엑셀 업로드) | 'cur'(앱에 적재된 매입데이터) | 'none'
+var MODE='edit';   // 'edit'(매출목표·매입분석) | 'read'(제조원가)
+var SRC ='file';    // 'file'(매입현황 엑셀 업로드) | 'cur'(앱에 적재된 매입데이터) | 'none'
 var APP ='cost';
 var IS_EDIT   = (MODE==='edit');
-var IS_MASTER = IS_EDIT;
+var IS_MASTER = false;   /* 제조원가: 단가 주인은 매입·매출분석 */
 var MAT_KEY='dbfastec_material_price_history_v1';
 var BASE_KEY='dbfastec_cost_base_v2';
 
@@ -28698,7 +28891,8 @@ var MATERIALS=[
   {k:'CR',    n:'CR',    desc:'냉연강판',        p:1300},
   {k:'STS201',n:'STS201',desc:'스테인리스 201',  p:1400},
   {k:'STS304',n:'STS304',desc:'스테인리스 304',  p:3800},
-  {k:'STS430',n:'STS430',desc:'스테인리스 430',  p:1600}
+  {k:'STS430BEAD',n:'STS430 BEAD',desc:'스테인리스 430 BEAD', p:1600},   /* v1229 : 매입분석 v172 와 같게 — BEAD 는 새 키 */
+  {k:'STS430',n:'STS430',desc:'스테인리스 430 H/L', p:1600}
 ];
 var GRADE_MATCH=['STS201','STS304','STS430','EGI','HGI','PO','CR'];
 var UNIT_MIN=200, UNIT_MAX=20000;
@@ -28707,6 +28901,7 @@ function cp(v){try{return JSON.parse(JSON.stringify(v))}catch(e){return v}}
 function po(v){return v&&typeof v==='object'&&!Array.isArray(v)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function n0(v){var n=Number(String(v==null?'':v).replace(/[, ]/g,''));return isFinite(n)?n:0}
+function txt(v){return String(v==null?'':v).trim()}
 function won(v){return Math.round(n0(v)).toLocaleString('ko-KR')}
 function hash(s){s=String(s||'');var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
 function nowText(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
@@ -28759,14 +28954,31 @@ function getDb(){
   try{if(typeof state!=='undefined'&&state&&po(state.materialDB))db=state.materialDB}catch(e){}
   if(!db){try{if(window.MATERIAL_DB&&po(window.MATERIAL_DB))db=window.MATERIAL_DB}catch(e){}}
   var ls=readLocal(MAT_KEY);
-  /* 보호 병합된 공유 저장소를 최종 원본으로 사용한다. 연도 개수만 비교하면 신규 업체행이 누락될 수 있다. */
+  /* 메모리와 공유 저장소 중 한쪽만 선택하면 새 업체행이나 월 단가가 빠질 수 있다.
+     항상 합집합 병합하여 표와 그래프가 같은 완전한 자료를 사용하게 한다. */
   if(ls&&po(ls))db=ls;
   return normalize(db||blankDb());
 }
+/* v702 : ▾가공 추가 금액은 <매입분석도구가 주인>입니다.
+   매출 도구는 읽어서 보여주기만 하고, 저장할 때도 매입분석 값을 그대로 되돌려 놓습니다.
+   (예전에는 두 프로그램이 같은 저장소에 서로 다른 항목을 써서 행이 지워지거나 늘어났습니다) */
+function mpExtrasOwner(){
+  try{ var sh=readLocal(MAT_KEY); return (sh&&Array.isArray(sh.egiExtras))?sh:null; }catch(e){ return null; }
+}
+function mpExtrasMirror(db){
+  try{
+    var sh=mpExtrasOwner(); if(!sh)return db;
+    db.egiExtras=cp(sh.egiExtras||[]);
+    db._extraUpdated=cp(sh._extraUpdated||{});
+    db._extraDeleted=cp(sh._extraDeleted||{});
+  }catch(e){}
+  return db;
+}
 function putDb(db,stampSource){
   db=normalize(db);
+  mpExtrasMirror(db);          /* v702 : 가공 추가 금액은 매입분석 값 유지 */
   db.updated=nowText();
-  if(stampSource){db._sourceApp=IS_MASTER?'sales_analyzer_v200':'cost_v200';db._sourceUpdatedAt=Date.now();db._masterSource='purchase_erp'}
+  if(stampSource){db._sourceApp=IS_MASTER?'sales_analyzer_v200':'cost_v200';db._sourceUpdatedAt=Date.now();db._masterSource=db._masterSource||'purchase_erp'}
   try{localStorage.setItem(MAT_KEY,JSON.stringify(db))}catch(e){}
   try{if(typeof state!=='undefined'&&state)state.materialDB=db}catch(e){}
   try{window.MATERIAL_DB=db;window.__dbfMaterialMemoryDB=cp(db)}catch(e){}
@@ -28777,6 +28989,137 @@ function putDb(db,stampSource){
   if(IS_MASTER){try{if(typeof gsAutoPush==='function')gsAutoPush()}catch(e){}}
 }
 function touch(db,y,k,row,field){db._cellUpdated[String(y)+'|'+String(k)+'|'+String(row&&row._id||'')+'|'+field]=Date.now()}
+
+function cellStamp(db,y,k,id,field){return n0((db._cellUpdated||{})[String(y)+'|'+String(k)+'|'+String(id||'')+'|'+field])}
+function mergePurchaseShared(target,source){
+  var out=normalize(cp(target)||blankDb()),src=normalize(cp(source)||blankDb());
+  var added=0,cells=0,now=Date.now();
+  Object.keys(src.years||{}).forEach(function(y){
+    if(!po(out.years[y]))out.years[y]={};
+    Object.keys(src.years[y]||{}).forEach(function(k){
+      var incoming=Array.isArray(src.years[y][k])?src.years[y][k]:[];
+      if(!Array.isArray(out.years[y][k]))out.years[y][k]=[];
+      var dst=out.years[y][k];
+      incoming.forEach(function(sr,si){
+        if(!po(sr))return;
+        var sid=String(sr._id||rowKeyId(y,k,sr.vendor||('row'+si))),vend=String(sr.vendor||'').trim();
+        var hasValue=(sr.m||[]).some(function(v){return String(v==null?'':v).trim()!==''});
+        if(!vend&&!hasValue)return;
+        var deleted=n0((out._rowDeleted||{})[sid]);
+        var sourceNewest=n0(src._sourceUpdatedAt);
+        Object.keys(src._cellUpdated||{}).forEach(function(q){if(q.indexOf(y+'|'+k+'|'+sid+'|')===0)sourceNewest=Math.max(sourceNewest,n0(src._cellUpdated[q]))});
+        if(deleted&&deleted>=sourceNewest)return;
+        var row=dst.filter(function(r){return String(r&&r._id||'')===sid})[0]
+             ||(vend?dst.filter(function(r){return String(r&&r.vendor||'').trim()===vend})[0]:null);
+        if(!row){row=cp(sr);row._id=sid;row.m=Array.isArray(row.m)?row.m.slice(0,12):[];while(row.m.length<12)row.m.push('');dst.push(row);added++;}
+        /* v690 : 이 행은 매입분석도구가 기준임을 표시 → 매출자료 자동반영이 덮어쓰지 않는다 */
+        if(!po(out._srcRow))out._srcRow={};
+        out._srcRow[y+'|'+k+'|'+row._id]=now;
+        if(!String(row.vendor||'').trim()&&vend){row.vendor=vend;touch(out,y,k,row,'vendor')}
+        if(!Array.isArray(row.m))row.m=Array(12).fill('');
+        if(!Array.isArray(row.w)&&Array.isArray(sr.w))row.w=Array(12).fill(0);
+        for(var mi=0;mi<12;mi++){
+          var field='m'+mi,old=String(row.m[mi]==null?'':row.m[mi]).trim();
+          var sv=String(sr.m&&sr.m[mi]!=null?sr.m[mi]:'').trim();
+          var sStamp=cellStamp(src,y,k,sid,field), oStamp=cellStamp(out,y,k,row._id,field);
+          var sDel=n0((src._cellDeleted||{})[y+'|'+k+'|'+sid+'|'+field]);
+          var _manual=n0((out._manualCell||{})[y+'|'+k+'|'+row._id+'|'+field]);
+          if(sv===''){
+            /* v463 : 매입 도구에서 지운 칸을 그대로 반영한다.
+               (예전에는 빈 칸을 건너뛰어 매출 도구에 옛 단가가 계속 남았다) */
+            if(old==='')continue;
+            /* v690 : 고철은 매입분석도구가 기준 — 그쪽이 빈 칸이면 직접 입력분을 뺀 나머지는 함께 비운다 */
+            if(k==='고철'&&!_manual){
+              row.m[mi]=''; cells++;
+              if(Array.isArray(row.w))row.w[mi]=0;
+              if(!po(out._cellDeleted))out._cellDeleted={};
+              out._cellDeleted[y+'|'+k+'|'+row._id+'|'+field]=Math.max(sDel,sStamp,now);
+              out._cellUpdated[y+'|'+k+'|'+row._id+'|'+field]=Math.max(sDel,sStamp,now);
+              continue;
+            }
+            if(sDel>oStamp||(sStamp>0&&sStamp>oStamp)){
+              row.m[mi]=''; cells++;
+              if(Array.isArray(row.w))row.w[mi]=0;
+              out._cellUpdated[y+'|'+k+'|'+row._id+'|'+field]=Math.max(sDel,sStamp,now);
+              if(!po(out._cellDeleted))out._cellDeleted={};
+              out._cellDeleted[y+'|'+k+'|'+row._id+'|'+field]=Math.max(sDel,sStamp,now);
+            }
+            continue;
+          }
+          if(sDel>sStamp&&sDel>oStamp){ continue; }   /* 지운 뒤 다시 안 채운 칸 */
+          var newer=sStamp>=oStamp;
+          if(old===''||newer){
+            if(old!==sv)cells++;
+            row.m[mi]=sv;
+            if(Array.isArray(sr.w)){if(!Array.isArray(row.w))row.w=Array(12).fill(0);row.w[mi]=n0(sr.w[mi])}
+            out._cellUpdated[y+'|'+k+'|'+row._id+'|'+field]=Math.max(sStamp,now);
+            if(out._cellDeleted)delete out._cellDeleted[y+'|'+k+'|'+row._id+'|'+field];
+          }
+        }
+      });
+    });
+  });
+  Object.keys(src.marketPrices||{}).forEach(function(y){
+    if(!po(out.marketPrices[y]))out.marketPrices[y]={};
+    Object.keys(src.marketPrices[y]||{}).forEach(function(k){if(n0(src.marketPrices[y][k])>0)out.marketPrices[y][k]=src.marketPrices[y][k]});
+  });
+  /* v463 : 매입 도구의 삭제표시(tombstone)를 받아 적용한다 — 지운 업체 행·지운 칸이 매출 도구에도 반영된다. */
+  ['_cellUpdated','_cellDeleted','_rowDeleted','_extraUpdated','_extraDeleted'].forEach(function(f){
+    if(!po(out[f]))out[f]={};
+    Object.keys((src&&src[f])||{}).forEach(function(q){ if(n0(src[f][q])>n0(out[f][q]))out[f][q]=src[f][q]; });
+  });
+  /* 지운 칸 비우기 */
+  Object.keys(out._cellDeleted||{}).forEach(function(key){
+    var T=n0(out._cellDeleted[key]); if(!T)return;
+    var pp=String(key).split('|'),y=pp[0],k=pp[1],id=pp[2],f=pp[3];
+    if(!/^m\d+$/.test(f||''))return;
+    if(n0((out._cellUpdated||{})[key])>T)return;      /* 삭제 이후 다시 입력한 칸은 살린다 */
+    var mi=+f.slice(1),rows=(out.years[y]&&out.years[y][k])||[];
+    for(var i2=0;i2<rows.length;i2++){ if(String(rows[i2]._id||'')===id){ if(Array.isArray(rows[i2].m)&&String(rows[i2].m[mi]||'')!==''){rows[i2].m[mi]='';cells++;} break; } }
+  });
+  /* 지운 업체 행 제거 */
+  Object.keys(out._rowDeleted||{}).forEach(function(id){
+    var T=n0(out._rowDeleted[id]); if(!T)return;
+    Object.keys(out.years||{}).forEach(function(y){
+      Object.keys(out.years[y]||{}).forEach(function(k){
+        var rows=out.years[y][k]||[], newest=0;
+        Object.keys(out._cellUpdated||{}).forEach(function(q){ if(q.indexOf('|'+k+'|'+id+'|')>=0)newest=Math.max(newest,n0(out._cellUpdated[q])); });
+        if(newest>T)return;                              /* 삭제 이후 수정됐으면 유지 */
+        var keep=rows.filter(function(r){return String(r&&r._id||'')!==String(id);});
+        if(keep.length!==rows.length)out.years[y][k]=keep;
+      });
+    });
+  });
+  /* v702 : ▾가공 추가 금액은 매입분석도구 값을 <그대로> 씁니다 (행 추가·삭제로 어긋나지 않게) */
+  (function(){
+    if(!Array.isArray(src.egiExtras))return;
+    out.egiExtras=cp(src.egiExtras);
+    out._extraUpdated=cp(src._extraUpdated||{});
+    out._extraDeleted=cp(src._extraDeleted||{});
+  })();
+  out._purchaseSyncAt=now;
+  out._purchaseImportedAt=Math.max(n0(out._purchaseImportedAt),n0(src._purchaseImportedAt),now);
+  return {db:out,added:added,cells:cells};
+}
+function syncStampText(db){
+  var s='';try{s=localStorage.getItem('dbfastec_matprice_synced_at')||''}catch(e){}
+  if(!s&&n0(db&&db._purchaseSyncAt))s=new Date(n0(db._purchaseSyncAt)).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).replace(/\. /g,'-').replace(/\./g,'');
+  return s||'대기';
+}
+function pullPurchasePrices(){
+  var shared=readLocal(MAT_KEY);
+  if(!shared||!po(shared.years)){toast('가져올 원자재단가 데이터가 없습니다. 매입 분석 도구에서 먼저 입력해 주세요.');return false}
+  var current=null;
+  try{if(typeof state!=='undefined'&&state&&po(state.materialDB))current=state.materialDB}catch(e){}
+  if(!current){try{current=window.MATERIAL_DB}catch(e){}}
+  var res=mergePurchaseShared(current||blankDb(),shared);
+  var stamp=nowText();try{localStorage.setItem('dbfastec_matprice_synced_at',stamp)}catch(e){}
+  putDb(res.db,false);_lastHtml='';window.renderMaterialPricePage();
+  toast('매입단가 동기화 완료 — 새 업체 '+res.added+'행 추가 · 단가 '+res.cells+'칸 반영');
+  return true;
+}
+
+try{ window.mergePurchaseShared=mergePurchaseShared; }catch(_e){}   /* v463 : 점검·테스트용 노출 */
 
 function getBase(){
   try{if(typeof BASE!=='undefined'&&po(BASE))return BASE}catch(e){}
@@ -28792,8 +29135,9 @@ function persistBase(b){
   try{if(typeof renderPrice==='function')renderPrice()}catch(e){}
   try{if(typeof quickCalc==='function')quickCalc()}catch(e){}
 }
-function setBasePrice(k,v){var b=getBase();if(!po(b.materialPrices))b.materialPrices={};b.materialPrices[k]=Math.round(n0(v));persistBase(b)}
-function setBaseScrap(v){var b=getBase();b.scrapPrice=Math.round(n0(v));persistBase(b)}
+function baseChanged(){try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'base',reason:'matprice-apply'}}))}catch(e){}}
+function setBasePrice(k,v){var b=getBase();if(!po(b.materialPrices))b.materialPrices={};b.materialPrices[k]=Math.round(n0(v));persistBase(b);baseChanged()}
+function setBaseScrap(v){var b=getBase();b.scrapPrice=Math.round(n0(v));persistBase(b);baseChanged()}
 function basePrice(k){
   var b=getBase(),v=(b.materialPrices||{})[k];
   if(v!==undefined&&v!=='')return n0(v);
@@ -28816,7 +29160,7 @@ function monthAvg(rows,mi){
 function monthMins(rows){
   return Array.from({length:12},function(_,mi){
     var a=(rows||[]).map(function(r){return n0(r.m&&r.m[mi])}).filter(function(v){return v>0});
-    return a.length?Math.min.apply(Math,a):null;
+    return a.length>=2?Math.min.apply(Math,a):null;
   });
 }
 function latest(db,k,y){
@@ -28833,7 +29177,10 @@ function marketPrice(db,k,y){
 
 function gradeOf(name){
   var n=String(name||'').toUpperCase().replace(/\s/g,'');
-  for(var i=0;i<GRADE_MATCH.length;i++){if(n.indexOf(GRADE_MATCH[i])===0)return GRADE_MATCH[i]}
+  for(var i=0;i<GRADE_MATCH.length;i++){if(n.indexOf(GRADE_MATCH[i])===0){
+    /* v1229 : STS430 중 BEAD(비드) 표기는 STS430 BEAD, 나머지(H/L 등)는 STS430 */
+    if(GRADE_MATCH[i]==='STS430'&&/(^|[^A-Z])BEAD([^A-Z]|$)|비드/i.test(String(name||'')))return 'STS430BEAD';
+    return GRADE_MATCH[i]}}
   return null;
 }
 function pick(obj,names){
@@ -28909,7 +29256,7 @@ function curYear(){
 }
 function trendSvg(db,k,y){
   var rows=rowsOf(db,y,k),series=Array.from({length:12},function(_,i){return monthAvg(rows,i)}),vals=series.filter(function(v){return v!=null});
-  if(vals.length<2)return '<div class="mp-no-trend">월 단가가 2개월 이상 있을 때 추이 그래프가 표시됩니다.</div>';
+  if(vals.length<2)return '<div class="mp-no-trend">월 단가 2개월 이상일 때 추이 그래프 표시</div>';
   var mn=Math.min.apply(Math,vals),mx=Math.max.apply(Math,vals),W=1600,H=210,pL=34,pR=26,pT=60,pB=34,iW=W-pL-pR,iH=H-pT-pB;
   var X=function(i){return pL+iW*(i/11)},Y=function(v){return pT+iH*(1-(v-mn)/Math.max(1,mx-mn))};
   var pts=series.map(function(v,i){return v==null?null:{i:i,v:v,x:X(i),y:Y(v)}}).filter(Boolean);
@@ -28918,38 +29265,50 @@ function trendSvg(db,k,y){
   var dots=pts.map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.6" fill="#2f6fb0"/>'}).join('');
   var labs=pts.map(function(p){
     var pv=p.i>0?series[p.i-1]:prevDec,d=pv!=null?Math.round(p.v-pv):null;
-    var chg=d!=null?'<text class="mp-trend-change-label" data-screen-px="14" x="'+p.x.toFixed(1)+'" y="'+(p.y-30).toFixed(1)+'" text-anchor="middle" font-size="14" fill="'+(d>0?'#d23b3b':d<0?'#2563eb':'#929cab')+'">'+(d>0?'▲':d<0?'▼':'－')+(d?won(Math.abs(d)):'')+'</text>':'';
-    return '<text class="mp-trend-value-label" data-screen-px="14" x="'+p.x.toFixed(1)+'" y="'+(p.y-11).toFixed(1)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937">'+won(p.v)+'</text>'+chg;
+    var chg=d!=null?'<text class="mp-trend-change-label" data-screen-px="14" x="'+p.x.toFixed(1)+'" y="'+(p.y-30).toFixed(1)+'" text-anchor="middle" font-size="14" style="font-size:14px!important" fill="'+(d>0?'#d23b3b':d<0?'#2563eb':'#929cab')+'">'+(d>0?'▲':d<0?'▼':'－')+(d?won(Math.abs(d)):'')+'</text>':'';
+    return '<text class="mp-trend-value-label" data-screen-px="14" x="'+p.x.toFixed(1)+'" y="'+(p.y-11).toFixed(1)+'" text-anchor="middle" font-size="14" style="font-size:14px!important" font-weight="700" fill="#1f2937">'+won(p.v)+'</text>'+chg;
   }).join('');
-  var ml=Array.from({length:12},function(_,i){return '<text class="mp-trend-month-label" data-screen-px="14" x="'+X(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="14" fill="#8a96a8">'+(i+1)+'월</text>'}).join('');
-  return '<div class="mp-trend"><div class="mp-trend-head"><b>'+esc(y)+'년 '+esc(k)+' 월평균 단가 추이</b><span>최저 '+won(mn)+' · 최고 '+won(mx)+' 원/kg</span></div><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+pL+'" y1="'+(pT+iH)+'" x2="'+(W-pR)+'" y2="'+(pT+iH)+'" stroke="#e5eaf1"/><polyline points="'+poly+'" fill="none" stroke="#2f6fb0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>'+dots+labs+ml+'</svg></div>';
+  var ml=Array.from({length:12},function(_,i){return '<text class="mp-trend-month-label" data-screen-px="14" x="'+X(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="14" style="font-size:14px!important" fill="#8a96a8">'+(i+1)+'월</text>'}).join('');
+  return '<div class="mp-trend" style="font-size:14px"><div class="mp-trend-head"><b>'+esc(y)+'년 '+esc(k)+' 월평균 단가 추이</b><span>최저 '+won(mn)+' · 최고 '+won(mx)+' 원/kg</span></div><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" style="font-size:14px!important"><line x1="'+pL+'" y1="'+(pT+iH)+'" x2="'+(W-pR)+'" y2="'+(pT+iH)+'" stroke="#e5eaf1"/><polyline points="'+poly+'" fill="none" stroke="#2f6fb0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>'+dots+labs+ml+'</svg></div>';
 }
 function tableHtml(db,k,y){
   var rows=rowsOf(db,y,k),mins=monthMins(rows);
   var head='<thead><tr><th>업체명</th>'+Array.from({length:12},function(_,i){return '<th>'+(i+1)+'월</th>'}).join('')+'</tr></thead>';
   if(!rows.length){
-    var f0=IS_EDIT?'<div class="mp-card-foot"><button type="button" class="mp-add-vendor" data-mp-add="1" data-k="'+esc(k)+'">＋ 업체 추가</button></div>':'';
-    return '<div class="mp-grade-scroll"><table class="mp-grade-table mp-ro-table">'+head+'<tbody><tr><td class="mp-vendor-cell">-</td><td class="mp-ro" colspan="12"><span class="mp-empty">'+esc(y)+'년 자료가 없습니다.</span></td></tr></tbody></table></div>'+f0;
+    var f0='';
+    return '<div class="mp-grade-scroll"><table class="mp-grade-table mp-ro-table">'+head+'<tbody><tr><td class="mp-vendor-cell">-</td><td class="mp-ro" colspan="12"><span class="mp-empty">'+esc(y)+'년 자료 없음</span></td></tr></tbody></table></div>'+f0;
   }
   var body=rows.map(function(r,ri){
     var tag=r.auto?'<span class="mp-auto-tag" title="매입 데이터에서 자동 산출">자동</span>':'';
     if(IS_EDIT){
       return '<tr><td class="mp-vendor-cell"><div class="mp-vendor-inline">'+
-        '<input class="mp-vendor" data-y="'+esc(y)+'" data-k="'+esc(k)+'" data-ri="'+ri+'" value="'+esc(r.vendor||'')+'" placeholder="업체명 입력">'+tag+
-        '<button type="button" class="mp-del-row" data-mp-del="1" data-k="'+esc(k)+'" data-ri="'+ri+'" title="이 업체 행 삭제">×</button></div></td>'+
+        '<input class="mp-vendor" data-y="'+esc(y)+'" data-k="'+esc(k)+'" data-ri="'+ri+'" value="'+esc(r.vendor||'')+'" placeholder="매입 분석 도구에서 입력" readonly title="업체명은 매입 분석 도구의 원자재 월별 매입단가에서 입력하세요">'+tag+'</div></td>'+
         Array.from({length:12},function(_,mi){
           var v=n0(r.m&&r.m[mi]),isMin=mins[mi]!=null&&v>0&&v===mins[mi],qty=n0(r.w&&r.w[mi]);
-          return '<td class="'+(isMin?'mp-month-min':'')+'"'+(qty>0?' title="'+won(qty)+' kg 가중평균"':'')+'><input class="mp-month" data-y="'+esc(y)+'" data-k="'+esc(k)+'" data-ri="'+ri+'" data-mi="'+mi+'" value="'+esc(r.m&&r.m[mi]||'')+'" inputmode="decimal"></td>';
+          var _sa=(k==='고철'&&db._scrapSalesV1230)?db._scrapSalesV1230[y+'|고철|'+r._id+'|m'+mi]:null; if(_sa&&String(_sa.v)!==String(r.m&&r.m[mi]||''))_sa=null;
+          return '<td class="'+(isMin?'mp-month-min':'')+(_sa?' mp-scrap-sales-v1230':'')+'"'+(_sa?' title="매출자료 고철 판매단가 자동입력 · '+won(_sa.kg||0)+' kg 기준'+(_sa.alt?' (같은 달 다른 단가 '+esc(_sa.alt)+')':'')+'"':(qty>0?' title="'+won(qty)+' kg 가중평균"':''))+'><input class="mp-month" data-y="'+esc(y)+'" data-k="'+esc(k)+'" data-ri="'+ri+'" data-mi="'+mi+'" value="'+esc(r.m&&r.m[mi]||'')+'" inputmode="decimal" readonly title="매입단가는 매입 분석 도구의 원자재 월별 매입단가에서 입력하세요"></td>';
         }).join('')+'</tr>';
     }
-    return '<tr><td class="mp-vendor-cell"><input class="mp-vendor mp-ro-field mp-ro-vendor" value="'+esc(r.vendor||'')+'" placeholder="업체명" readonly aria-label="업체명"></td>'+
+    return '<tr><td class="mp-vendor-cell">'+(r.vendor?esc(r.vendor):'<span class="mp-empty">(미입력)</span>')+tag+'</td>'+
       Array.from({length:12},function(_,mi){
         var v=n0(r.m&&r.m[mi]),isMin=mins[mi]!=null&&v>0&&v===mins[mi],qty=n0(r.w&&r.w[mi]);
-        return '<td class="mp-ro'+(isMin?' mp-month-min':'')+'"'+(qty>0?' title="'+won(qty)+' kg 가중평균"':'')+'><input class="mp-month mp-ro-field" value="'+esc(v>0?String(Math.round(v)):'')+'" placeholder="" readonly aria-label="'+(mi+1)+'월 매입단가"></td>';
+        return '<td class="mp-ro'+(isMin?' mp-month-min':'')+'"'+(qty>0?' title="'+won(qty)+' kg 가중평균"':'')+'>'+(v>0?won(v):'<span class="mp-empty">-</span>')+'</td>';
       }).join('')+'</tr>';
   }).join('');
-  var foot=IS_EDIT?'<div class="mp-card-foot"><button type="button" class="mp-add-vendor" data-mp-add="1" data-k="'+esc(k)+'">＋ 업체 추가</button></div>':'';
+  var foot='';
   return '<div class="mp-grade-scroll"><table class="mp-grade-table'+(IS_EDIT?'':' mp-ro-table')+'">'+head+'<tbody>'+body+'</tbody></table></div>'+foot;
+}
+function applyHtml(k,li,mk,applied){
+  var lv=li?Math.round(li.value):0,d=lv?lv-applied:0;
+  return (d?'<span class="mp-gap '+(d>0?'up':'dn')+'" title="최근 가중평균 − 원가 적용 단가">적용보다 '+(d>0?'+':'−')+won(Math.abs(d))+'</span>':(lv?'<span class="mp-gap ok">적용 중</span>':''))+
+    '<button type="button" class="apply" data-mp-apply="latest" data-k="'+esc(k)+'"'+(lv?'':' disabled')+' title="최근 월 가중평균을 원가 적용 단가로">최근단가 적용'+(lv?' '+won(lv):'')+'</button>'+
+    '<button type="button" data-mp-apply="market" data-k="'+esc(k)+'" title="시장단가를 원가 적용 단가로">시장단가 적용 '+won(mk)+'</button>';
+}
+function askApply(k,name,v,why,scrap){
+  var old=Math.round(scrap?n0(getBase().scrapPrice):basePrice(k)),nv=Math.round(n0(v));
+  if(old===nv){toast(name+' '+won(nv)+'원/kg 이미 적용 중');return false}
+  if(!confirm(name+' 원가 적용 단가 변경\n'+won(old)+' → '+won(nv)+'원/kg ('+why+')\n\n재료비를 쓰는 모든 제품 원가에 반영'))return false;
+  return true;
 }
 function gradeCard(db,m,y){
   var li=latest(db,m.k,y),mk=marketPrice(db,m.k,y),applied=Math.round(basePrice(m.k));
@@ -28957,45 +29316,49 @@ function gradeCard(db,m,y){
     ? '<input class="mp-market" data-k="'+esc(m.k)+'" data-y="'+esc(y)+'" value="'+esc(mk)+'" inputmode="decimal" title="시장단가 직접 입력">'
     : '<span class="mp-market-ro">'+won(mk)+'</span>';
   return '<section class="mp-grade-card" data-grade="'+esc(m.k)+'">'+
+    '<div class="mp-trend-wrap mp-trend-top" hidden>'+trendSvg(db,m.k,y)+'</div>'+
     '<div class="mp-grade-head">'+
       '<span class="mp-grade-name">'+esc(m.n)+'</span>'+
       '<span class="mp-grade-desc">'+esc(m.desc)+'</span>'+
-      '<span class="mp-grade-current">적용 기준 <b>'+won(applied)+'</b>원/kg'+(li?' · 최근 '+li.month+'월 가중평균 <b>'+won(li.value)+'</b>원':' · 매입자료 없음')+'</span>'+
+      '<span class="mp-grade-current">원가 적용 <b>'+won(applied)+'</b>원/kg'+(li?' · 최근 '+li.month+'월 가중평균 <b>'+won(li.value)+'</b>원':' · 매입자료 없음')+'</span>'+
       '<div class="mp-grade-actions">'+
-        '<span class="mp-lab">시장단가</span>'+marketCell+
-        '<button type="button" class="apply" data-mp-apply="latest" data-k="'+esc(m.k)+'">최근단가 적용</button>'+
-        '<button type="button" data-mp-apply="market" data-k="'+esc(m.k)+'">시장단가 적용</button>'+
+        applyHtml(m.k,li,mk,applied)+
         '<button type="button" data-mp-trend="1">단가추이 그래프보기</button>'+
       '</div>'+
     '</div>'+
     tableHtml(db,m.k,y)+
-    '<div class="mp-trend-wrap" hidden>'+trendSvg(db,m.k,y)+'</div>'+
   '</section>';
 }
 function scrapCard(db,y){
   var k='고철',li=latest(db,k,y),b=getBase();
-  return '<section class="mp-grade-card mp-special-card scrap">'+
+  /* v690 : 고철단가에도 단가추이 그래프보기 추가 (강종 카드와 동일 동작) */
+  return '<section class="mp-grade-card mp-special-card scrap" data-grade="고철">'+
+    '<div class="mp-trend-wrap mp-trend-top" hidden>'+trendSvg(db,k,y)+'</div>'+
     '<div class="mp-grade-head"><span class="mp-grade-name">🔩 고철단가</span>'+
-    '<span class="mp-grade-desc">고철(스크랩) 회수단가 · 영업분석 매출자료에서 자동 반영</span>'+
+    '<span class="mp-grade-desc">고철(스크랩) 회수단가 · 매입·매출분석 도구 값 그대로</span>'+
     '<span class="mp-grade-current">현재 적용 <b>'+won(b.scrapPrice||0)+'</b>원/kg'+(li?' · 최근 '+li.month+'월 평균 <b>'+won(li.value)+'</b>원':'')+'</span>'+
-    '<div class="mp-grade-actions"><button type="button" class="apply" data-mp-apply="scrap">최근 고철단가 적용</button></div></div>'+
-    tableHtml(db,k,y)+
+    '<div class="mp-grade-actions">'+
+      '<button type="button" data-mp-trend="1">단가추이 그래프보기</button>'+
+      '<button type="button" class="apply" data-mp-apply="scrap">최근 고철단가 적용</button>'+
+    '</div></div>'+
+    tableHtml(db,k,y)+(typeof window.__mpScrapInfoV1230==='function'?window.__mpScrapInfoV1230(db,y):'')+
   '</section>';
 }
 function extraCard(db){
+  /* v702 : 매입분석도구에서 입력한 값을 그대로 가져와 <보기 전용>으로만 보여줍니다 */
+  try{ mpExtrasMirror(db); }catch(_e){}
   var rows=db.egiExtras||[];
   var body=rows.map(function(r,i){
-    return '<tr><td>'+(IS_EDIT?'<input class="mp-extra-name" data-i="'+i+'" value="'+esc(r.name||'')+'" placeholder="항목명">':esc(r.name||''))+'</td>'+
-      '<td>'+(IS_EDIT?'<input class="mp-extra-amount" data-i="'+i+'" value="'+esc(r.amount||'')+'" inputmode="decimal" placeholder="원/kg">':'<span class="mp-market-ro">'+(r.amount!==''&&r.amount!=null?won(r.amount):'-')+'</span>')+'</td>'+
-      '<td>'+(IS_EDIT?'<input class="mp-extra-note" data-i="'+i+'" value="'+esc(r.note||'')+'" placeholder="비고">':esc(r.note||''))+'</td>'+
-      (IS_EDIT?'<td class="mp-extra-del"><button type="button" class="mp-del-row" onclick="deleteMaterialExtraV97('+i+')" title="삭제">×</button></td>':'')+'</tr>';
+    return '<tr><td>'+esc(r.name||'')+'</td>'+
+      '<td><span class="mp-market-ro">'+(r.amount!==''&&r.amount!=null&&n0(r.amount)?won(r.amount):'-')+'</span></td>'+
+      '<td>'+esc(r.note||'')+'</td></tr>';
   }).join('');
   return '<section class="mp-grade-card mp-special-card mp-extra-card">'+
     '<div class="mp-grade-head mp-extra-head" style="cursor:pointer" onclick="window.__mpToggleExtra&&window.__mpToggleExtra(this)"><span class="mp-grade-name"><span class="mp-extra-arrow" style="display:inline-block;width:1.1em">▸</span>가공 추가 금액</span>'+
-    '<span class="mp-grade-desc">미니샤 가공 · 소폭가공 · 판재 소량 추가비용'+(IS_MASTER?' (직접 입력)':' (읽기 전용)')+'</span></div>'+
-    '<div class="mp-extra-body" hidden><table class="mp-extra-table"><thead><tr><th>항목</th><th>추가 금액</th><th>비고</th>'+(IS_EDIT?'<th></th>':'')+'</tr></thead><tbody>'+
-    (body||'<tr><td colspan="4" class="mp-empty">등록된 항목이 없습니다.</td></tr>')+'</tbody></table>'+
-    (IS_EDIT?'<div class="mp-card-foot"><button type="button" class="mp-add-vendor" onclick="addMaterialExtraV97()">＋ 항목 추가</button></div>':'')+'</div></section>';
+    '<span class="mp-grade-desc">미니샤 가공 · 소폭가공 · 판재 소량 추가비용 <b style="color:#0f766e">(매입분석도구에서 입력 · 여기서는 보기 전용)</b></span></div>'+
+    '<div class="mp-extra-body" hidden><table class="mp-extra-table"><thead><tr><th>항목</th><th>추가 금액</th><th>비고</th></tr></thead><tbody>'+
+    (body||'<tr><td colspan="3" class="mp-empty">등록 항목 없음</td></tr>')+'</tbody></table>'+
+    '<div class="mp-card-foot"><span class="sub2">이 표는 <b>매입분석도구 ▾가공 추가 금액</b> 그대로 표시 · 수정은 매입분석도구에서</span></div></div></section>';
 }
 function toolbarHtml(db,y,years){
   var opts=years.map(function(v){return '<option'+(v===y?' selected':'')+'>'+esc(v)+'</option>'}).join('');
@@ -29005,8 +29368,7 @@ function toolbarHtml(db,y,years){
     '<span class="mp-year-legend" style="display:inline-flex;align-items:center;gap:6px;background:#fefce8;border:1px solid #fde68a;color:#854d0e;padding:2px 9px;border-radius:6px"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(255,235,59,.55);border:1px solid #eab308"></i>노란색 = 해당 월 최저단가</span>'+
     '</div>'+
     '<div class="mp-tool-actions">'+
-      '<button type="button" class="mp-btn mp-btn-sync" id="mp-sync-btn" title="매입분석도구의 원자재단가를 병합하여 신규 업체행과 월별 단가를 함께 가져옵니다"><span class="mp-ico">🔄</span><span>매입단가 가져오기</span></button>'+
-      
+      '<button type="button" class="mp-btn mp-btn-sync" id="mp-sync-btn" title="매입 분석 도구의 원자재 월별 매입단가를 행 추가 방식으로 병합합니다"><span class="mp-ico">🔄</span><span>매입단가 가져오기</span></button>'+
       
       (IS_EDIT?'<button type="button" class="mp-btn mp-btn-import" id="mpReceiveBtn" title="원자재단가 엑셀을 합쳐서 불러옵니다(기존 자료 보존)"><span class="mp-ico">⇩</span><span>엑셀 불러오기</span></button>'
               :'<span class="mp-readonly-badge">🔒 받기 전용 · 수정은 매입분석·매출목표에서</span><button type="button" class="mp-btn mp-btn-import" id="mpReceiveBtn" title="매출목표·매입분석에서 내보낸 원자재단가 엑셀을 그대로 받아옵니다"><span class="mp-ico">⇩</span><span>단가표 받기(엑셀)</span></button>')+
@@ -29038,7 +29400,11 @@ function ensureYearRows(db,y){
   return db;
 }
 
-var _rafId=0,_firstDraw=true;
+var _rafId=0,_firstDraw=true,_inputRenderTimer=0;
+function scheduleInputRender(){
+  clearTimeout(_inputRenderTimer);
+  _inputRenderTimer=setTimeout(function(){_lastHtml='';window.renderMaterialPricePage()},180);
+}
 window.renderMaterialPricePage=function(){
   /* 첫 진입은 즉시 그리고, 이후 연속 호출은 한 프레임에 한 번만 그린다
      (여러 래퍼·동기화 이벤트가 연달아 호출해 화면이 깜빡이던 문제) */
@@ -29069,10 +29435,11 @@ function renderPage(){
   var y=String((sel&&sel.value)||new Date().getFullYear());
   if(ys.indexOf(y)<0)y=(ys.indexOf(String(new Date().getFullYear()))>=0)?String(new Date().getFullYear()):ys[ys.length-1];
   ensureYearRows(db,y);
-  if(IS_MASTER){try{if(typeof window.__mpSyncScrap==='function')window.__mpSyncScrap(db,y)}catch(e){}}
+  try{ mpExtrasMirror(db); }catch(_e){}      /* v702 : ▾가공 추가 금액 = 매입분석도구 값 */
+  if(IS_MASTER){try{if(typeof window.__mpSyncScrap==='function'){var _scV1230=window.__mpSyncScrap(db,y); if(_scV1230&&_scV1230.changed>0&&!window.__mpScrapPuttingV1230){ window.__mpScrapPuttingV1230=1; try{putDb(db,true);}finally{window.__mpScrapPuttingV1230=0;} db=getDb(); ensureYearRows(db,y); } }}catch(e){}}
   var html=
-    '<div class="card"><div class="ch"><span class="mp-page-title">💰 원자재 월별 매입단가</span>'+
-      '<span id="mp-updated" style="margin-left:auto;font-size:11.5px;font-weight:600;color:#64748b">최종 업데이트: '+esc(db.updated||'-')+'</span></div>'+
+    '<div class="card"><div class="ch"><span style="font-size:16px">💰 원자재 월별 매입단가</span>'+
+      '<span id="mp-updated" style="margin-left:auto;font-size:13px;font-weight:600;color:#64748b">최종 업데이트: '+esc(db.updated||'-')+' <span id="mp-sync-badge" style="font-size:13px;color:#0e7490">· 📥 매입단가 동기화 '+esc(syncStampText(db))+'</span></span></div>'+
       '<div class="cb">'+toolbarHtml(db,y,ys)+
       '<div class="material-price-box"><div class="mp-grade-stack">'+
         scrapCard(db,y)+extraCard(db)+MATERIALS.map(function(m){return gradeCard(db,m,y)}).join('')+
@@ -29097,7 +29464,7 @@ function renderPage(){
 
   root.innerHTML=html;
   _lastHtml=html;
-  bind(root);
+  bind(root);sortBind(root);
 
   root.querySelectorAll('.mp-grade-card[data-grade]').forEach(function(c){
     var v=hbar[c.getAttribute('data-grade')];
@@ -29125,9 +29492,45 @@ function renderPage(){
   if(winY)window.scrollTo(0,winY);
 }
 
+var _sort={};
+function sortBind(root){
+  root.querySelectorAll('.mp-grade-card[data-grade] table.mp-grade-table').forEach(function(t){
+    var g=t.closest('.mp-grade-card').getAttribute('data-grade'),tb=t.tBodies[0],rows=Array.from(tb.rows);
+    if(rows.length<2)return;
+    function val(r,c){var i=r.cells[c]&&r.cells[c].querySelector('input'),v=i?i.value:'';return c?n0(v):v}
+    function paint(){
+      var o=_sort[g],a=rows.slice();
+      if(o)a.sort(function(x,y){var p=val(x,o.c),q=val(y,o.c);if(o.c){if(!p&&!q)return 0;if(!p)return 1;if(!q)return -1;return (p-q)*o.d}return p.localeCompare(q,'ko')*o.d});
+      a.forEach(function(r){tb.appendChild(r)});
+      Array.from(t.tHead.rows[0].cells).forEach(function(h,i){h.setAttribute('data-ar',o&&o.c===i?(o.d>0?'▲':'▼'):'')});
+    }
+    Array.from(t.tHead.rows[0].cells).forEach(function(h,i){h.classList.add('mp-sortth');h.title='누르면 정렬';h.onclick=function(){var o=_sort[g];_sort[g]=!o||o.c!==i?{c:i,d:i?-1:1}:(o.d===(i?-1:1)?{c:i,d:-o.d}:null);paint()}});
+    if(_sort[g])paint();
+  });
+}
 function bind(root){
   var sel=root.querySelector('#mp-year');
   if(sel)sel.onchange=function(){window.renderMaterialPricePage()};
+
+  function materialInputGuide(e){
+    var t=e&&e.target;
+    if(!t||!t.classList||(!t.classList.contains('mp-vendor')&&!t.classList.contains('mp-month')))return;
+    if(e.type==='keydown'){
+      var key=String(e.key||'');
+      if(!(key.length===1||key==='Backspace'||key==='Delete'))return;
+      e.preventDefault();
+    }
+    toast(t.classList.contains('mp-vendor')
+      ? '업체명 입력은 매입분석도구 「원자재 월별 매입단가」에서'
+      : '매입단가 입력은 매입분석도구 「원자재 월별 매입단가」에서');
+  }
+  root.onfocusin=materialInputGuide;
+  root.onkeydown=materialInputGuide;
+  root.onpaste=function(e){
+    if(e.target&&e.target.classList&&(e.target.classList.contains('mp-vendor')||e.target.classList.contains('mp-month'))){
+      e.preventDefault();materialInputGuide(e);
+    }
+  };
 
   root.onclick=function(e){
     var t=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -29145,19 +29548,19 @@ function bind(root){
     var mode=t.getAttribute('data-mp-apply');
     if(mode==='latest'){
       var k=t.getAttribute('data-k'),li=latest(db,k,curYear());
-      if(!li){toast(k+' 최근 매입단가가 없습니다');return}
+      if(!li){toast(k+' 최근 매입단가 없음');return}if(!askApply(k,k,li.value,li.month+'월 가중평균'))return;
       setBasePrice(k,li.value);window.renderMaterialPricePage();
-      toast(k+' '+li.month+'월 가중평균 '+won(li.value)+'원/kg 을 기준단가에 적용했습니다');return;
+      toast(k+' '+li.month+'월 가중평균 '+won(li.value)+'원/kg 적용 완료');return;
     }
     if(mode==='market'){
       var k2=t.getAttribute('data-k'),p=marketPrice(db,k2,curYear());
-      if(p<=0){toast(k2+' 시장단가가 없습니다');return}
+      if(p<=0){toast(k2+' 시장단가 없음');return}if(!askApply(k2,k2,p,'시장단가'))return;
       setBasePrice(k2,p);window.renderMaterialPricePage();
-      toast(k2+' 시장단가 '+won(p)+'원/kg 을 기준단가에 적용했습니다');return;
+      toast(k2+' 시장단가 '+won(p)+'원/kg 적용 완료');return;
     }
     if(mode==='scrap'){
       var ls=latest(db,'고철',curYear());
-      if(!ls){toast('고철 최근단가가 없습니다');return}
+      if(!ls){toast('고철 최근단가 없음');return}if(!askApply('고철','고철',ls.value,ls.month+'월 평균',true))return;
       setBaseScrap(ls.value);window.renderMaterialPricePage();
       toast('고철 '+ls.month+'월 평균 '+won(ls.value)+'원/kg 적용');return;
     }
@@ -29169,6 +29572,7 @@ function bind(root){
       var n2=0;MATERIALS.forEach(function(m){var p2=marketPrice(db,m.k,curYear());if(p2>0){setBasePrice(m.k,p2);n2++}});
       window.renderMaterialPricePage();toast('시장단가 '+n2+'개 강종을 기준단가에 적용했습니다');return;
     }
+    if(t.id==='mp-sync-btn'){if(typeof window.pullMaterialPricesFromPurchase==='function')window.pullMaterialPricesFromPurchase({});return}
     if(t.id==='mpExportBtn'){exportXls(getDb());return}
     if(t.id==='mpFromCurBtn'){fillFromCur();return}
     if(IS_EDIT&&t.hasAttribute('data-mp-add')){
@@ -29189,7 +29593,6 @@ function bind(root){
       if(row._id)d3._rowDeleted[row._id]=Date.now();
       list.splice(dri,1);putDb(d3,true);window.renderMaterialPricePage();return;
     }
-    if(t.id==='mp-sync-btn'){if(typeof window.pullMaterialPricesFromPurchase==='function')window.pullMaterialPricesFromPurchase({});return}
     if(t.id==='mpPurchaseBtn'){var f=root.querySelector('#mpPurchaseFile');if(f)f.click();return}
     if(t.id==='mpReceiveBtn'){var f2=root.querySelector('#mpReceiveFile');if(f2)f2.click();return}
   };
@@ -29207,22 +29610,9 @@ function bind(root){
     root.oninput=function(e){
       var t=e.target,db=getDb();
       if(t.classList.contains('mp-vendor')){
-        var vr=((db.years[t.dataset.y]||{})[t.dataset.k]||[])[+t.dataset.ri];
-        if(vr){vr.vendor=t.value;touch(db,t.dataset.y,t.dataset.k,vr,'vendor');putDb(db,true)}
+        materialInputGuide(e);
       }else if(t.classList.contains('mp-month')){
-        var mr=((db.years[t.dataset.y]||{})[t.dataset.k]||[])[+t.dataset.ri];
-        if(mr){
-          var mi=+t.dataset.mi;
-          mr.m[mi]=String(t.value).replace(/,/g,'');
-          var _ck=String(t.dataset.y)+'|'+t.dataset.k+'|'+String(mr._id)+'|m'+mi;
-          if(!po(db._cellDeleted))db._cellDeleted={};
-          if(txt(mr.m[mi])==='')db._cellDeleted[_ck]=Date.now();else delete db._cellDeleted[_ck];
-          if(Array.isArray(mr.w))mr.w[mi]=0;      /* 손으로 고친 칸은 매입수량 가중치 해제 */
-          mr.manual=true;
-          if(!po(db._manualCell))db._manualCell={};
-          db._manualCell[String(t.dataset.y)+'|'+t.dataset.k+'|'+String(mr._id)+'|m'+mi]=Date.now();
-          touch(db,t.dataset.y,t.dataset.k,mr,'m'+mi);putDb(db,true);
-        }
+        materialInputGuide(e);
       }else if(t.classList.contains('mp-market')){
         var k=t.dataset.k,yy=t.dataset.y;
         if(!po(db.marketPrices[yy]))db.marketPrices[yy]={};
@@ -29268,7 +29658,7 @@ function exportXls(db){
   });
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(wrows),'월매입수량');
   XLSX.writeFile(wb,'원자재단가_'+new Date().toISOString().slice(0,10)+'.xlsx');
-  toast('원자재 단가를 엑셀로 저장했습니다');
+  toast('엑셀 저장 완료');
 }
 
 function importPurchase(ev){
@@ -29426,11 +29816,13 @@ window.deleteMaterialVendorV56=window.deleteMaterialVendorV97=function(k,ri){
   list.splice(+ri,1);putDb(db,true);window.renderMaterialPricePage();
 };
 window.addMaterialExtraV97=function(){
+  toast('▾가공 추가 금액은 매입분석도구에서 추가하세요');return;
   if(!IS_EDIT){toast('받기 전용 화면입니다');return}
   var db=getDb(),r={_id:'ex_'+hash(Date.now()+'|'+Math.random()),name:'',amount:'',note:''};
   db.egiExtras.push(r);db._extraUpdated[r._id+'|name']=Date.now();putDb(db,true);window.renderMaterialPricePage();
 };
 window.deleteMaterialExtraV97=function(i){
+  toast('▾가공 추가 금액은 매입분석도구에서 수정하세요');return;
   if(!IS_EDIT){toast('받기 전용 화면입니다');return}
   var db=getDb(),r=db.egiExtras[+i];
   if(!r||!confirm('이 EGI 추가 금액 항목을 삭제할까요?'))return;
@@ -29463,19 +29855,19 @@ window.__matPriceApi={getDb:getDb,latest:function(k,y){return latest(getDb(),k,y
   '#view-matprice .mp-lab{font-size:11.5px;color:#7b8798;font-weight:800}'+
   '#view-matprice .mp-market-ro{display:inline-block;min-width:78px;text-align:right;font-weight:900;color:#855600;background:#fffaf0;border:1px solid #e3c882;border-radius:7px;padding:5px 8px;font-size:12px}'+
   '#view-matprice .mp-ro-table td.mp-ro{text-align:right;font-size:12px;font-weight:700;color:#1b2435;padding:6px 8px!important;background:#fff;height:auto}'+
-  '#view-matprice .mp-ro-table td.mp-month-min{background:#fff!important;color:#1b2435;font-weight:900}'+
+  '#view-matprice .mp-ro-table td.mp-month-min{background:#fff5c7!important;color:#745000;font-weight:900}'+
   '#view-matprice .mp-ro-table td.mp-vendor-cell{text-align:left;font-weight:800;color:#25354d;font-size:12px;white-space:nowrap;padding:6px 8px!important}'+
   '#view-matprice .mp-ro-table .mp-avgrow td{background:#eef4fb!important;font-weight:900;color:#16284a;text-align:right}'+
   '#view-matprice .mp-ro-table .mp-avgrow td:first-child{text-align:left}'+
   '#view-matprice .mp-empty{color:#c2cad6;font-weight:600}'+
   '#view-matprice .mp-auto-tag{margin-left:6px;font-size:9.5px;font-weight:900;color:#0b5e34;background:#eaf7ef;border:1px solid #a8d6bc;border-radius:999px;padding:1px 6px;vertical-align:middle}'+
-  '#view-matprice .mp-grade-table th:last-child{width:auto}'+
+  '#view-matprice .mp-grade-table th:not(:first-child),#view-matprice .mp-grade-table td:not(:first-child){width:auto!important}'+
   '#view-matprice .material-price-table{display:none!important}'+
   '#view-matprice .mp-extra-table td{font-size:12px}'+
   '#view-matprice .mp-vendor-inline{display:flex;align-items:center;gap:4px}'+
   '#view-matprice input.mp-vendor{flex:1 1 auto;min-width:0;text-align:left;font-weight:700;color:#25354d}'+
   '#view-matprice .mp-grade-table input{width:100%;height:29px;border:1px solid #dce3ec;border-radius:5px;padding:5px 6px;text-align:right;font-size:12px;background:#fff;color:#1b2435;font-family:inherit}'+
-  '#view-matprice .mp-grade-table td.mp-month-min input{background:rgba(255,235,59,.25)!important;border-color:#dce3ec!important;color:#745000!important;font-weight:900;box-shadow:none!important}'+
+  '#view-matprice .mp-grade-table td.mp-month-min input{background:#fff1a8!important;border-color:#e1b936!important;color:#745000!important;font-weight:900}'+
   '#view-matprice .mp-del-row{flex:0 0 auto;width:24px;height:24px;border:1px solid #efc8c8;border-radius:6px;background:#fff;color:#b42323;font-weight:900;font-size:14px;cursor:pointer;line-height:1}'+
   '#view-matprice .mp-del-row:hover{background:#b42323;color:#fff}'+
   '#view-matprice .mp-add-vendor{border:1px dashed #9bb9db;border-radius:7px;background:#fff;color:#245f9d;padding:7px 12px;font-weight:900;font-size:11.5px;cursor:pointer}'+
@@ -29516,71 +29908,11 @@ window.__matPriceApi={getDb:getDb,latest:function(k,y){return latest(getDb(),k,y
 
 
 <!-- 원자재단가 페이지: 이전 최종 파일(v53) 글자/최저단가 필드 스타일 적용 -->
-<style id="matprice-final-style-v1375">
-  /* 원자재단가 페이지의 제목 외 모든 글자/입력 필드 = 13px */
-  #view-matprice,
-  #view-matprice * {
-    font-size:13px !important;
-  }
 
-  /* 고철단가, EGI 추가 금액, EGI, HGI, PO, CR, STS201, STS304, STS430 제목 = 16px */
-  #view-matprice .mp-grade-name {
-    font-size:16px !important;
-  }
-
-  /* 해당 월 최저단가: 셀은 흰색 유지, 입력 필드 안에만 연한 노랑 25% */
-  #view-matprice .mp-grade-table td.mp-month-min {
-    background:#fff !important;
-    background-color:#fff !important;
-  }
-  #view-matprice .mp-grade-table td.mp-month-min input {
-    /* 입력 필드 안에만 밝은 노랑 25% */
-    background:rgba(255,235,59,.25) !important;
-    background-color:rgba(255,235,59,.25) !important;
-    border-color:#e7df9a !important;
-    color:#dc2626 !important;
-    -webkit-text-fill-color:#dc2626 !important;
-    font-weight:900 !important;
-    box-shadow:none !important;
-    -webkit-box-shadow:none !important;
-    caret-color:#dc2626 !important;
-  }
-
-  /* 조회 전용 셀은 배경색을 넣지 않음 */
-  #view-matprice .mp-ro-table td.mp-month-min {
-    background:#fff !important;
-    background-color:#fff !important;
-    color:#dc2626 !important;
-    font-weight:900 !important;
-  }
-</style>
 
 
 <!-- 원자재단가 최저단가 표시 근본 보정 v1380 -->
-<style id="matprice-min-visual-v1380">
-  html body #view-matprice table.mp-grade-table tbody td.mp-month-min{
-    background:#fff !important;
-    background-color:#fff !important;
-  }
-  html body #view-matprice table.mp-grade-table tbody td.mp-month-min > input.mp-month{
-    background:rgba(255,235,59,.25) !important;
-    background-color:rgba(255,235,59,.25) !important;
-    color:#dc2626 !important;
-    -webkit-text-fill-color:#dc2626 !important;
-    border-color:#e7df9a !important;
-    font-weight:900 !important;
-    box-shadow:none !important;
-    -webkit-box-shadow:none !important;
-    caret-color:#dc2626 !important;
-  }
-  html body #view-matprice table.mp-ro-table tbody td.mp-month-min{
-    background:#fff !important;
-    background-color:#fff !important;
-    color:#dc2626 !important;
-    -webkit-text-fill-color:#dc2626 !important;
-    font-weight:900 !important;
-  }
-</style>
+
 <script id="matprice-min-visual-script-v1380">
 (function(){
   'use strict';
@@ -29610,7 +29942,7 @@ window.__matPriceApi={getDb:getDb,latest:function(k,y){return latest(getDb(),k,y
       input.style.removeProperty('caret-color');
     }
   }
-  function paintEditTable(table){
+  function paintEditTable(table){return true;
     var inputs=Array.prototype.slice.call(table.querySelectorAll('input.mp-month[data-mi]'));
     if(!inputs.length)return false;
     inputs.forEach(function(inp){clearPaint(inp.closest('td'),inp)});
@@ -29685,57 +30017,12 @@ window.__matPriceApi={getDb:getDb,latest:function(k,y){return latest(getDb(),k,y
 </script>
 
 <!-- 원자재단가 최저단가: 입력필드만 노랑 25% 최종 보정 v1381 -->
-<style id="matprice-min-input-only-v1381">
-html body #view-matprice table.mp-grade-table tbody td.mp-month-min{
-  background:#fff !important;
-  background-color:#fff !important;
-}
-html body #view-matprice table.mp-grade-table tbody td.mp-month-min > input.mp-month{
-  background:rgba(255,235,59,.25) !important;
-  background-color:rgba(255,235,59,.25) !important;
-  color:#dc2626 !important;
-  -webkit-text-fill-color:#dc2626 !important;
-  border-color:#e7df9a !important;
-  font-weight:900 !important;
-  box-shadow:none !important;
-  -webkit-box-shadow:none !important;
-  caret-color:#dc2626 !important;
-}
-html body #view-matprice table.mp-ro-table tbody td.mp-month-min{
-  background:#fff !important;
-  background-color:#fff !important;
-}
-</style>
+
 
 <!-- 원자재단가 최저단가 표시 최종 보정 v1382
      제조원가 앱은 MODE='read'이므로 월 단가가 input이 아니라 td 텍스트로 렌더링된다.
      read 화면은 최저단가 셀 자체를 연노랑 25%로 표시하고, edit 화면은 input 안쪽만 표시한다. -->
-<style id="matprice-min-read-fallback-v1382">
-  /* 편집 화면이 사용되는 다른 배포본에서는 입력 필드 안에만 표시 */
-  html body #view-matprice table.mp-grade-table:not(.mp-ro-table) tbody td.mp-month-min{
-    background:#fff !important;
-    background-color:#fff !important;
-  }
-  html body #view-matprice table.mp-grade-table:not(.mp-ro-table) tbody td.mp-month-min > input.mp-month{
-    background:#ffface !important;
-    background-color:#ffface !important;
-    color:#dc2626 !important;
-    -webkit-text-fill-color:#dc2626 !important;
-    border-color:#e7df9a !important;
-    font-weight:900 !important;
-    caret-color:#dc2626 !important;
-  }
 
-  /* 제조원가(받기 전용) 화면: input이 없으므로 최저단가 셀 자체를 표시 */
-  html body #view-matprice table.mp-ro-table tbody td.mp-month-min,
-  html body #view-matprice table.mp-grade-table.mp-ro-table tbody td.mp-month-min{
-    background:#ffface !important;
-    background-color:#ffface !important;
-    color:#dc2626 !important;
-    -webkit-text-fill-color:#dc2626 !important;
-    font-weight:900 !important;
-  }
-</style>
 
 <!-- 원자재단가 제목·표시·수신 동기화 최종 보정 v1388 -->
 <style id="matprice-display-sync-v1388">
@@ -29874,29 +30161,7 @@ html body #view-matprice table.mp-ro-table tbody td.mp-month-min{
 </script>
 
 <!-- 원자재단가 최저단가·추이그래프 최종 보정 v1389 -->
-<style id="matprice-min-trend-v1389">
-  html body #view-matprice table.mp-grade-table tbody td.mp-month-min,
-  html body #view-matprice table.mp-ro-table tbody td.mp-month-min{
-    background:#fff !important;
-    background-color:#fff !important;
-  }
-  html body #view-matprice table.mp-grade-table tbody td.mp-month-min > input.mp-month{
-    background:rgba(255,235,59,.125) !important;
-    background-color:rgba(255,235,59,.125) !important;
-    color:#745000 !important;
-    border-color:#e7df9a !important;
-    font-weight:900 !important;
-  }
-  html body #view-matprice .mp-trend,
-  html body #view-matprice .mp-trend .mp-trend-head,
-  html body #view-matprice .mp-trend .mp-trend-head b,
-  html body #view-matprice .mp-trend .mp-trend-head span{
-    font-size:14px !important;
-  }
-  html body #view-matprice .mp-trend svg text{
-    font-size:14px !important;
-  }
-</style>
+
 <script id="matprice-trend-screen-px-v1389">
 (function(){
   'use strict';
