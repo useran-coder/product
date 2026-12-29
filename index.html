@@ -4,7 +4,81 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script>window.APP_BUILD='v1361';</script>
+<script>window.APP_BUILD='v1380';</script>
+<script id="v1350-ls-read-cache">
+/* 같은 저장자료(수백 KB~1.5MB)를 제품 901개마다 다시 풀어 읽어 화면이 멈추던 것 방지.
+   __lsr(키,기본값) = 읽기 전용 공용 객체. 받은 쪽에서 고치지 말 것(고칠 때는 각 블록의 read 사용) */
+(function(){
+  var parsed={},tick={},armed=false;
+  function arm(){if(armed)return;armed=true;setTimeout(function(){tick={};pidx=null;armed=false},0)}
+  window.__lsr=function(k,d){
+    if(Object.prototype.hasOwnProperty.call(tick,k))return tick[k]==null?d:tick[k];
+    var raw=null;try{raw=localStorage.getItem(k)}catch(e){}
+    var c=parsed[k],v;
+    if(c&&c.raw===raw)v=c.v;else{try{v=raw==null?null:JSON.parse(raw)}catch(e){v=null}parsed[k]={raw:raw,v:v}}
+    tick[k]=v;arm();return v==null?d:v;
+  };
+  window.__lsrDrop=function(k){if(k==null)tick={};else delete tick[k]};
+  /* 품번 → 제품 (같은 작업 안에서만 유효) */
+  var pidx=null;function cl(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
+  window.__pOf=function(a,pn){
+    if(!pidx||pidx.a!==a||pidx.n!==a.length){var m=new Map();for(var i=0;i<a.length;i++){var k=cl(a[i]&&a[i].pn);if(!m.has(k))m.set(k,i)}pidx={a:a,n:a.length,m:m};arm()}
+    var j=pidx.m.get(cl(pn)),p=j==null?null:a[j];
+    if(j!=null&&(!p||cl(p.pn)!==cl(pn))){pidx=null;for(var q=0;q<a.length;q++)if(cl(a[q]&&a[q].pn)===cl(pn))return a[q];return null}
+    return p||null;
+  };
+  /* 항목 순서와 무관한 비교용 글자(순서만 다른 저장을 «변경»으로 보던 것 방지) */
+  window.__canon=function(v){return JSON.stringify(v,function(k,x){if(x&&typeof x==='object'&&!Array.isArray(x)){var o={},a=Object.keys(x).sort();for(var i=0;i<a.length;i++)o[a[i]]=x[a[i]];return o}return x})};
+  /* 빈 값('' · null · 없음)은 같은 것으로 보는 비교(도면 정보용) */
+  window.__canonE=function(v){return JSON.stringify(v,function(k,x){if(x===''||x===null)return undefined;if(x&&typeof x==='object'&&!Array.isArray(x)){var o={},a=Object.keys(x).sort();for(var i=0;i<a.length;i++)o[a[i]]=x[a[i]];return o}return x})};
+  /* 원자재 단가 비교: 빈 업체 줄·빈 묶음·저장 시각 표시는 무시 */
+  window.__canonM=function(v){
+    var skip={_storageSchema:1,_lastSavedAt:1,_lastSavedBy:1,updated:1,pressSeedVersion:1};
+    function w(x,k){if(x===''||x===null||x===undefined)return undefined;if(k==='_resetAt'&&!x)return undefined;
+      if(k==='m'&&Array.isArray(x))return x.map(function(q){return q===''||q==null?0:Number(String(q).replace(/,/g,''))||q});
+      if(Array.isArray(x)){var a=x.map(function(q){return w(q,'')}).filter(function(q){return q!==undefined&&!(q&&typeof q==='object'&&Array.isArray(q.m)&&!q.vendor&&!q.m.some(function(z){return !!z}))});a.sort(function(p,q){var s=JSON.stringify(p),t=JSON.stringify(q);return s<t?-1:s>t?1:0});return a.length?a:undefined}
+      if(typeof x==='object'){var o={},n=0;Object.keys(x).sort().forEach(function(q){if(skip[q])return;var z=w(x[q],q);if(z!==undefined){o[q]=z;n++}});return n?o:undefined}
+      return typeof x==='number'?String(x):x}
+    return JSON.stringify(w(v,''))||'';
+  };
+  /* 가장 안쪽 저장 함수: 쓰면 캐시 비움, 같은 값이면 다시 쓰지 않음 */
+  var sp=Storage.prototype,s0=sp.setItem,r0=sp.removeItem,c0=sp.clear,g0=sp.getItem;
+  sp.setItem=function(k,v){if(this===window.localStorage){v=String(v);delete tick[k];if(v.length>2000&&g0.call(this,k)===v)return}return s0.call(this,k,v)};
+  sp.removeItem=function(k){if(this===window.localStorage)delete tick[k];return r0.call(this,k)};
+  sp.clear=function(){tick={};return c0.call(this)};
+  window.addEventListener('storage',function(e){if(e&&e.key)delete tick[e.key];else tick={}});
+})();
+</script>
+<script id="v1350-views">
+(function(){var c=null,n=0;window.__viewsV1350=function(){var w=document.querySelector('.wrap');if(!w)return [];if(c&&n===w.childElementCount&&c.length&&c[0].isConnected)return c;n=w.childElementCount;c=Array.prototype.filter.call(w.children,function(e){return /^view-/.test(e.id)});return c};
+window.__lastTypeV1350=0;['keydown','input','pointerdown'].forEach(function(t){window.addEventListener(t,function(e){var o=e.target&&e.target.closest&&e.target.closest('#overlay');if(o)window.__lastTypeV1350=Date.now()},{capture:true,passive:true})});
+/* 제품 팝업에 입력하는 중인지 */
+var wasOpen=false;window.__popupBusyV1350=function(ms){var o=document.getElementById('overlay'),op=!!(o&&!o.classList.contains('hidden'));if(op&&!wasOpen)window.__lastTypeV1350=Date.now();wasOpen=op;return !!(o&&!o.classList.contains('hidden')&&Date.now()-window.__lastTypeV1350<(ms||6000))}})();
+</script>
+<style id="v1350-steady-css">html{scrollbar-gutter:stable}html,body{overflow-anchor:none;scroll-behavior:auto!important}</style>
+<script id="v1350-row-anchor">
+/* 표에서 줄을 누르면 목록이 펼쳐지거나 접혀도 누른 줄은 화면 같은 자리에 둠 */
+(function(){
+  var an=null,VIEWS='#view-usage,#view-draw,#view-drawowner,#view-equipanalysis,#view-ana,#view-raw,#view-cost,#view-groupcost,#view-price,#view-saleslink';
+  function key(tr){var c=tr.cells&&tr.cells[0];return (tr.getAttribute('data-pn')||'')+'|'+(tr.getAttribute('data-group')||'')+'|'+(tr.cells?tr.cells.length:0)+'|'+(c?c.textContent.replace(/\s+/g,' ').trim():'')}
+  function find(){if(an.tr&&an.tr.isConnected&&an.tr.offsetParent)return an.tr;if(!an.view.isConnected)return null;var a=an.view.getElementsByTagName('tr');for(var i=0;i<a.length;i++)if(a[i].offsetParent&&key(a[i])===an.key){an.tr=a[i];return a[i]}return null}
+  function hold(){
+    if(!an)return;if(an.view.classList.contains('hidden')||performance.now()>an.until){an=null;return}
+    var tr=find();if(tr){var d=tr.getBoundingClientRect().top-an.top;if(Math.abs(d)>1)window.scrollBy(0,d)}
+    requestAnimationFrame(hold);
+  }
+  window.addEventListener('click',function(e){
+    an=null;var t=e.target;if(!t||!t.closest||t.closest('thead,input,select,textarea,a[href]'))return;
+    var tr=t.closest('tr'),v=tr&&tr.closest(VIEWS);if(!tr||!v)return;
+    /* 펼친 목록의 «접기»는 그 목록의 묶음 줄을 기준으로 */
+    var top=tr.getBoundingClientRect().top;
+    an={tr:tr,view:v,key:key(tr),top:top,until:performance.now()+700};requestAnimationFrame(hold);
+    Promise.resolve().then(function(){if(!an)return;var r=find();if(r){var d=r.getBoundingClientRect().top-an.top;if(Math.abs(d)>1)window.scrollBy(0,d)}});
+  },true);
+  ['wheel','touchmove','keydown','mousedown'].forEach(function(n){window.addEventListener(n,function(){an=null},{capture:true,passive:true})});
+})();
+</script>
+
 <style id="v1301-first-paint-guard">
 /* 전체 초기화가 끝날 때까지 실제 페이지는 숨기고 숫자 로딩 화면만 표시 */
 html.dbf-main-boot body{
@@ -86,17 +160,17 @@ html.dbf-main-ready #dbfFullPageLoader{opacity:0!important;visibility:hidden!imp
   },15000);
 })();
 </script>
-<title>제품별 제조원가 통합관리 v134.8 | (주)동방파스텍</title>
+<title>제품별 제조원가 통합관리 v138.0 | (주)동방파스텍</title>
 <style id="v1336-version-first-paint-lock-style">
 /* 로딩 중 누적 구버전 스크립트가 버전 문구를 순차 변경해도 화면에는 최종 버전만 표시 */
 html body header #bomUserVersionWrap #bomAppVer{font-size:12px!important;white-space:nowrap!important}
-html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v134.8 · 저장·불러오기·공정이력 안정화'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
+html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.0'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
 </style>
 <script id="v1336-browser-title-first-lock-script">
 (function(){
   'use strict';
-  var FINAL_VERSION='v134.8';
-  var FINAL_TITLE='제품별 제조원가 통합관리 v134.8 | (주)동방파스텍';
+  var FINAL_VERSION='v138.0';
+  var FINAL_TITLE='제품별 제조원가 통합관리 v138.0 | (주)동방파스텍';
   window.__DBF_FINAL_VERSION=FINAL_VERSION;
   window.__DBF_FINAL_TITLE=FINAL_TITLE;
   window.__dbfBlockedTitleWrites=0;
@@ -1788,12 +1862,12 @@ header .tabs #tab-dashboard.on{
 <button hidden id="salesImportBtn" onclick="document.getElementById('salesExcelInput').click()" title="거래처·제품·공용/전용/비규격 구분을 불러옵니다" type="button">📥 매출 엑셀</button>
 <button id="bomEditLogBtn" onclick="if(window.openBomEditLog){window.openBomEditLog()}" title="BOM 프로그램 수정이력" type="button">🕘 수정이력</button>
 <button id="bomSyncBtn" onclick="if(window.bomSyncSave){window.bomSyncSave(false)}" title="현재 변경사항을 구글시트에 즉시 저장·병합" type="button"><span class="sync-main">🔄 동기화</span><span class="sync-time"> · 미실행</span></button>
-<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v134.8 · 저장·불러오기·공정이력 안정화</span></span>
+<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.0</span></span>
 <script id="v1336-visible-version-first-lock-script">
 (function(){
   'use strict';
   var el=document.getElementById('bomAppVer');if(!el)return;
-  var FIXED='버전 v134.8 · 저장·불러오기·공정이력 안정화';
+  var FIXED='버전 v138.0';
   var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   if(!desc||!desc.get||!desc.set)return;
   try{
@@ -1803,7 +1877,7 @@ header .tabs #tab-dashboard.on{
       get:function(){return desc.get.call(el)},
       set:function(v){if(String(v||'')!==FIXED)window.__dbfBlockedVersionWrites=(window.__dbfBlockedVersionWrites||0)+1;return FIXED}
     });
-    el.setAttribute('data-version-locked','v134.8');
+    el.setAttribute('data-version-locked','v138.0');
   }catch(e){}
 })();
 </script>
@@ -3899,7 +3973,7 @@ else document.addEventListener('DOMContentLoaded',initApp,{once:true});
   window.invalidateDrawingCacheV81=function(){DRAW_CACHE=null;return loadD();};
   function saveD(){localStorage.setItem(LS_DRAW,JSON.stringify(loadD()||{}));}
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-  function productByPn(pn){pn=String(pn||'');var list=products();for(var i=0;i<list.length;i++){if(String(list[i].pn||'')===pn)return list[i];}return null;}
+  function productByPn(pn){return window.__pOf(products(),pn);}
   function isNonstandardProduct(p){if(!p)return false;var item=String(p.item||'').trim(),spec=String(p.spec||'').trim(),all=item+' '+spec;return /상하보강|이너프레임/i.test(all)||/\(L\)\s*$/i.test(item);}
   function normalizeUsage(v){v=String(v||'').trim();if(v==='비규격')return '기타';return ['공용품','전용품','레이저','내부보강','기타'].indexOf(v)>=0?v:'공용품';}
   function defaultRec(p){return {has:false,docNo:'',rev:'',owner:'',date:'',status:'미등록',note:'',usage:isNonstandardProduct(p)?'비규격':'공용품',usageManual:false,customer:'',usageNote:''};}
@@ -4199,13 +4273,18 @@ body{
     if(el)el.style.setProperty(prop,value,'important');
   }
   function visibleView(){
-    return Array.from(document.querySelectorAll('.wrap>[id^="view-"]')).find(function(v){
+    return Array.from(window.__viewsV1350()).find(function(v){
       return !v.classList.contains('hidden') && getComputedStyle(v).display!=='none';
     });
   }
-  function applyStickyHeaders(){
+  var stickyT=0,stickySig='';
+  function applyStickyHeaders(){if(stickyT)return;stickyT=setTimeout(function(){stickyT=0;requestAnimationFrame(applyStickyNow)},40)}
+  function applyStickyNow(){
     var header=document.querySelector('header');
     if(!header)return;
+    var ov=document.getElementById('overlay');if(ov&&!ov.classList.contains('hidden'))return;
+    var av=visibleView();if(av){var fl=av.id==='view-cost'?av.querySelector('.filters'):null,th0=av.querySelectorAll('.tablebox>table>thead>tr>th'),bare=0;for(var q=0;q<th0.length;q++)if(!th0[q].style.position)bare++;
+      var sg=[av.id,header.offsetHeight,fl?fl.offsetHeight:0,th0.length,innerWidth].join('|');if(sg===stickySig&&!bare)return;stickySig=sg}
     /* overflow-x:hidden과 overflow-y:visible의 조합이 auto로 변환되는 문제 방지 */
     setImportant(document.body,'overflow-x','clip');
     setImportant(document.body,'overflow-y','visible');
@@ -4383,7 +4462,7 @@ body{
   function money(v){return Math.round(number(v)).toLocaleString('ko-KR')+'원';}
 
   function visibleTab(){
-    var v=Array.from(document.querySelectorAll('.wrap>[id^="view-"]')).find(function(el){
+    var v=Array.from(window.__viewsV1350()).find(function(el){
       return !el.classList.contains('hidden') && getComputedStyle(el).display!=='none';
     });
     return v ? v.id.replace(/^view-/,'') : currentTab;
@@ -4528,7 +4607,7 @@ body{
 
       if(t==='groupcost'){
         previousSwitch.call(this,t);
-        document.querySelectorAll('.wrap>[id^="view-"]').forEach(function(v){v.classList.toggle('hidden',v.id!=='view-groupcost');});
+        window.__viewsV1350().forEach(function(v){v.classList.toggle('hidden',v.id!=='view-groupcost');});
         document.querySelectorAll('header .tabs button').forEach(function(b){b.classList.toggle('on',b.id==='tab-groupcost');});
         renderGroupCost();
       }else{
@@ -5094,8 +5173,9 @@ header .tabs button{min-width:132px;flex:1 0 auto}
     if(!Array.isArray(base.laserRates)||!base.laserRates.length)base.laserRates=JSON.parse(JSON.stringify(DEFAULT_LASER_RATES));
     return base;
   }
+  window.__deepBaseV1350=function(b){b=b&&typeof b==='object'?b:{};try{Object.keys(DEFAULT_BASE).forEach(function(k){if(b[k]==null&&typeof DEFAULT_BASE[k]!=='object')b[k]=DEFAULT_BASE[k]})}catch(e){}return deepDefaults(b)};
   var oldLoad=typeof load==='function'?load:null;
-  if(oldLoad)load=function(){oldLoad();BASE=deepDefaults(BASE);localStorage.setItem(LS_BASE,JSON.stringify(BASE));loadMaterialDB();};
+  if(oldLoad)load=function(){oldLoad();BASE=window.__deepBaseV1350(BASE);localStorage.setItem(LS_BASE,JSON.stringify(BASE));loadMaterialDB();};
   function materialByKey(k){return COST_MATERIALS.find(function(m){return m.k===k;})||COST_MATERIALS[0];}
   function gradePrice(k){var m=materialByKey(k);return num((BASE.materialPrices||{})[m.k]||BASE.matkg||m.p);}
   function gradeDensity(k){var m=materialByKey(k);return num((BASE.materialDensities||{})[m.k]||m.d);}
@@ -5141,6 +5221,7 @@ header .tabs button{min-width:132px;flex:1 0 auto}
   /* Material price history */
   var MATERIAL_DB={years:{},marketPrices:{},updated:'',_cellUpdated:{},_rowDeleted:{}};
   function materialRowId(y,k,r,i){if(r&&r._id)return r._id;var s=String(y)+'|'+String(k)+'|'+String(i)+'|'+String(r&&r.vendor||''),h=2166136261;for(var x=0;x<s.length;x++){h^=s.charCodeAt(x);h=Math.imul(h,16777619)}return 'mr_'+(h>>>0).toString(36)}
+  window.__mpRowIdV1350=materialRowId;
   function ensureMaterialDbShape(){
     if(!MATERIAL_DB||typeof MATERIAL_DB!=='object')MATERIAL_DB={years:{},marketPrices:{},updated:'',_cellUpdated:{},_rowDeleted:{}};
     if(!MATERIAL_DB.years||typeof MATERIAL_DB.years!=='object'||Array.isArray(MATERIAL_DB.years))MATERIAL_DB.years={};
@@ -5169,7 +5250,7 @@ header .tabs button{min-width:132px;flex:1 0 auto}
     var now=new Date(),y=String(now.getFullYear()),mi=now.getMonth();
     if(!MATERIAL_DB.years[y])MATERIAL_DB.years[y]={};
     COST_MATERIALS.forEach(function(m){
-      if(!MATERIAL_DB.years[y][m.k]){var a=Array(12).fill(''),row={vendor:'',m:a};row._id=materialRowId(y,m.k,row,0);a[mi]=gradePrice(m.k);MATERIAL_DB.years[y][m.k]=[row];}
+      if(!MATERIAL_DB.years[y][m.k]){var a=Array(12).fill(''),row={vendor:'',m:a};row._id=materialRowId(y,m.k,row,0);/* 실제 매입단가가 아닌 기준단가를 월 단가로 넣지 않음 */MATERIAL_DB.years[y][m.k]=[row];}
     });
   }
   function loadMaterialDB(){
@@ -5326,6 +5407,10 @@ header .tabs button{min-width:132px;flex:1 0 auto}
   }
   function ensurePressMaterialSeed(){
     ensureMaterialDbShape();
+    /* 처음 한 번만 채움: 열 때마다 채우면 지운 업체·단가가 되살아나고 PC끼리 끝없이 다시 저장됨 */
+    var hasReal=Object.keys(MATERIAL_DB.years||{}).some(function(y){return Object.keys(MATERIAL_DB.years[y]||{}).some(function(k){return (MATERIAL_DB.years[y][k]||[]).some(function(r){var v=cleanVendorName(r&&r.vendor);return v&&v!=='기준단가'&&(r.m||[]).some(function(x){return num(x)>0})})})}),linked=false;
+    try{linked=!!(JSON.parse(localStorage.getItem('dbfastec_bom_gsync_v1')||'{}')||{}).url}catch(e){}
+    if(MATERIAL_DB.pressSeedVersion===PRESS_SEED_VERSION||hasReal||linked){normalizeEgiExtras();MATERIAL_DB.pressSeedVersion=PRESS_SEED_VERSION;return}
     Object.keys(PRESS_MATERIAL_DEFAULTS).forEach(function(y){
       if(!MATERIAL_DB.years[y])MATERIAL_DB.years[y]={};
       Object.keys(PRESS_MATERIAL_DEFAULTS[y]).forEach(function(k){MATERIAL_DB.years[y][k]=mergePressRows(MATERIAL_DB.years[y][k],PRESS_MATERIAL_DEFAULTS[y][k]);});
@@ -5465,7 +5550,7 @@ header .tabs button{min-width:132px;flex:1 0 auto}
   var oldSwitchFinal=window.switchTab;
   window.switchTab=function(t){
     if(t==='quick'||t==='matprice'){
-      document.querySelectorAll('.wrap>[id^="view-"]').forEach(function(v){v.classList.toggle('hidden',v.id!=='view-'+t);});
+      window.__viewsV1350().forEach(function(v){v.classList.toggle('hidden',v.id!=='view-'+t);});
       document.querySelectorAll('header .tabs button').forEach(function(b){b.classList.toggle('on',b.id==='tab-'+t);});
       if(t==='quick')renderQuick();else renderMaterialPricePage();window.scrollTo(0,0);if(typeof window.costFixedFinalUpdate==='function')setTimeout(window.costFixedFinalUpdate,30);return;
     }
@@ -7029,7 +7114,7 @@ input[type="reset"]:disabled,
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function readOwners(){try{var a=JSON.parse(localStorage.getItem(OWNER_KEY)||'[]');return Array.isArray(a)?a.map(clean).filter(Boolean):[];}catch(e){return [];}}
   function saveOwners(a){var out=[];a.forEach(function(n){n=clean(n);if(n&&out.indexOf(n)<0)out.push(n);});out.sort(function(a,b){return a.localeCompare(b,'ko');});var json=JSON.stringify(out);if(localStorage.getItem(OWNER_KEY)!==json)localStorage.setItem(OWNER_KEY,json);return out;}
-  function readDrawings(){try{return JSON.parse(localStorage.getItem('dbfastec_cost_drawings_v1')||'{}')||{};}catch(e){return {};}}
+  function readDrawings(){return window.__lsr('dbfastec_cost_drawings_v1',{})||{};}
   function assignedOwners(){var d=readDrawings(),out=[];Object.keys(d).forEach(function(k){var n=clean(d[k]&&d[k].owner);if(n&&out.indexOf(n)<0)out.push(n);});return out;}
   function allOwners(){return saveOwners(readOwners().concat(assignedOwners()));}
   function ownerUseCount(name){var d=readDrawings(),cnt=0;Object.keys(d).forEach(function(k){if(clean(d[k]&&d[k].owner)===name)cnt++;});return cnt;}
@@ -8080,7 +8165,7 @@ function salesStats(rows){var cust={},m=0,u=0,cats={전용품:0,공용품:0,비�
 function renderSalesPage(){var page=id('view-saleslink');if(!page)return;var rows=combineSales(),s=salesStats(rows),q=id('salesSearch')?id('salesSearch').value:'',fc=id('salesCatFilter')?id('salesCatFilter').value:'',fm=id('salesMatchFilter')?id('salesMatchFilter').value:'';var filtered=rows.filter(function(x){if(fc&&catOf(x)!==fc)return false;if(fm==='matched'&&!x.match)return false;if(fm==='unmatched'&&x.match)return false;return !q||searchMatch([x.code,x.name,x.spec,x.customers.join(' '),catOf(x)].join(' '),q)});var k=id('salesKpis');if(k)k.innerHTML=[['매출 행',s.lines,'건'],['거래처',s.customers,'개'],['제품·규격',s.products,'종'],['원가제품 연결',s.matched,'개'],['미연결',s.unmatched,'개'],['전용품',s.cats.전용품||0,'종'],['공용품',s.cats.공용품||0,'종'],['비규격·기타',(s.cats.비규격||0)+(s.cats.기타||0),'종']].map(function(a){return '<div class="sales-kpi"><div class="k">'+a[0]+'</div><div class="v">'+fmt(a[1])+' <small>'+a[2]+'</small></div></div>'}).join('');var fl=id('salesFileList');if(fl)fl.innerHTML=Object.keys(salesState.files||{}).map(function(fn){var f=salesState.files[fn];return '<span class="sales-file-chip">📄 '+eh(fn)+' · '+eh(f.sheet)+' · '+fmt(f.rows)+'행 <button type="button" onclick="removeSalesLinkFile(decodeURIComponent(\''+encodeURIComponent(fn)+'\'))">×</button></span>'}).join('')||'<span class="muted">불러온 파일이 없습니다.</span>';var meta=id('salesMeta');if(meta)meta.textContent=filtered.length.toLocaleString()+'건 표시';var body=id('salesBody');if(body)body.innerHTML=filtered.slice(0,3000).map(function(x){var cat=catOf(x),opts=['','전용품','공용품','비규격','기타'].map(function(v){return '<option value="'+v+'" '+((salesState.overrides||{})[x.key]===v?'selected':'')+'>'+(v||'자동')+'</option>'}).join('');var buyers=x.customers.slice(0,5).join(', ')+(x.customers.length>5?' 외 '+(x.customers.length-5)+'개':'');return '<tr><td>'+eh(x.code)+'</td><td>'+eh(x.name)+'</td><td>'+eh(x.spec)+'</td><td class="center"><span class="sales-cat '+catClass(cat)+'">'+eh(cat)+'</span></td><td class="center"><select class="sales-cat-select" onchange="setSalesLinkOverride(decodeURIComponent(\''+encodeURIComponent(x.key)+'\'),this.value)">'+opts+'</select></td><td class="num">'+fmt(x.customers.length)+'</td><td title="'+eh(x.customers.join(', '))+'">'+eh(buyers)+'</td><td class="num">'+fmt(x.qty)+'</td><td class="num">'+fmt(x.supply)+'</td><td class="center">'+(x.match?'<button type="button" class="sales-match y" onclick="openSalesMatchedProduct('+x.match.idx+')">연결 · 원가열기</button>':'<span class="sales-match n">미연결</span>')+'</td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--mut)">매출 엑셀을 불러오면 거래처·제품·공용/전용/비규격 구분이 표시됩니다.</td></tr>'}
 function ensureUi(){var hb=document.querySelector('header .hbtns');if(hb&&!id('salesImportBtn')){var fi=document.createElement('input');fi.type='file';fi.id='salesExcelInput';fi.accept='.xls,.xlsx';fi.multiple=true;fi.className='hidden';fi.addEventListener('change',function(e){importSalesFiles(e.target.files);e.target.value=''});hb.appendChild(fi);var b=document.createElement('button');b.id='salesImportBtn';b.type='button';b.textContent='📥 매출 엑셀';b.title='거래처·제품·공용/전용/비규격 구분을 불러옵니다';b.onclick=function(){fi.click()};var danger=hb.querySelector('.danger');hb.insertBefore(b,danger||hb.firstChild);var sb=document.createElement('button');sb.id='bomSyncBtn';sb.type='button';sb.textContent='🔄 동기화';sb.title='구글시트 동기화';sb.onclick=openSyncModal;hb.insertBefore(sb,b)}var tabs=document.querySelector('header .tabs');if(tabs&&!id('tab-saleslink')){var tb=document.createElement('button');tb.id='tab-saleslink';tb.textContent='📥 매출 연동';tb.setAttribute('onclick',"switchTab('saleslink')");var usage=id('tab-usage'),raw=id('tab-raw');if(usage)usage.insertAdjacentElement('afterend',tb);else tabs.insertBefore(tb,raw||null)}var wrap=document.querySelector('.wrap');if(wrap&&!id('view-saleslink')){var v=document.createElement('div');v.id='view-saleslink';v.className='hidden';v.innerHTML='<div class="card"><div class="ch" style="background:#fff;color:#111;border-bottom:1px solid var(--line)">📥 매출 엑셀 연동 <span id="salesMeta" style="margin-left:auto;font-size:12px;color:var(--mut)"></span></div><div class="cb"><div class="saleslink-note"><b>sales_analyzer와 같은 기준</b>으로 엑셀의 거래처·품번·품명·규격·출고수량·공급가를 읽습니다. 같은 품번·규격을 구매한 거래처가 1개면 전용품, 2개 이상이면 공용품으로 분류합니다. 상하보강·이너프레임·품명 끝 (L)은 비규격으로 자동 분류하며 기타 품목도 함께 구분합니다. 품번이 원가 제품과 일치하면 자동 연결됩니다.</div><div id="salesFileList" class="sales-file-list"></div><div class="sales-kpis" id="salesKpis"></div><div class="saleslink-toolbar"><button type="button" class="bblue" onclick="document.getElementById(\'salesExcelInput\').click()">＋ 엑셀 불러오기</button><button type="button" class="bsave" onclick="applySalesLink(false)">공용/전용/비규격·거래처 적용</button><button type="button" class="bghost" onclick="applySalesLink(true)">전체 적용 + 미등록 제품 추가</button><button type="button" class="bghost" onclick="clearSalesLink()" style="color:#b91c1c">불러온 매출 지우기</button><span class="spacer"></span><input id="salesSearch" placeholder="품번 · 품명 · 규격 · 거래처 검색 (공백=모두 포함)" oninput="renderSalesLinkPage()"><select id="salesCatFilter" onchange="renderSalesLinkPage()"><option value="">구분 전체</option><option>전용품</option><option>공용품</option><option>비규격</option><option>기타</option></select><select id="salesMatchFilter" onchange="renderSalesLinkPage()"><option value="">연결 전체</option><option value="matched">원가제품 연결</option><option value="unmatched">미연결</option></select></div><div class="saleslink-tablebox"><table class="saleslink-table"><colgroup><col style="width:125px"><col style="width:180px"><col style="width:210px"><col style="width:80px"><col style="width:100px"><col style="width:65px"><col style="width:270px"><col style="width:95px"><col style="width:110px"><col style="width:125px"></colgroup><thead><tr><th>품번</th><th>품명</th><th>규격</th><th class="center">자동 구분</th><th class="center">수동 변경</th><th class="num">거래처수</th><th>거래처</th><th class="num">출고수량</th><th class="num">공급가</th><th class="center">원가제품 연결</th></tr></thead><tbody id="salesBody"></tbody></table></div><div id="salesImportStatus" class="muted" style="margin-top:8px"></div></div></div>';wrap.appendChild(v)}wrapSwitchTab();combineSales();renderSalesPage();updateSyncBtn()}
 var switchWrapped=false;
-function wrapSwitchTab(){if(switchWrapped)return;switchWrapped=true;var old=window.switchTab;window.switchTab=function(t){if(t==='saleslink'){document.querySelectorAll('.wrap>[id^="view-"]').forEach(function(v){v.classList.add('hidden')});document.querySelectorAll('header .tabs button').forEach(function(b){b.classList.remove('on')});var v=id('view-saleslink'),b=id('tab-saleslink');if(v)v.classList.remove('hidden');if(b)b.classList.add('on');renderSalesPage();window.scrollTo(0,0);return}var r=old?old.apply(this,arguments):undefined;var sv=id('view-saleslink'),sb=id('tab-saleslink');if(sv)sv.classList.add('hidden');if(sb)sb.classList.remove('on');return r}}
+function wrapSwitchTab(){if(switchWrapped)return;switchWrapped=true;var old=window.switchTab;window.switchTab=function(t){if(t==='saleslink'){window.__viewsV1350().forEach(function(v){v.classList.add('hidden')});document.querySelectorAll('header .tabs button').forEach(function(b){b.classList.remove('on')});var v=id('view-saleslink'),b=id('tab-saleslink');if(v)v.classList.remove('hidden');if(b)b.classList.add('on');renderSalesPage();window.scrollTo(0,0);return}var r=old?old.apply(this,arguments):undefined;var sv=id('view-saleslink'),sb=id('tab-saleslink');if(sv)sv.classList.add('hidden');if(sb)sb.classList.remove('on');return r}}
 window.renderSalesLinkPage=renderSalesPage;window.removeSalesLinkFile=removeSalesFile;window.importSalesFilesV44=importSalesFiles;window.getBomSalesState=function(){return salesState};window.clearSalesLink=clearSales;window.setSalesLinkOverride=setSalesOverride;window.applySalesLink=applySalesClassification;window.openSalesMatchedProduct=function(idx){if(typeof openDetail==='function')openDetail(idx)};
 
 /* ===== 구글시트 동기화 ===== */
@@ -8938,7 +9023,7 @@ header .button-guide{display:none!important}
   'use strict';
   var DRAW_KEY='dbfastec_cost_drawings_v1';
   var SALES_KEY='dbfastec_sales_link_v1';
-  function read(key){try{if(key===SALES_KEY&&typeof window.getBomSalesState==='function')return window.getBomSalesState()||{};return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}}
+  function read(key){try{if(key===SALES_KEY&&typeof window.getBomSalesState==='function')return window.getBomSalesState()||{};return window.__lsr(key,{})||{};}catch(e){return {};}}
   function clean(v){return String(v==null?'':v).trim();}
   function add(set,v){v=clean(v);if(v&&v.length<=100)set[v]=1;}
   function collectByKeys(obj,set,depth){
@@ -8968,12 +9053,10 @@ header .button-guide{display:none!important}
   function ensureList(){
     var dl=document.getElementById('drawCustomerMasterList');
     if(!dl){dl=document.createElement('datalist');dl.id='drawCustomerMasterList';document.body.appendChild(dl);}
-    var list=customerList();
-    dl.innerHTML=list.map(function(v){var o=document.createElement('option');o.value=v;return o.outerHTML;}).join('');
-    return dl;
+    return dl; /* 업체 목록 채우기는 아래 v35 블록 한 곳에서만 */
   }
   function enhanceCustomerFields(){
-    ensureList();
+    ensureList();var vd=document.getElementById('view-draw');if(!vd||vd.classList.contains('hidden'))return;
     document.querySelectorAll('#view-draw .draw-inline-table tbody td:nth-child(10) input').forEach(function(inp){
       inp.setAttribute('list','drawCustomerMasterList');
       inp.setAttribute('autocomplete','off');
@@ -9090,7 +9173,7 @@ header .button-guide{display:none!important}
   var DRAW_KEY='dbfastec_cost_drawings_v1';
   var SALES_KEY='dbfastec_sales_link_v1';
   function clean(v){return String(v==null?'':v).trim();}
-  function read(key){try{if(key===SALES_KEY&&typeof window.getBomSalesState==='function')return window.getBomSalesState()||{};return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}}
+  function read(key){try{if(key===SALES_KEY&&typeof window.getBomSalesState==='function')return window.getBomSalesState()||{};return window.__lsr(key,{})||{};}catch(e){return {};}}
   function add(set,v){v=clean(v);if(v&&v.length<=100)set[v]=1;}
   function collect(obj,set,depth){
     if(!obj||depth>8)return;
@@ -9118,12 +9201,18 @@ header .button-guide{display:none!important}
     allCustomerInputs().forEach(function(inp){add(set,inp.value);});
     return Object.keys(set).sort(function(a,b){return a.localeCompare(b,'ko');});
   }
-  function ensureList(){
+  var listTimer=null,listHtml='';
+  function viewOn(){return ['view-draw','view-usage'].some(function(x){var e=document.getElementById(x);return e&&!e.classList.contains('hidden')})}
+  function ensureList(){clearTimeout(listTimer);if(!viewOn())return;listTimer=setTimeout(ensureListNow,250)}
+  function ensureListNow(){
     var dl=document.getElementById('drawCustomerMasterList');
     if(!dl){dl=document.createElement('datalist');dl.id='drawCustomerMasterList';document.body.appendChild(dl);}
-    dl.innerHTML=customerList().map(function(v){var o=document.createElement('option');o.value=v;return o.outerHTML;}).join('');
+    var esc=function(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},h=customerList().map(function(v){return '<option value="'+esc(v)+'"></option>'}).join('');
+    if(h!==listHtml){listHtml=h;dl.innerHTML=h}
   }
-  function enhance(){
+  var enhQ=false;
+  function enhance(){if(enhQ||!viewOn())return;enhQ=true;setTimeout(function(){enhQ=false;enhanceNow()},30)}
+  function enhanceNow(){
     ensureList();
     allCustomerInputs().forEach(function(inp){
       inp.setAttribute('list','drawCustomerMasterList');
@@ -9459,6 +9548,7 @@ header .hbtns #bomSyncBtn{order:10!important}
   var DRAW_KEY='dbfastec_cost_drawings_v1';
   var MAT_KEY='dbfastec_material_price_history_v1';
   var HIDDEN_KEY='dbfastec_cost_hidden_products_v1';
+  var DELETED_KEY='dbfastec_cost_deleted_products_v1';
   var OWNER_KEY='dbfastec_owner_master_v1';
   var EQUIP_KEY='db_equipment_master_v21';
   var SALES_KEY='dbfastec_sales_link_v1';
@@ -9508,7 +9598,7 @@ header .hbtns #bomSyncBtn{order:10!important}
     return {patches:patches,deleted:Object.keys(seed).filter(function(k){return !cur[k]})};
   }
   function collect(includeStamp,includeLog){
-    var s=getState();var p={schema:4,products:productDelta(),prices:(typeof PRICES!=='undefined'?PRICES:readJson('dbfastec_cost_prices_v2',{})),base:(typeof BASE!=='undefined'?BASE:readJson('dbfastec_cost_base_v2',{})),overrides:(typeof OV!=='undefined'?OV:readJson('dbfastec_cost_overrides_v2',{})),userBom:(typeof USER_BOM!=='undefined'?USER_BOM:readJson('dbfastec_cost_user_bom_v1',{})),drawings:readJson(DRAW_KEY,{}),materialDB:readJson(MAT_KEY,{}),processHistory:readJson(PROCESS_HISTORY_KEY,{}),hiddenProducts:readJson(HIDDEN_KEY,[]),owners:readJson(OWNER_KEY,[]),equipment:readJson(EQUIP_KEY,{}),salesLink:(typeof window.__bomGetSalesState==='function'?window.__bomGetSalesState():readJson(SALES_KEY,{files:{},overrides:{}})),_syncMeta:readJson(SYNC_META_KEY,{sections:{},records:{}})};
+    var s=getState();var p={schema:4,products:productDelta(),prices:(typeof PRICES!=='undefined'?PRICES:readJson('dbfastec_cost_prices_v2',{})),base:(typeof BASE!=='undefined'?BASE:readJson('dbfastec_cost_base_v2',{})),overrides:(typeof OV!=='undefined'?OV:readJson('dbfastec_cost_overrides_v2',{})),userBom:(typeof USER_BOM!=='undefined'?USER_BOM:readJson('dbfastec_cost_user_bom_v1',{})),drawings:readJson(DRAW_KEY,{}),materialDB:readJson(MAT_KEY,{}),processHistory:readJson(PROCESS_HISTORY_KEY,{}),hiddenProducts:readJson(HIDDEN_KEY,[]),deletedProducts:readJson(DELETED_KEY,[]),owners:readJson(OWNER_KEY,[]),equipment:readJson(EQUIP_KEY,{}),salesLink:(typeof window.__bomGetSalesState==='function'?window.__bomGetSalesState():readJson(SALES_KEY,{files:{},overrides:{}})),_syncMeta:readJson(SYNC_META_KEY,{sections:{},records:{}})};
     if(includeLog!==false)p.editLog=getLogs();if(includeStamp!==false){p.updatedAt=nowIso();p.updatedBy=String(s.user||'').trim();p.updatedClient=s.clientId||''}return p;
   }
   function mergeObj(a,b){var o={},k;for(k in (a||{}))if(Object.prototype.hasOwnProperty.call(a,k))o[k]=a[k];for(k in (b||{}))if(Object.prototype.hasOwnProperty.call(b,k))o[k]=b[k];return o}
@@ -9521,14 +9611,39 @@ header .hbtns #bomSyncBtn{order:10!important}
       Object.keys(value&&value.patches||{}).forEach(function(pn){out[String(pn)]={deleted:false,value:value.patches[pn]}});
       (value&&value.deleted||[]).forEach(function(pn){out[String(pn)]={deleted:true}});return out;
     }
-    if(value&&typeof value==='object'&&!Array.isArray(value))for(k in value)if(Object.prototype.hasOwnProperty.call(value,k))out[String(k)]={deleted:false,value:value[k]};
+    if(section==='hiddenProducts'||section==='deletedProducts'){(Array.isArray(value)?value:[]).forEach(function(x){if(!x)return;var p=x.product||x,pn=String(typeof x==='string'?x:(p.pn||x.pn||'')).trim();out[pn||'key:'+[p.item,p.spec].join('|')]={deleted:false,value:x}});return out}
+    if(section==='owners'){(Array.isArray(value)?value:[]).forEach(function(n){n=String(n==null?'':n).trim();if(n)out[n]={deleted:false,value:n}});return out}
+    if(value&&typeof value==='object'&&!Array.isArray(value))for(k in value)if(Object.prototype.hasOwnProperty.call(value,k)){
+      var v=value[k];
+      if(NEST[section]&&NEST[section].indexOf(k)>=0&&v&&typeof v==='object'&&!Array.isArray(v)){Object.keys(v).forEach(function(q){out[k+SEP+q]={deleted:false,value:v[q]}});continue}
+      out[String(k)]={deleted:false,value:v};
+    }
+    return out;
+  }
+  var SEP='\u241f',NEST={base:['materialPrices','materialDensities','postRates','postProcessRates'],salesLink:['files','overrides']},LISTS={hiddenProducts:1,deletedProducts:1,owners:1};
+  var RECORD_SECTIONS=['products','prices','base','overrides','userBom','drawings','equipment','hiddenProducts','deletedProducts','owners','salesLink'];
+  function recStamp(m,section,k){var g=m.records[section]||{},t=+(g[k]||0),i=k.indexOf(SEP);if(i>0)t=Math.max(t,+(g[k.slice(0,i)]||0));return t}
+  function unmap(section,m){
+    if(LISTS[section]){var a=Object.keys(m).map(function(k){return m[k]});if(section==='owners')a.sort(function(x,y){return String(x).localeCompare(String(y),'ko')});if(section==='deletedProducts')a.sort(function(x,y){return (+(y&&y.deletedAt)||0)-(+(x&&x.deletedAt)||0)});return a}
+    var o={};Object.keys(m).forEach(function(k){var i=NEST[section]?k.indexOf(SEP):-1;if(i>0){var p=k.slice(0,i);if(!o[p]||typeof o[p]!=='object')o[p]={};o[p][k.slice(i+1)]=m[k]}else o[k]=m[k]});
+    if(NEST[section])NEST[section].forEach(function(k){if(!o[k])o[k]={}});return o;
+  }
+  function isDefaultBase(k,v){try{var i=k.indexOf(SEP),d=i>0?(DEFAULT_BASE[k.slice(0,i)]||{})[k.slice(i+1)]:DEFAULT_BASE[k];return d!==undefined&&window.__canon(d)===window.__canon(v)}catch(e){return false}}
+  function sameRec(section,a,b){var x=JSON.stringify(a),y=JSON.stringify(b);if(x===y)return true;if(!a||!b)return false;var f=section==='drawings'?window.__canonE:window.__canon;return f(a)===f(b)}
+  /* 이 PC 기록이 서버보다 늦은 묶음(= 서버에 아직 없는 수정) */
+  function localNewer(remote,local){
+    var rm=normalizeSyncMeta(remote&&remote._syncMeta),lm=normalizeSyncMeta(local&&local._syncMeta),out={};
+    /* 서버에서 빠진 단가산정 기준(예전 저장 오류)은 이 PC 에 남은 값으로 되살림 */
+    (function(){var r=recordMap('base',remote&&remote.base),l=recordMap('base',local&&local.base);Object.keys(l).some(function(k){if(isDefaultBase(k,l[k].value)||recStamp(rm,'base',k)>0||recStamp(lm,'base',k)>0)return false;if(!r[k]||isDefaultBase(k,r[k].value)&&!sameRec('base',r[k],l[k])){out.base=true;return true}return false})})();
+    RECORD_SECTIONS.forEach(function(sec){var g=lm.records[sec]||{},ks=Object.keys(g);if(!ks.length)return;var r=recordMap(sec,remote&&remote[sec]),l=recordMap(sec,local&&local[sec]);for(var i=0;i<ks.length;i++){var k=ks[i];if(+g[k]>recStamp(rm,sec,k)&&!sameRec(sec,r[k],l[k])){out[sec]=true;return}}});
     return out;
   }
   function touchChangedRecords(meta,section,previous,current,stamp){
-    if(['products','prices','base','overrides','userBom','drawings','equipment'].indexOf(section)<0)return;
+    if(RECORD_SECTIONS.indexOf(section)<0)return section==='editLog'||(section==='materialDB'?window.__canonM:window.__canon)(previous)!==(section==='materialDB'?window.__canonM:window.__canon)(current)?1:0;
     var a=recordMap(section,previous),b=recordMap(section,current),keys={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){keys[k]=1});
     if(!meta.records[section])meta.records[section]={};
-    Object.keys(keys).forEach(function(k){if(JSON.stringify(a[k])!==JSON.stringify(b[k]))meta.records[section][k]=stamp});
+    /* 시각은 늘 앞으로만: 시계가 늦은 PC 의 수정도 이미 받은 기록보다 뒤가 되게 */
+    var n=0;Object.keys(keys).forEach(function(k){if(!sameRec(section,a[k],b[k])){n++;meta.records[section][k]=Math.max(stamp,recStamp(meta,section,k)+1)}});return n;
   }
   function mergeSyncMeta(a,b){
     a=normalizeSyncMeta(a);b=normalizeSyncMeta(b);var o={sections:{},records:{}},secs=mergeObj(a.sections,b.sections);
@@ -9541,8 +9656,13 @@ header .hbtns #bomSyncBtn{order:10!important}
   }
   function mergeRecordObject(section,remote,local,preferLocal){
     var rm=normalizeSyncMeta(remote&&remote._syncMeta),lm=normalizeSyncMeta(local&&local._syncMeta),r=(remote&&remote[section]&&typeof remote[section]==='object')?remote[section]:{},l=(local&&local[section]&&typeof local[section]==='object')?local[section]:{},out={},keys={};
-    Object.keys(r).concat(Object.keys(l),Object.keys(rm.records[section]||{}),Object.keys(lm.records[section]||{})).forEach(function(k){keys[k]=1});
-    Object.keys(keys).forEach(function(k){var rt=+(rm.records[section]&&rm.records[section][k]||0),lt=+(lm.records[section]&&lm.records[section][k]||0),side=lt>rt?'local':rt>lt?'remote':preferLocal?'local':'remote',src=side==='local'?l:r;if(Object.prototype.hasOwnProperty.call(src,k))out[k]=clone(src[k])});return out;
+    r=recordMap(section,r);l=recordMap(section,l);
+    Object.keys(r).concat(Object.keys(l)).forEach(function(k){keys[k]=1});
+    Object.keys(keys).forEach(function(k){var rt=recStamp(rm,section,k),lt=recStamp(lm,section,k),side=lt>rt?'local':rt>lt?'remote':preferLocal?'local':'remote',src=side==='local'?l:r,other=side==='local'?r:l,ts=Math.max(rt,lt);
+      if(section==='base'&&ts<=0&&src[k]&&other[k]&&isDefaultBase(k,src[k].value)&&!isDefaultBase(k,other[k].value)){out[k]=clone(other[k].value);return}
+      if(src[k])out[k]=clone(src[k].value);
+      /* 고친 기록(시각)이 없는데 한쪽에만 없는 값은 «삭제»가 아니라 «아직 못 받은 값» → 살려 둠 */
+      else if(other[k]&&(ts<=0||rt===lt))out[k]=clone(other[k].value)});return unmap(section,out);
   }
   function processHash(v){var str=String(v==null?'':v),h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
   function stepPlain(s){s=s||{};return {proc:s.proc||'',st:s.st==null?'':s.st,gubun:s.gubun||'',part:s.part||'',equip:s.equip||'',qty:s.qty==null?'':s.qty,costMode:s.costMode||''}}
@@ -9583,7 +9703,7 @@ header .hbtns #bomSyncBtn{order:10!important}
   }
   function normalizeMaterialDb(db){db=clone(db||{})||{};if(!db.years)db.years={};if(!db.marketPrices)db.marketPrices={};if(!db._cellUpdated)db._cellUpdated={};if(!db._rowDeleted)db._rowDeleted={};return db}
   function mergeMaxMap(a,b){var o={},all=mergeObj(a||{},b||{});Object.keys(all).forEach(function(k){o[k]=Math.max(+(a&&a[k]||0),+(b&&b[k]||0))});return o}
-  function materialRowId(y,k,r,i){return String(r&&r._id||('legacy_'+y+'_'+k+'_'+i+'_'+String(r&&r.vendor||'').replace(/\s+/g,'_')))}
+  function materialRowId(y,k,r,i){if(window.__mpRowIdV1350)return String(window.__mpRowIdV1350(y,k,r,i));return String(r&&r._id||('legacy_'+y+'_'+k+'_'+i+'_'+String(r&&r.vendor||'').replace(/\s+/g,'_')))}
   function mergeMaterialDb(remote,local){
     var r=normalizeMaterialDb(remote),l=normalizeMaterialDb(local);if(!r._extraUpdated)r._extraUpdated={};if(!l._extraUpdated)l._extraUpdated={};if(!r._extraDeleted)r._extraDeleted={};if(!l._extraDeleted)l._extraDeleted={};
     function maxStamp(x){var m=Number(x._resetAt||0);['_cellUpdated','_rowDeleted','_extraUpdated','_extraDeleted'].forEach(function(n){Object.keys(x[n]||{}).forEach(function(k){m=Math.max(m,Number(x[n][k]||0))})});var u=Date.parse(x.updated||'');if(!isNaN(u))m=Math.max(m,u);return m}
@@ -9622,9 +9742,8 @@ header .hbtns #bomSyncBtn{order:10!important}
   function mergePayload(remote,local,options){
     remote=remote||{};local=local||{};options=options||{};var only=options.onlySections||null,out=clone(remote)||{};function use(k){return !only||!!only[k]}function prefer(k){return !!(only&&only[k])}
     if(use('products'))out.products=mergeProductsByStamp(remote,local,prefer('products'));
-    ['prices','base','drawings','userBom'].forEach(function(k){if(use(k))out[k]=mergeRecordObject(k,remote,local,prefer(k))});
+    ['prices','base','drawings','userBom','hiddenProducts','deletedProducts','owners','salesLink'].forEach(function(k){if(use(k))out[k]=mergeRecordObject(k,remote,local,prefer(k))});
     if(use('overrides'))out.overrides=mergeOverridesByField(remote,local,out.products,prefer('overrides'));
-    ['hiddenProducts','owners','salesLink'].forEach(function(k){if(use(k)){var side=newerSection(remote,local,k,prefer(k));out[k]=clone(side==='local'?local[k]:remote[k]);if(out[k]===undefined)out[k]=clone(side==='local'?remote[k]:local[k])}});
     if(use('equipment'))out.equipment=mergeEquipment(remote.equipment,local.equipment,remote._syncMeta,local._syncMeta,prefer('equipment'));
     if(use('materialDB'))out.materialDB=remote.materialDB?mergeMaterialDb(remote.materialDB,local.materialDB):clone(local.materialDB);
     if(use('processHistory'))out.processHistory=mergeHistoryMap(remote.processHistory,local.processHistory);
@@ -9660,17 +9779,23 @@ header .hbtns #bomSyncBtn{order:10!important}
       var map={},order=[];try{SEED_PRODUCTS.forEach(function(p){var k=String(p.pn);map[k]=JSON.parse(JSON.stringify(p));order.push(k)})}catch(_){}
       (d.products&&d.products.deleted||[]).forEach(function(k){delete map[String(k)]});
       Object.keys(d.products&&d.products.patches||{}).forEach(function(k){if(!map[k])order.push(k);map[k]=d.products.patches[k]});
+      /* 숨김·삭제 목록을 먼저 넣어야 제품목록 보호 장치가 숨긴 제품을 되살리지 않음 */
+      if(d.hiddenProducts!==undefined)saveJson(HIDDEN_KEY,d.hiddenProducts);if(d.deletedProducts!==undefined)saveJson(DELETED_KEY,d.deletedProducts);
+      (function(){var off={};(d.hiddenProducts||[]).concat(d.deletedProducts||[]).forEach(function(x){var p=x&&x.product||x||{},pn=String(p.pn||x&&x.pn||'').trim();if(pn)off[pn]=1});Object.keys(off).forEach(function(k){delete map[k]});
+        /* 다른 PC 에서 지운 제품이 이 PC 백업본에서 되살아나지 않게 */
+        try{var bk=JSON.parse(localStorage.getItem('dbfastec_product_master_backup_v1')||'null');if(Array.isArray(bk)){var nb=bk.filter(function(p){return !off[String(p&&p.pn||'').trim()]});if(nb.length!==bk.length)localStorage.setItem('dbfastec_product_master_backup_v1',JSON.stringify(nb))}}catch(_){}
+      })();
       try{PRODUCTS=order.filter(function(k,i){return map[k]&&order.indexOf(k)===i}).map(function(k){return map[k]})}catch(_){saveJson('dbfastec_cost_products_v2',order.filter(function(k,i){return map[k]&&order.indexOf(k)===i}).map(function(k){return map[k]}))}
       if(d.prices!==undefined){try{PRICES=d.prices}catch(_){ }saveJson('dbfastec_cost_prices_v2',d.prices)}
-      if(d.base!==undefined){try{BASE=d.base}catch(_){ }saveJson('dbfastec_cost_base_v2',d.base)}
+      if(d.base!==undefined){if(window.__deepBaseV1350)d.base=window.__deepBaseV1350(d.base);try{BASE=d.base}catch(_){ }saveJson('dbfastec_cost_base_v2',d.base)}
       if(d.overrides!==undefined){try{OV=d.overrides}catch(_){ }saveJson('dbfastec_cost_overrides_v2',d.overrides)}
       if(d.userBom!==undefined){try{USER_BOM=d.userBom}catch(_){ }saveJson('dbfastec_cost_user_bom_v1',d.userBom)}
       try{if(typeof saveProd==='function')saveProd()}catch(_){}
-      if(d.drawings!==undefined)saveJson(DRAW_KEY,d.drawings);if(d.materialDB!==undefined)saveJson(MAT_KEY,d.materialDB);if(d.processHistory!==undefined)saveJson(PROCESS_HISTORY_KEY,d.processHistory);if(d.hiddenProducts!==undefined)saveJson(HIDDEN_KEY,d.hiddenProducts);if(d.owners!==undefined)saveJson(OWNER_KEY,d.owners);if(d.equipment!==undefined)saveJson(EQUIP_KEY,d.equipment);
+      if(d.drawings!==undefined)saveJson(DRAW_KEY,d.drawings);if(d.materialDB!==undefined)saveJson(MAT_KEY,d.materialDB);if(d.processHistory!==undefined)saveJson(PROCESS_HISTORY_KEY,d.processHistory);if(d.owners!==undefined)saveJson(OWNER_KEY,d.owners);if(d.equipment!==undefined)saveJson(EQUIP_KEY,d.equipment);
       if(d._syncMeta!==undefined)saveSyncMeta(d._syncMeta);
       if(d.salesLink!==undefined){if(typeof window.__bomReplaceSalesState==='function')await window.__bomReplaceSalesState(d.salesLink);else saveJson(SALES_KEY,d.salesLink)}
       if(d.editLog!==undefined)setLogs(mergeLogs(getLogs(),d.editLog));
-      lastDigests=makeDigests();lastPayloadSnapshot=collect(false,true);
+      lastDigests=makeDigests();lastPayloadSnapshot=clone(collect(false,true));
     }finally{applying=false}
   }
 
@@ -9750,13 +9875,13 @@ header .hbtns #bomSyncBtn{order:10!important}
     try{var testStarted=Date.now(),root=await fetchRoot(s),elapsed=((Date.now()-testStarted)/1000).toFixed(1);if(root){var pp=root.products&&root.products.patches?Object.keys(root.products.patches).length:(Array.isArray(root.products)?root.products.length:0),ph=root.processHistory&&typeof root.processHistory==='object'?Object.keys(root.processHistory).length:0,el=Array.isArray(root.editLog)?root.editLog.length:0;setStatus('✓ 연결 성공 · 응답 '+elapsed+'초 · 제품변경 '+pp.toLocaleString()+'건 · 공정이력 '+ph.toLocaleString()+'품번 · 수정이력 '+el.toLocaleString()+'건','ok')}else setStatus('✓ 연결 성공 · 응답 '+elapsed+'초 · 아직 BOM 데이터가 없습니다. 먼저 저장하세요.','ok');finishButton('ok');return true}catch(e){setStatus('연결 실패: '+e.message+' URL이 /exec로 끝나는지와 웹앱 접근 권한을 확인하세요.','bad');finishButton('bad');return false}finally{clearTimeout(slow);busy=false}
   }
   async function syncSave(silent){
-    if(busy)return false;var s;try{s=validate(readInputs())}catch(e){setStatus(e.message,'bad');finishButton('bad');if(!silent)toast(e.message);return false}busy=true;clearTimeout(autoTimer);autoTimer=null;setButton('working','저장 중…');if(!silent)setStatus('서버 자료 확인 후 안전하게 동기화 중…');
+    if(busy)return false;if(silent&&window.__popupBusyV1350&&window.__popupBusyV1350()){clearTimeout(autoTimer);autoTimer=setTimeout(function(){autoTimer=null;syncSave(true)},3000);return false}var s;try{s=validate(readInputs())}catch(e){setStatus(e.message,'bad');finishButton('bad');if(!silent)toast(e.message);return false}busy=true;clearTimeout(autoTimer);autoTimer=null;setButton('working','저장 중…');if(!silent)setStatus('서버 자료 확인 후 안전하게 동기화 중…');
     try{
       trackChanges(true);var remote=await fetchRoot(s);trackChanges(true);var identity=syncIdentity(s),first=s.initialSyncIdentity!==identity,hasRemote=!!(remote&&Object.keys(remote).length);
       /* 새 브라우저/새 로그인은 서버자료를 먼저 받아 기본값이 기존 자료를 덮지 않도록 한다. */
       if(first&&hasRemote&&!dirty&&!Object.keys(dirtySections).length){
         var firstHistoryMerge=mergeSharedHistoryOnly(remote,collect(false,true));remote=firstHistoryMerge.payload;
-        await applyPayload(remote);refreshAfterSync();clearDirty();queueSharedHistoryPush(firstHistoryMerge.sections);s=getState();s.initialSyncIdentity=identity;s.lastSync=nowIso();s.lastRemoteAt=remote.updatedAt||'';s.syncCount=(s.syncCount||0)+1;setState(s);lastDigests=makeDigests();lastPayloadSnapshot=collect(false,true);setStatus('✓ 최초 동기화 완료 · 서버 자료와 공용 수정이력을 불러왔습니다.','ok');finishButton('ok');renderHeader();renderInlineHistory();if(!silent)toast('서버 자료와 다른 PC의 수정이력을 안전하게 불러왔습니다.');return true;
+        await applyPayload(remote);refreshAfterSync();clearDirty();queueSharedHistoryPush(firstHistoryMerge.sections);s=getState();s.initialSyncIdentity=identity;s.lastSync=nowIso();s.lastRemoteAt=remote.updatedAt||'';s.syncCount=(s.syncCount||0)+1;setState(s);lastDigests=makeDigests();lastPayloadSnapshot=clone(collect(false,true));setStatus('✓ 최초 동기화 완료 · 서버 자료와 공용 수정이력을 불러왔습니다.','ok');finishButton('ok');renderHeader();renderInlineHistory();if(!silent)toast('서버 자료와 다른 PC의 수정이력을 안전하게 불러왔습니다.');return true;
       }
       var mergeOptions=hasRemote?{onlySections:dirtySections}:null,saved=null,payload=null,sentDigest='',stable=false;
       /* 네트워크 처리 중에도 사용자가 입력할 수 있으므로 최대 3회까지 최신 로컬값을 다시 병합한다. */
@@ -9772,25 +9897,25 @@ header .hbtns #bomSyncBtn{order:10!important}
       }
       if(!stable){dirty=true;persistDirty();setStatus('입력 중 변경사항이 계속 감지되어 화면 덮어쓰기를 중단했습니다. 잠시 후 자동으로 다시 저장합니다.','bad');finishButton('bad');setTimeout(function(){if(!busy)scheduleAutoSave()},120);return false}
       if(saved.editLog!==undefined)setLogs(mergeLogs(getLogs(),saved.editLog));await applyPayload(saved);refreshAfterSync();clearDirty();
-      s=getState();s.initialSyncIdentity=identity;s.lastSync=nowIso();s.lastRemoteAt=saved.updatedAt||payload.updatedAt;s.syncCount=(s.syncCount||0)+1;setState(s);lastDigests=makeDigests();lastPayloadSnapshot=collect(false,true);setStatus('✓ 동기화 완료 · '+fmtFull(s.lastSync),'ok');finishButton('ok');renderHeader();renderInlineHistory();if(!silent)toast('구글시트 동기화가 완료되었습니다.');return true;
+      s=getState();s.initialSyncIdentity=identity;s.lastSync=nowIso();s.lastRemoteAt=saved.updatedAt||payload.updatedAt;s.syncCount=(s.syncCount||0)+1;setState(s);lastDigests=makeDigests();lastPayloadSnapshot=clone(collect(false,true));setStatus('✓ 동기화 완료 · '+fmtFull(s.lastSync),'ok');finishButton('ok');renderHeader();renderInlineHistory();if(!silent)toast('구글시트 동기화가 완료되었습니다.');return true;
     }catch(e){dirty=true;persistDirty();setStatus('저장 실패: '+e.message,'bad');finishButton('bad');if(!silent)toast('동기화 실패: '+e.message);return false}finally{busy=false}
   }
   async function syncLoad(silent){
-    if(busy)return false;var s;try{s=validate(readInputs())}catch(e){if(!silent)setStatus(e.message,'bad');return false}
+    if(busy)return false;if(silent&&window.__popupBusyV1350&&window.__popupBusyV1350())return true;var s;try{s=validate(readInputs())}catch(e){if(!silent)setStatus(e.message,'bad');return false}
     trackChanges(true);
     /* 제품 팝업에 아직 저장하지 않은 입력이 있으면 원격 불러오기로 화면/기준자료를 바꾸지 않는다. */
     if(window.__v12410PopupDirty){if(silent){finishButton('idle');return true}setStatus('제품 팝업에 저장하지 않은 공정 수정이 있어 불러오기를 중단했습니다. 팝업에서 먼저 저장하거나 닫아 주세요.','bad');toast('제품 팝업의 수정내용을 먼저 저장해 주세요.');return false}
     /* 로컬 변경이 있는 상태에서 불러오기로 덮어쓰지 않는다. 먼저 병합 저장하도록 안내한다. */
     if(dirty||autoTimer||changeTrackTimer){if(silent){scheduleAutoSave();finishButton('idle');return true}setStatus('로컬 변경사항이 있어 불러오기를 중단했습니다. 먼저 저장(병합)을 실행하세요.','bad');toast('로컬 변경사항을 먼저 저장(병합)해 주세요.');return false}
     busy=true;setButton('working','불러오는 중…');if(!silent)setStatus('구글시트 자료를 불러오는 중…');
-    try{var remote=await fetchRoot(s);if(!remote)throw new Error('저장된 BOM 데이터가 없습니다.');var historyMerge=mergeSharedHistoryOnly(remote,collect(false,true)),historyNeedsPush=Object.keys(historyMerge.sections).length>0;remote=historyMerge.payload;if(silent&&remote.updatedAt&&remote.updatedAt===s.lastRemoteAt&&s.initialSyncIdentity===syncIdentity(s)&&!historyNeedsPush){finishButton('idle');return true}await applyPayload(remote);refreshAfterSync();clearDirty();queueSharedHistoryPush(historyMerge.sections);s=getState();s.initialSyncIdentity=syncIdentity(s);s.lastSync=nowIso();s.lastRemoteAt=remote.updatedAt||s.lastRemoteAt;s.syncCount=(s.syncCount||0)+1;setState(s);setStatus('✓ 불러오기 완료 · 수정이력 공용 반영 · '+fmtFull(s.lastSync),'ok');finishButton('ok');renderHeader();renderInlineHistory();if(!silent){toast('구글시트 자료와 공용 수정이력을 불러왔습니다.')}return true}catch(e){if(!silent)setStatus('불러오기 실패: '+e.message,'bad');finishButton('bad');return false}finally{busy=false}
+    try{var remote=await fetchRoot(s);if(!remote)throw new Error('저장된 BOM 데이터가 없습니다.');var historyMerge=mergeSharedHistoryOnly(remote,collect(false,true)),historyNeedsPush=Object.keys(historyMerge.sections).length>0;remote=historyMerge.payload;var mine=null;if(silent&&remote.updatedAt&&remote.updatedAt===s.lastRemoteAt&&s.initialSyncIdentity===syncIdentity(s)&&!historyNeedsPush){finishButton('idle');return true}if(s.initialSyncIdentity===syncIdentity(s)){var localAll=collect(true,true);mine=localNewer(remote,localAll);if(Object.keys(mine).length){var keepAt=remote.updatedAt,keepBy=remote.updatedBy,keepCl=remote.updatedClient;remote=mergePayload(remote,localAll,null);remote.updatedAt=keepAt;remote.updatedBy=keepBy;remote.updatedClient=keepCl}}await applyPayload(remote);refreshAfterSync();clearDirty();queueSharedHistoryPush(Object.assign({},historyMerge.sections,mine||{}));s=getState();s.initialSyncIdentity=syncIdentity(s);s.lastSync=nowIso();s.lastRemoteAt=remote.updatedAt||s.lastRemoteAt;s.syncCount=(s.syncCount||0)+1;setState(s);setStatus('✓ 불러오기 완료 · 수정이력 공용 반영 · '+fmtFull(s.lastSync),'ok');finishButton('ok');renderHeader();renderInlineHistory();if(!silent){toast('구글시트 자료와 공용 수정이력을 불러왔습니다.')}return true}catch(e){if(!silent)setStatus('불러오기 실패: '+e.message,'bad');finishButton('bad');return false}finally{busy=false}
   }
 
-  var sectionNames={products:'제품·공정',prices:'공정단가',base:'단가산정 기준',overrides:'제품 원가설정',userBom:'사용자 BOM',drawings:'도면·담당자',materialDB:'원자재 단가',processHistory:'공정 변경이력',hiddenProducts:'숨김제품',owners:'담당자 마스터',equipment:'설비정보',salesLink:'매출 연동',editLog:'수정이력'};
+  var sectionNames={products:'제품·공정',prices:'공정단가',base:'단가산정 기준',overrides:'제품 원가설정',userBom:'사용자 BOM',drawings:'도면·담당자',materialDB:'원자재 단가',processHistory:'공정 변경이력',hiddenProducts:'숨김제품',deletedProducts:'삭제제품',owners:'담당자 마스터',equipment:'설비정보',salesLink:'매출 연동',editLog:'수정이력'};
   function makeDigests(){var p=collect(false,true),o={};Object.keys(sectionNames).forEach(function(k){try{o[k]=JSON.stringify(p[k])}catch(_){o[k]=''}});return o}
   function trackChanges(force){
     if(applying)return;var payload=collect(false,true),cur={};Object.keys(sectionNames).forEach(function(k){try{cur[k]=JSON.stringify(payload[k])}catch(_){cur[k]=''}});if(!lastDigests){lastDigests=cur;lastPayloadSnapshot=clone(payload);return}var changed=[],changedKeys=[],stamp=Date.now(),meta=normalizeSyncMeta(readJson(SYNC_META_KEY,{sections:{},records:{}})),prev=lastPayloadSnapshot||{};
-    Object.keys(sectionNames).forEach(function(k){if(cur[k]!==lastDigests[k]){changed.push(sectionNames[k]);changedKeys.push(k);dirtySections[k]=true;meta.sections[k]=stamp;touchChangedRecords(meta,k,prev[k],payload[k],stamp)}});
+    Object.keys(sectionNames).forEach(function(k){if(cur[k]!==lastDigests[k]){if(!touchChangedRecords(meta,k,prev[k],payload[k],stamp))return;changed.push(sectionNames[k]);changedKeys.push(k);dirtySections[k]=true;meta.sections[k]=stamp}});
     lastDigests=cur;lastPayloadSnapshot=clone(payload);if(!changed.length)return;saveSyncMeta(meta);dirty=true;persistDirty();var businessKeys=changedKeys.filter(function(k){return k!=='editLog'}),businessLabels=businessKeys.map(function(k){return sectionNames[k]||k});
     if(businessLabels.length){var detail=businessLabels.join(' · ')+' 변경';addLog(businessLabels.length===1?businessLabels[0]:'데이터 수정',detail,{noAuto:true})}
     if(!force)scheduleAutoSave();
@@ -9801,7 +9926,7 @@ header .hbtns #bomSyncBtn{order:10!important}
   var trackedStorageKeys={
     'dbfastec_cost_products_v2':1,'dbfastec_cost_prices_v2':1,'dbfastec_cost_base_v2':1,
     'dbfastec_cost_overrides_v2':1,'dbfastec_cost_user_bom_v1':1,'dbfastec_cost_drawings_v1':1,
-    'dbfastec_material_price_history_v1':1,'dbfastec_cost_hidden_products_v1':1,
+    'dbfastec_material_price_history_v1':1,'dbfastec_cost_hidden_products_v1':1,'dbfastec_cost_deleted_products_v1':1,
     'dbfastec_owner_master_v1':1,'db_equipment_master_v21':1,'dbfastec_sales_link_v1':1,
     'dbfastec_process_history_v120':1,'dbfastec_bom_edit_log_v1':1
   };
@@ -9809,7 +9934,7 @@ header .hbtns #bomSyncBtn{order:10!important}
   function queueTrackChanges(){
     if(applying)return;
     clearTimeout(changeTrackTimer);
-    changeTrackTimer=setTimeout(function(){changeTrackTimer=null;trackChanges(false)},850);
+    changeTrackTimer=setTimeout(function go(){if(window.__popupBusyV1350&&window.__popupBusyV1350(2000)){changeTrackTimer=setTimeout(go,900);return}changeTrackTimer=null;trackChanges(false)},850);
   }
   function installStorageTracking(){
     if(window.__bomV40StorageTracking)return;window.__bomV40StorageTracking=true;
@@ -9876,7 +10001,7 @@ header .hbtns #bomSyncBtn{order:10!important}
     bindPanel();renderHeader();renderInlineHistory();
   }
   function init(){
-    migrateLegacyHistory();install();currentIdentity=syncIdentity(getState());loadPersistentDirty(currentIdentity);lastDigests=makeDigests();lastPayloadSnapshot=collect(false,true);installStorageTracking();
+    migrateLegacyHistory();install();currentIdentity=syncIdentity(getState());loadPersistentDirty(currentIdentity);lastDigests=makeDigests();lastPayloadSnapshot=clone(collect(false,true));installStorageTracking();
     [120,500,1400].forEach(function(ms){setTimeout(install,ms)});
     /* 원격 변경 확인만 60초 간격 유지. 로컬 전체 데이터 반복 검사는 제거 */
     setInterval(function(){var s=getState();if(s.auto&&s.url&&!document.hidden&&!busy){syncLoad(true)}},60000);
@@ -13193,14 +13318,14 @@ header .tabs #tab-drawowner{order:130}
         qtyEl.disabled=mode==='time';qtyEl.classList.toggle('v65-time-disabled',mode==='time');
       }
       var qty=qtyEl?n(qtyEl.value):1,avg=averageST(proc),timeDefault=(avg>0?avg:st)*rate;
-      var baseDefault=mode==='flat'?flat:timeDefault;
+      var baseDefault=mode==='flat'?flat:st*rate;
       var actualApplied=mode==='flat'?flat*(qty||1):st*rate;
       var baseCell=tr.querySelector('.d-base'),override=tr.querySelector('.stepov'),hidden=tr.querySelector('.d-mode');
       if(baseCell){
         baseCell.textContent=money(baseDefault);
         baseCell.classList.toggle('v67-flat-base',mode==='flat');
         baseCell.classList.toggle('v67-time-base',mode!=='flat');
-        baseCell.title=mode==='flat'?'수량단가 기본값: 1단위당 '+money(flat)+'원':'시간기준 기본값: 평균 S/T '+(avg||st).toLocaleString('ko-KR',{maximumFractionDigits:2})+'초 × 임율';
+        baseCell.title=mode==='flat'?'수량단가 기본값: 1단위당 '+money(flat)+'원':'S/T '+st.toLocaleString('ko-KR',{maximumFractionDigits:2})+'초 × 초당 임율 '+rate.toLocaleString('ko-KR',{maximumFractionDigits:2})+'원'+(avg>0?' · 참고: 이 공정 평균 S/T '+avg.toLocaleString('ko-KR',{maximumFractionDigits:2})+'초 = '+money(timeDefault)+'원':'');
       }
       if(override)override.placeholder=money(actualApplied);
       if(hidden)hidden.textContent=mode==='flat'?'수량단가':'시간기준';
@@ -15238,7 +15363,7 @@ window.applyDrawingStatusInPlaceV82=function(pn,has){
 
 /* 페이지는 먼저 보여 주고, 데이터가 바뀐 경우에만 다음 프레임에서 다시 계산 */
 function showPage(t){
-  if(t==='drawowner')t='draw';document.querySelectorAll('.wrap>[id^="view-"]').forEach(function(v){v.classList.add('hidden')});document.querySelectorAll('header .tabs button').forEach(function(b){b.classList.remove('on')});
+  if(t==='drawowner')t='draw';window.__viewsV1350().forEach(function(v){v.classList.add('hidden')});document.querySelectorAll('header .tabs button').forEach(function(b){b.classList.remove('on')});
   var v=id('view-'+t),b=id('tab-'+t);if(v)v.classList.remove('hidden');if(b)b.classList.add('on');
   if(t==='draw'){var ow=id('view-drawowner');if(ow)ow.classList.remove('hidden')}
   window.scrollTo(0,0);return v;
@@ -15678,7 +15803,7 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){retur
 function read(k,d){try{var x=JSON.parse(localStorage.getItem(k)||'null');return x==null?d:x}catch(e){return d}}
 function write(k,v){localStorage.setItem(k,JSON.stringify(v))}
 function products(){try{return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:(Array.isArray(window.PRODUCTS)?window.PRODUCTS:[])}catch(e){return []}}
-function productByPn(pn){pn=String(pn||'');var ps=products();for(var i=0;i<ps.length;i++)if(String(ps[i].pn||'')===pn)return ps[i];return null}
+function productByPn(pn){return window.__pOf(products(),pn)}
 function syncState(){return read(SYNC_KEY,{url:'',key:'',user:''})}
 function requireConfig(){var s=syncState();if(!s.url||!s.key)throw new Error('데이터 관리에서 구글시트 동기화 URL과 비밀키를 먼저 입력하세요.');return s}
 async function apiPost(action,data){var s=requireConfig(),r=await fetch(String(s.url).trim(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:action,key:s.key},data||{}))}),tx=await r.text(),d;try{d=JSON.parse(tx)}catch(e){throw new Error('Apps Script 응답이 JSON 형식이 아닙니다. Apps Script v10을 새 버전으로 배포했는지 확인하세요.')}if(!d.ok)throw new Error(d.error||'서버 처리 오류');return d}
@@ -16246,7 +16371,7 @@ function setTyped(r,kind,m){var f=fields(kind);r[f.id]=m.fileId||'';r[f.name]=m.
 function clearTyped(r,kind){var f=fields(kind);r[f.id]='';r[f.name]='';r[f.mime]='';r[f.size]=0;r[f.url]='';r[f.download]='';r[f.at]='';r[f.by]='';r[f.folder]=''}
 function recompute(r){var d=typedMeta(r,'DWG'),p=typedMeta(r,'PDF'),primary=d.fileId?d:p;r.has=!!(d.fileId||p.fileId);r.status=r.has?'보유':'미등록';if(r.has&&!r.date)r.date=new Date().toISOString().slice(0,10);['fileId','fileName','fileMime','fileSize','fileUrl','downloadUrl','fileUploadedAt','fileUploadedBy','fileFolderId'].forEach(function(k){delete r[k]});if(primary.fileId){r.fileId=primary.fileId;r.fileName=primary.fileName;r.fileMime=primary.mimeType;r.fileSize=primary.size;r.fileUrl=primary.viewUrl;r.downloadUrl=primary.downloadUrl;r.fileUploadedAt=primary.uploadedAt;r.fileUploadedBy=primary.uploadedBy;r.fileFolderId=primary.folderId}return r}
 function migrateRecord(r){r=r&&typeof r==='object'?Object.assign({},r):{};if(!clean(r.dwgFileId)&&!clean(r.pdfFileId)&&clean(r.fileId)){var k=kindOf({fileName:r.fileName,mimeType:r.fileMime});if(k)setTyped(r,k,{fileId:r.fileId,fileName:r.fileName,mimeType:r.fileMime,size:r.fileSize,viewUrl:r.fileUrl,downloadUrl:r.downloadUrl,uploadedAt:r.fileUploadedAt,uploadedBy:r.fileUploadedBy,folderId:r.fileFolderId})}return recompute(r)}
-function readMap(){var m=read(DRAW_KEY,{}),changed=false;Object.keys(m).forEach(function(pn){var before=JSON.stringify(m[pn]);m[pn]=migrateRecord(m[pn]);if(before!==JSON.stringify(m[pn]))changed=true});if(changed)write(DRAW_KEY,m);return m}
+function readMap(){var m=read(DRAW_KEY,{}),changed=false;Object.keys(m).forEach(function(pn){var b0=m[pn],a0=migrateRecord(b0);m[pn]=a0;if(JSON.stringify(b0)!==JSON.stringify(a0)&&window.__canonE(b0)!==window.__canonE(a0)&&!(b0&&!b0.fileId&&!a0.fileId&&window.__canonE(Object.assign({},b0,{fileSize:0}))===window.__canonE(Object.assign({},a0,{fileSize:0}))))changed=true});if(changed)write(DRAW_KEY,m);return m}
 function saveMap(m){Object.keys(m).forEach(function(pn){m[pn]=recompute(m[pn]||{})});write(DRAW_KEY,m);try{if(typeof window.invalidateDrawingCacheV81==='function')window.invalidateDrawingCacheV81()}catch(e){}return m}
 function rowPn(tr){if(!tr)return '';var x=clean(tr.getAttribute&&tr.getAttribute('data-pn'));if(x)return x;var p=tr.querySelector&&tr.querySelector('.pn');return p?clean(p.textContent):''}
 function findRow(pn){var rows=document.querySelectorAll('#view-draw .draw-inline-table tbody tr,#view-drawowner .draw-inline-table tbody tr');for(var i=0;i<rows.length;i++)if(rowPn(rows[i])===pn)return rows[i];return null}
@@ -19452,7 +19577,7 @@ function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return 
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.error('v125 저장 오류',e);return false}}
 function nowUser(){var s=read(STATE_KEY,{});return clean(s&&s.user)||'이름없음'}
 function products(){try{return typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS)?PRODUCTS:[]}catch(e){return []}}
-function findProduct(pn){pn=clean(pn);var a=products();for(var i=0;i<a.length;i++)if(clean(a[i]&&a[i].pn)===pn)return a[i];return null}
+function findProduct(pn){return window.__pOf(products(),pn)}
 function plainStep(s){s=s||{};return {proc:clean(s.proc),gubun:clean(s.gubun),part:clean(s.part),equip:clean(s.equip),st:s.st==null?'':s.st,qty:s.qty==null?'':s.qty,costMode:clean(s.costMode)}}
 function sameSteps(a,b){a=Array.isArray(a)?a:[];b=Array.isArray(b)?b:[];if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(JSON.stringify(plainStep(a[i]))!==JSON.stringify(plainStep(b[i])))return false;return true}
 function activeIndex(){var x=window.__v1249ActiveIndex;try{if(x==null||Number(x)<0)x=typeof curIdx!=='undefined'?curIdx:-1}catch(e){x=-1}x=Number(x);return Number.isInteger(x)?x:-1}
@@ -19469,7 +19594,7 @@ function mergeStepMeta(before,rows){
  before=Array.isArray(before)?before:[];return rows.map(function(r,i){var base=(Number.isInteger(r.orig)&&r.orig>=0&&before[r.orig])?before[r.orig]:(before[i]||{});return Object.assign({},clone(base)||{},r.step)});
 }
 function writeProductsDirect(){var a=products();write(PROD_KEY,a);try{if(typeof window.resetBomProductLinkIndex==='function')window.resetBomProductLinkIndex()}catch(e){}try{if(typeof window.invalidateCostCacheV75==='function')window.invalidateCostCacheV75()}catch(e){}try{if(typeof window.invalidatePerformanceCacheV76==='function')window.invalidatePerformanceCacheV76()}catch(e){}}
-function latestHistory(pn){var h=read(HIST_KEY,{}),arr=Array.isArray(h[pn])?h[pn]:[];if(!arr.length)return null;return arr.slice().sort(function(a,b){return Number(b&&b.at||0)-Number(a&&a.at||0)})[0]||null}
+function latestHistory(pn){var h=window.__lsr(HIST_KEY,{}),arr=Array.isArray(h[pn])?h[pn]:[];if(!arr.length)return null;return arr.slice().sort(function(a,b){return Number(b&&b.at||0)-Number(a&&a.at||0)})[0]||null}
 function storeRecovery(pn,steps,at,by){var m=read(RECOVERY_KEY,{});m[pn]={steps:clone(steps),at:Number(at)||Date.now(),by:clean(by)||nowUser()};write(RECOVERY_KEY,m)}
 function ensureHistory(pn,before,after,at,by){
  var h=read(HIST_KEY,{}),arr=Array.isArray(h[pn])?h[pn]:[],top=arr[0];
@@ -19478,7 +19603,7 @@ function ensureHistory(pn,before,after,at,by){
  h[pn]=[rec].concat(arr).slice(0,30);write(HIST_KEY,h);return true;
 }
 function authoritativeRecord(pn,p){
- var r=read(RECOVERY_KEY,{})[pn]||null,h=latestHistory(pn),best=null;
+ var r=window.__lsr(RECOVERY_KEY,{})[pn]||null,h=latestHistory(pn),best=null;
  if(r&&Array.isArray(r.steps))best={steps:r.steps,at:Number(r.at)||0,by:r.by||''};
  if(h&&Array.isArray(h.after)&&(!best||Number(h.at||0)>=best.at))best={steps:h.after,at:Number(h.at)||0,by:h.by||''};
  if(!best)return null;
@@ -19491,7 +19616,7 @@ function repairProduct(pn,quiet){
  p.steps=clone(best.steps);p._processUpdatedAt=Math.max(Number(p._processUpdatedAt||0),Number(best.at||0));p._processUpdatedBy=clean(best.by)||p._processUpdatedBy||'이름없음';writeProductsDirect();
  if(!quiet&&typeof window.toast==='function')window.toast('공정변경 이력을 제품 공정에 복구했습니다.');return true;
 }
-function repairAll(){var h=read(HIST_KEY,{}),r=read(RECOVERY_KEY,{}),keys={};Object.keys(h||{}).forEach(function(k){keys[k]=1});Object.keys(r||{}).forEach(function(k){keys[k]=1});var changed=0;Object.keys(keys).forEach(function(pn){if(repairProduct(pn,true))changed++});if(changed){try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'products',repaired:changed}}))}catch(e){}}return changed}
+function repairAll(){var h=window.__lsr(HIST_KEY,{}),r=window.__lsr(RECOVERY_KEY,{}),keys={};Object.keys(h||{}).forEach(function(k){keys[k]=1});Object.keys(r||{}).forEach(function(k){keys[k]=1});var changed=0;Object.keys(keys).forEach(function(pn){if(repairProduct(pn,true))changed++});if(changed){try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'products',repaired:changed}}))}catch(e){}}return changed}
 function saveCaptured(pn,before,rows){
  var p=findProduct(pn);if(!p)return false;var at=Date.now(),by=nowUser(),steps=mergeStepMeta(before,rows);
  p.steps=steps;p._processUpdatedAt=at;p._processUpdatedBy=by;for(var i=0;i<p.steps.length;i++){p.steps[i]._order=i;if(!p.steps[i]._updatedAt)p.steps[i]._updatedAt=at;if(!p.steps[i]._updatedBy)p.steps[i]._updatedBy=by}
@@ -19589,8 +19714,8 @@ function clone(v){try{return JSON.parse(JSON.stringify(v))}catch(e){return v}}
 function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.error('v126 저장 오류',k,e);return false}}
 function products(){try{return Array.isArray(PRODUCTS)?PRODUCTS:[]}catch(e){return []}}
-function findProduct(pn){pn=clean(pn);var a=products();for(var i=0;i<a.length;i++){if(clean(a[i]&&a[i].pn)===pn)return a[i]}return null}
-function user(){var s=read(STATE_KEY,{});return clean(s&&s.user)||'이름없음'}
+function findProduct(pn){return window.__pOf(products(),pn)}
+function user(){var s=window.__lsr(STATE_KEY,{});return clean(s&&s.user)||'이름없음'}
 function toTime(v){if(typeof v==='number'&&isFinite(v))return v;if(v instanceof Date)return v.getTime();var n=Number(v);if(isFinite(n)&&n>0)return n;var d=Date.parse(String(v||''));return isFinite(d)?d:0}
 function hash(v){var s=String(v),h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 function plain(s){s=s||{};return {proc:clean(s.proc),gubun:clean(s.gubun),part:clean(s.part),equip:clean(s.equip),st:s.st==null?'':s.st,qty:s.qty==null?'':s.qty,costMode:clean(s.costMode)}}
@@ -19598,7 +19723,7 @@ function same(a,b){a=Array.isArray(a)?a:[];b=Array.isArray(b)?b:[];if(a.length!=
 function saveProducts(){var a=products();write(PROD_KEY,a);try{if(typeof window.resetBomProductLinkIndex==='function')window.resetBomProductLinkIndex()}catch(e){}try{if(typeof window.invalidateCostCacheV75==='function')window.invalidateCostCacheV75()}catch(e){}try{if(typeof window.invalidatePerformanceCacheV76==='function')window.invalidatePerformanceCacheV76()}catch(e){}try{if(typeof window.invalidatePerformanceCacheV83==='function')window.invalidatePerformanceCacheV83()}catch(e){}}
 function markSections(pn,sections,at){var m=read(META_KEY,{sections:{},records:{}});if(!m||typeof m!=='object')m={};if(!m.sections)m.sections={};if(!m.records)m.records={};sections.forEach(function(s){m.sections[s]=Math.max(toTime(m.sections[s]),at);if(['products','overrides','drawings'].indexOf(s)>=0){if(!m.records[s])m.records[s]={};m.records[s][pn]=Math.max(toTime(m.records[s][pn]),at)}});write(META_KEY,m)}
 function setLatest(pn,steps,at,by){var rec={steps:clone(steps||[]),at:at,by:clean(by)||user()};var a=read(LATEST_KEY,{});a[pn]=rec;write(LATEST_KEY,a);var b=read(LEGACY_LATEST_KEY,{});b[pn]=rec;write(LEGACY_LATEST_KEY,b)}
-function latestHistory(pn){var h=read(HIST_KEY,{}),arr=Array.isArray(h[pn])?h[pn]:[],best=null;arr.forEach(function(r){var t=toTime(r&&r.at);if(r&&Array.isArray(r.after)&&(!best||t>best.at))best={steps:r.after,at:t,by:r.by||'',source:'history'}});return best}
+function latestHistory(pn){var h=window.__lsr(HIST_KEY,{}),arr=Array.isArray(h[pn])?h[pn]:[],best=null;arr.forEach(function(r){var t=toTime(r&&r.at);if(r&&Array.isArray(r.after)&&(!best||t>best.at))best={steps:r.after,at:t,by:r.by||'',source:'history'}});return best}
 function addHistory(pn,before,after,at,by){if(same(before,after))return false;var h=read(HIST_KEY,{}),arr=Array.isArray(h[pn])?h[pn]:[],top=arr[0];if(top&&same(top.after,after))return false;var rec={id:'ph_v126_'+at+'_'+Math.random().toString(36).slice(2,8),at:at,by:clean(by)||user(),before:clone(before||[]),after:clone(after||[])};h[pn]=[rec].concat(arr).slice(0,30);write(HIST_KEY,h);return true}
 function ensureOldIds(pn,before){return (before||[]).map(function(s,i){var x=clone(s)||{};x._syncId=x._syncId||('ps_'+hash(pn+'|'+i+'|'+JSON.stringify(plain(x))));return x})}
 function captureRows(pn,before,at,by){var old=ensureOldIds(pn,before),used={},out=[],ovs={};document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr){var proc=clean(tr.querySelector('.d-proc')&&tr.querySelector('.d-proc').value),stRaw=clean(tr.querySelector('.d-st')&&tr.querySelector('.d-st').value);if(!proc&&stRaw==='')return;var oi=Number(tr.getAttribute('data-orig')),base=Number.isInteger(oi)&&oi>=0&&old[oi]?old[oi]:(old[out.length]||{}),s=Object.assign({},clone(base)||{});s.proc=proc;s.gubun=clean(tr.querySelector('.d-gubun')&&tr.querySelector('.d-gubun').value);s.part=clean(tr.querySelector('.d-part')&&tr.querySelector('.d-part').value);s.equip=clean(tr.querySelector('.d-equip')&&tr.querySelector('.d-equip').value);s.st=stRaw===''?'':(isNaN(Number(stRaw))?stRaw:Number(stRaw));var q=tr.querySelector('.d-qty'),cm=tr.querySelector('.d-mode-select');if(q)s.qty=clean(q.value)===''?'':num(q.value);if(cm)s.costMode=clean(cm.value);s._syncId=s._syncId||('ps_'+at.toString(36)+'_'+out.length+'_'+Math.random().toString(36).slice(2,7));s._updatedAt=at;s._updatedBy=by;s._order=out.length;used[s._syncId]=1;var ov=clean(tr.querySelector('.stepov')&&tr.querySelector('.stepov').value);if(ov!=='')ovs[out.length]=ov;out.push(s)});return {steps:out,old:old,used:used,overrides:ovs}}
@@ -19611,9 +19736,9 @@ function materialSnapshot(ov){ov=ov||{};var m=ov.material||{};return {mode:m.mod
 function editSummary(beforeSteps,afterSteps,b,a){var x=[];if(!same(beforeSteps,afterSteps))x.push('공정 내용 수정');[['grade','강종'],['unitPrice','재료단가'],['thickness','두께'],['width','재료폭'],['length','길이'],['qty','소재수량'],['allow','여유기준'],['recoverWeight','회수중량'],['weight','직접중량'],['ovh','제조경비율'],['profit','이윤율']].forEach(function(k){if(String(b[k[0]]||'')!==String(a[k[0]]||''))x.push(k[1]+' 수정')});return x.length?x.slice(0,4).join(' · ')+(x.length>4?' 외 '+(x.length-4)+'건':''):''}
 function persistOverrides(ctx,mat){var all=read(OV_KEY,{}),globalOv={};try{globalOv=(typeof OV!=='undefined'&&OV[ctx.pn])?OV[ctx.pn]:null}catch(e){}var old=clone(globalOv||all[ctx.pn]||{})||{},ov=clone(old)||{},beforeMat=materialSnapshot(old);if(Object.keys(ctx.captured.overrides).length)ov.steps=clone(ctx.captured.overrides);else delete ov.steps;if(hasMaterial(mat)){ov.material={mode:mat.mode,grade:mat.grade,density:mat.density,unitPrice:mat.unitPrice,thickness:mat.thickness,width:mat.width,length:mat.length,qty:mat.qty||1,allow:mat.allow||'auto',scrapW:mat.scrapW,scrapL:mat.scrapL,recoverWeight:mat.recoverWeight,laserMultiplier:mat.laserMultiplier||1};if(mat.unitPrice!=='')ov.matkg=mat.unitPrice;else delete ov.matkg;if(mat.mode==='direct'){if(mat.weight!=='')ov.matw=mat.weight;else delete ov.matw}else{try{var cm=typeof calculateMaterial==='function'?calculateMaterial(ctx.captured.steps,{material:ov.material,matkg:mat.unitPrice}):null;if(cm&&isFinite(cm.weight))ov.matw=cm.weight;else delete ov.matw}catch(e){delete ov.matw}}}else{delete ov.material;delete ov.matkg;delete ov.matw}if(mat.ovh!=='')ov.ovh=mat.ovh;else delete ov.ovh;if(mat.profit!=='')ov.profit=mat.profit;else delete ov.profit;ov._modifiedAt=ctx.at;ov._modifiedBy=ctx.by;var afterMat={mode:mat.mode,grade:mat.grade,density:mat.density,unitPrice:mat.unitPrice,recoverWeight:mat.recoverWeight,thickness:mat.thickness,width:mat.width,length:mat.length,qty:mat.qty,allow:mat.allow,scrapW:mat.scrapW,scrapL:mat.scrapL,weight:mat.weight,ovh:mat.ovh,profit:mat.profit,laserMultiplier:mat.laserMultiplier},sum=editSummary(ctx.before,ctx.captured.steps,beforeMat,afterMat);if(sum){var rec={at:ctx.at,by:ctx.by,summary:sum,before:{steps:clone(ctx.before),material:beforeMat},after:{steps:clone(ctx.captured.steps),material:afterMat}},hist=Array.isArray(ov._editHistory)?ov._editHistory:[];if(!hist[0]||hist[0].at!==ctx.at)ov._editHistory=[rec].concat(hist).slice(0,20);ov._editMeta=rec}var business=Object.keys(ov).filter(function(k){return !/^_/.test(k)});if(business.length||ov._editMeta||ov._editHistory){all[ctx.pn]=ov;try{OV[ctx.pn]=ov}catch(e){}}else{delete all[ctx.pn];try{delete OV[ctx.pn]}catch(e){}}write(OV_KEY,all);markSections(ctx.pn,['overrides'],ctx.at)}
 function persistOwner(ctx){var sel=id('v84-owner-select')||id('v83-owner-select')||id('m-owner-select-v75');if(!sel)return;var name=clean(sel.value),all=read(DRAW_KEY,{}),r=all[ctx.pn]&&typeof all[ctx.pn]==='object'?all[ctx.pn]:{};if(clean(r.owner)===name)return;r.owner=name;r._modifiedAt=ctx.at;r._modifiedBy=ctx.by;all[ctx.pn]=r;write(DRAW_KEY,all);if(name){var a=read(OWNER_KEY,[]);if(!Array.isArray(a))a=[];if(a.indexOf(name)<0){a.push(name);a.sort(function(x,y){return String(x).localeCompare(String(y),'ko')});write(OWNER_KEY,a)}}markSections(ctx.pn,['drawings'],ctx.at)}
-function authoritativeFor(pn,p){var cand=[],pAt=toTime(p&&p._processUpdatedAt);cand.push({steps:clone(p&&p.steps||[]),at:pAt,by:p&&p._processUpdatedBy||'',source:'product',priority:4});var a=read(LATEST_KEY,{})[pn];if(a&&Array.isArray(a.steps))cand.push({steps:a.steps,at:toTime(a.at),by:a.by||'',source:'latest',priority:3});var b=read(LEGACY_LATEST_KEY,{})[pn];if(b&&Array.isArray(b.steps))cand.push({steps:b.steps,at:toTime(b.at),by:b.by||'',source:'legacy',priority:2});var h=latestHistory(pn);if(h)cand.push(Object.assign(h,{priority:1}));cand.sort(function(x,y){return y.at-x.at||y.priority-x.priority});return cand[0]||null}
-function reconcilePn(pn,quiet){pn=clean(pn);var p=findProduct(pn);if(!p)return false;var a=read(LATEST_KEY,{})[pn],b=read(LEGACY_LATEST_KEY,{})[pn],h=latestHistory(pn);if(!(a&&Array.isArray(a.steps))&&!(b&&Array.isArray(b.steps))&&!h)return false;var best=authoritativeFor(pn,p);if(!best)return false;var pAt=toTime(p._processUpdatedAt),changed=false;if(best.source!=='product'&&(!same(p.steps,best.steps)||best.at>pAt)){p.steps=clone(best.steps);p._processUpdatedAt=best.at||Date.now();p._processUpdatedBy=clean(best.by)||p._processUpdatedBy||'이름없음';changed=true;saveProducts();setLatest(pn,p.steps,toTime(p._processUpdatedAt)||best.at||Date.now(),p._processUpdatedBy||best.by||user())}if(changed&&!quiet&&typeof window.toast==='function')window.toast('저장된 공정변경 내용을 복구했습니다.');return changed}
-function reconcileAll(){if(repairing)return 0;repairing=true;var changed=0;try{var keys={};Object.keys(read(LATEST_KEY,{})).forEach(function(k){keys[k]=1});Object.keys(read(LEGACY_LATEST_KEY,{})).forEach(function(k){keys[k]=1});Object.keys(read(HIST_KEY,{})).forEach(function(k){keys[k]=1});Object.keys(keys).forEach(function(pn){if(reconcilePn(pn,true))changed++});if(changed){saveProducts();try{if(typeof window.renderCost==='function')window.renderCost(false)}catch(e){}}}finally{repairing=false}return changed}
+function authoritativeFor(pn,p){var cand=[],pAt=toTime(p&&p._processUpdatedAt);cand.push({steps:clone(p&&p.steps||[]),at:pAt,by:p&&p._processUpdatedBy||'',source:'product',priority:4});var a=window.__lsr(LATEST_KEY,{})[pn];if(a&&Array.isArray(a.steps))cand.push({steps:a.steps,at:toTime(a.at),by:a.by||'',source:'latest',priority:3});var b=window.__lsr(LEGACY_LATEST_KEY,{})[pn];if(b&&Array.isArray(b.steps))cand.push({steps:b.steps,at:toTime(b.at),by:b.by||'',source:'legacy',priority:2});var h=latestHistory(pn);if(h)cand.push(Object.assign(h,{priority:1}));cand.sort(function(x,y){return y.at-x.at||y.priority-x.priority});return cand[0]||null}
+function reconcilePn(pn,quiet){pn=clean(pn);var p=findProduct(pn);if(!p)return false;var a=window.__lsr(LATEST_KEY,{})[pn],b=window.__lsr(LEGACY_LATEST_KEY,{})[pn],h=latestHistory(pn);if(!(a&&Array.isArray(a.steps))&&!(b&&Array.isArray(b.steps))&&!h)return false;var best=authoritativeFor(pn,p);if(!best)return false;var pAt=toTime(p._processUpdatedAt),changed=false;if(best.source!=='product'&&(!same(p.steps,best.steps)||best.at>pAt)){p.steps=clone(best.steps);p._processUpdatedAt=best.at||Date.now();p._processUpdatedBy=clean(best.by)||p._processUpdatedBy||'이름없음';changed=true;saveProducts();setLatest(pn,p.steps,toTime(p._processUpdatedAt)||best.at||Date.now(),p._processUpdatedBy||best.by||user())}if(changed&&!quiet&&typeof window.toast==='function')window.toast('저장된 공정변경 내용을 복구했습니다.');return changed}
+function reconcileAll(){if(repairing)return 0;repairing=true;var changed=0;try{var keys={};Object.keys(window.__lsr(LATEST_KEY,{})).forEach(function(k){keys[k]=1});Object.keys(window.__lsr(LEGACY_LATEST_KEY,{})).forEach(function(k){keys[k]=1});Object.keys(window.__lsr(HIST_KEY,{})).forEach(function(k){keys[k]=1});Object.keys(keys).forEach(function(pn){if(reconcilePn(pn,true))changed++});if(changed){saveProducts();try{if(typeof window.renderCost==='function')window.renderCost(false)}catch(e){}}}finally{repairing=false}return changed}
 function applyCaptured(ctx){var p=findProduct(ctx.pn);if(!p)return false;var old=ctx.captured.old,used=ctx.captured.used,del=clone(p._deletedStepIds||{})||{};old.forEach(function(s){if(s&&s._syncId&&!used[s._syncId])del[s._syncId]=ctx.at});p.steps=clone(ctx.captured.steps);p._deletedStepIds=del;p._processUpdatedAt=ctx.at;p._processUpdatedBy=ctx.by;p._processOrderUpdatedAt=ctx.at;saveProducts();setLatest(ctx.pn,p.steps,ctx.at,ctx.by);var histAdded=addHistory(ctx.pn,ctx.before,p.steps,ctx.at,ctx.by);markSections(ctx.pn,['products','processHistory'],ctx.at);try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'products',pn:ctx.pn,field:'steps',v126:true}}));if(histAdded)window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'processHistory',pn:ctx.pn,v126:true}}))}catch(e){}return true}
 function captureSave(){var pn=resolvePn(),p=findProduct(pn);if(!p)return null;var at=Date.now(),by=user(),before=clone(p.steps||[]),captured=captureRows(pn,before,at,by),ctx={pn:pn,at:at,by:by,before:before,captured:captured};activePn=pn;lastSave=ctx;applyCaptured(ctx);return ctx}
 function closeAndRefresh(ctx){window.__v12410PopupDirty=false;window.__v1249ActiveIndex=-1;try{if(typeof curIdx!=='undefined')curIdx=null}catch(e){}var ov=id('overlay');if(ov)ov.classList.add('hidden');try{if(typeof buildFilters==='function')buildFilters()}catch(e){}try{if(typeof renderCost==='function')renderCost(false)}catch(e){}try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'products',pn:ctx.pn,v126:true}}))}catch(e){}try{if(typeof window.__v123QueueSync==='function')window.__v123QueueSync(false)}catch(e){}if(typeof window.toast==='function')window.toast('제품 원가 및 공정변경이 저장되었습니다.')}
@@ -19659,7 +19784,7 @@ function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return 
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.error('v127 저장 오류',k,e);return false}}
 function toTime(v){if(typeof v==='number'&&isFinite(v))return v;var n=Number(v);if(isFinite(n)&&n>0)return n;var d=Date.parse(String(v||''));return isFinite(d)?d:0}
 function products(){try{return typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS)?PRODUCTS:[]}catch(e){return []}}
-function productByPn(pn){pn=clean(pn);var a=products();for(var i=0;i<a.length;i++)if(clean(a[i]&&a[i].pn)===pn)return a[i];return null}
+function productByPn(pn){return window.__pOf(products(),pn)}
 function productAt(idx){idx=Number(idx);var a=products();return Number.isInteger(idx)&&idx>=0&&a[idx]?a[idx]:null}
 function plain(s){s=s||{};return {proc:clean(s.proc),gubun:clean(s.gubun),part:clean(s.part),equip:clean(s.equip),st:s.st==null?'':s.st,qty:s.qty==null?'':s.qty,costMode:clean(s.costMode||s.calcMode)}}
 function sameSteps(a,b){a=Array.isArray(a)?a:[];b=Array.isArray(b)?b:[];if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(JSON.stringify(plain(a[i]))!==JSON.stringify(plain(b[i])))return false;return true}
@@ -19674,7 +19799,7 @@ function extractSteps(r){
   return null;
 }
 function latestHistory(pn){
-  var map=read(HIST_KEY,{}),arr=Array.isArray(map[pn])?map[pn]:[],best=null;
+  var map=window.__lsr(HIST_KEY,{}),arr=Array.isArray(map[pn])?map[pn]:[],best=null;
   arr.forEach(function(r,i){var steps=extractSteps(r);if(!Array.isArray(steps))return;var at=toTime(r.at||r.updatedAt||r.modifiedAt||r.createdAt||r.date||r.time);var score=at>0?at:(arr.length-i);if(!best||score>best.score||(score===best.score&&i<best.index))best={steps:clone(steps),at:at,by:clean(r.by||r.user||r.modifiedBy),record:r,index:i,score:score}});
   return best;
 }
@@ -19685,8 +19810,14 @@ function saveProducts(){
   try{if(typeof window.invalidatePerformanceCacheV76==='function')window.invalidatePerformanceCacheV76()}catch(e){}
   try{if(typeof window.invalidatePerformanceCacheV83==='function')window.invalidatePerformanceCacheV83()}catch(e){}
 }
+var latestBatch=null;
+function flushLatest(){var q=latestBatch;latestBatch=null;if(!q||!q.length)return;
+  var a=read(LATEST_KEY,{}),b=read(LEGACY_LATEST_KEY,{}),m=read(META_KEY,{sections:{},records:{}});if(!m||typeof m!=='object')m={};m.sections=m.sections||{};m.records=m.records||{};m.records.products=m.records.products||{};
+  q.forEach(function(x){a[x[0]]=x[1];b[x[0]]=x[1];m.sections.products=Math.max(toTime(m.sections.products),x[2]);m.sections.processHistory=Math.max(toTime(m.sections.processHistory),x[2]);m.records.products[x[0]]=Math.max(toTime(m.records.products[x[0]]),x[2])});
+  write(LATEST_KEY,a);write(LEGACY_LATEST_KEY,b);write(META_KEY,m)}
 function saveLatest(pn,rec,p){
   var at=Math.max(toTime(rec&&rec.at),toTime(p&&p._processUpdatedAt))||Date.now(),item={steps:clone(rec.steps||[]),at:at,by:clean(rec.by)||clean(p&&p._processUpdatedBy)||'변경이력 복구'};
+  if(latestBatch){latestBatch.push([pn,item,at]);return}
   var a=read(LATEST_KEY,{});a[pn]=item;write(LATEST_KEY,a);
   var b=read(LEGACY_LATEST_KEY,{});b[pn]=item;write(LEGACY_LATEST_KEY,b);
   var m=read(META_KEY,{sections:{},records:{}});if(!m||typeof m!=='object')m={};m.sections=m.sections||{};m.records=m.records||{};m.records.products=m.records.products||{};m.sections.products=Math.max(toTime(m.sections.products),at);m.sections.processHistory=Math.max(toTime(m.sections.processHistory),at);m.records.products[pn]=Math.max(toTime(m.records.products[pn]),at);write(META_KEY,m);
@@ -19695,7 +19826,7 @@ function applyHistoryToProduct(pn,forceSave){
   if(applying)return null;pn=clean(pn);var p=productByPn(pn),rec=latestHistory(pn);if(!p||!rec)return null;
   applying=true;
   try{
-    var productAt=toTime(p._processUpdatedAt),historyAt=toTime(rec.at),historyCanApply=(!productAt||!historyAt||historyAt>=productAt),changed=historyCanApply&&!sameSteps(p.steps,rec.steps),latest=read(LATEST_KEY,{})[pn],legacy=read(LEGACY_LATEST_KEY,{})[pn];
+    var productAt=toTime(p._processUpdatedAt),historyAt=toTime(rec.at),historyCanApply=(!productAt||!historyAt||historyAt>=productAt),changed=historyCanApply&&!sameSteps(p.steps,rec.steps),latest=window.__lsr(LATEST_KEY,{})[pn],legacy=window.__lsr(LEGACY_LATEST_KEY,{})[pn];
     var latestMissing=!(latest&&Array.isArray(latest.steps)&&sameSteps(latest.steps,rec.steps))||!(legacy&&Array.isArray(legacy.steps)&&sameSteps(legacy.steps,rec.steps));
     if(changed){p.steps=clone(rec.steps);var stamp=Math.max(toTime(rec.at),toTime(p._processUpdatedAt))||Date.now();p._processUpdatedAt=stamp;p._processUpdatedBy=clean(rec.by)||p._processUpdatedBy||'변경이력 복구';p._processOrderUpdatedAt=stamp;p._historyAppliedAtV127=Date.now();saveProducts()}
     if(changed||latestMissing)saveLatest(pn,rec,p);
@@ -19750,7 +19881,7 @@ function installOpen(){
     copyFlags(base,fn);fn.__v127HistoryAuthority=true;fn.__v127Raw=base;window.openDetail=fn;
   }finally{installing=false}
 }
-function repairAll(){var h=read(HIST_KEY,{}),changed=0;Object.keys(h).forEach(function(pn){var r=applyHistoryToProduct(pn,false);if(r&&r.changed)changed++});if(changed){saveProducts();try{if(typeof window.renderCost==='function')window.renderCost(false)}catch(e){}}return changed}
+function repairAll(){var h=window.__lsr(HIST_KEY,{}),changed=0;latestBatch=[];try{Object.keys(h).forEach(function(pn){var r=applyHistoryToProduct(pn,false);if(r&&r.changed)changed++})}finally{flushLatest()}if(changed){saveProducts();try{if(typeof window.renderCost==='function')window.renderCost(false)}catch(e){}}return changed}
 function observeOverlay(){var ov=id('overlay');if(!ov||ov.__v127HistoryObserved)return;ov.__v127HistoryObserved=true;try{var MO=window.__NativeMutationObserver||window.MutationObserver;if(typeof MO==='function')new MO(function(){if(!ov.classList.contains('hidden')){var pn=popupPn();if(pn)schedulePopup(pn)}}).observe(ov,{attributes:true,attributeFilter:['class']})}catch(e){}}
 function setVersion(){var v=id('bomAppVer');if(v)v.textContent='버전 '+VER+' · 변경이력 기준 공정적용';var title='제품별 제조원가 프로그램 '+VER+' | (주)동방파스텍';document.title=title;try{window.__legacyDocumentTitleV99=title}catch(e){}}
 function init(){repairAll();installOpen();observeOverlay();setVersion();var pn=popupPn();if(pn)ensurePopupHistory(pn)}
@@ -20440,7 +20571,7 @@ function visibleProducts(){var hidden=new Set((read(KEYS.hidden,[])||[]).map(Str
 function drawMap(){return read(KEYS.draw,{})||{}}
 function autoNonstandard(p){var s=clean(p&&p.item)+' '+clean(p&&p.spec);return /상하보강|이너프레임/i.test(s)||/\(L\)\s*$/i.test(clean(p&&p.item))}
 function usageOf(p,dm){var r=(dm||{})[String((p&&p.pn)||'')]||{},cats=['공용품','전용품','레이저','내부보강'];if(r.usageManual===true&&cats.indexOf(r.usage)>-1)return r.usage;var item=clean(p&&p.item);if(/\(L\)/i.test(item))return '레이저';if(/상하보강|이너프레임/i.test(item))return '내부보강';return r.usage==='전용품'?'전용품':'공용품'}
-function bomChildren(p){var code=clean(p&&p.pn);if(!code)return [];var base={},user={},alias={};try{base=(BOM_DATA&&BOM_DATA.bom)||{};alias=(BOM_DATA&&BOM_DATA.alias)||{}}catch(e){}try{user=(USER_BOM&&typeof USER_BOM==='object')?USER_BOM:read('dbfastec_cost_user_bom_v1',{})}catch(e){user=read('dbfastec_cost_user_bom_v1',{})}var norm=code.replace(/_[A-Z]$/,'');var key=base[code]||user[code]?code:(alias[code]||alias[norm]||(base[norm]||user[norm]?norm:null));if(!key){var ks=Object.keys(base);for(var i=0;i<ks.length;i++){if(ks[i].replace(/_[A-Z]$/,'')===norm){key=ks[i];break}}}return [].concat((key&&base[key])||[],(key&&user[key])||[])}
+function bomChildren(p){var code=clean(p&&p.pn);if(!code)return [];var base={},user={},alias={};try{base=(BOM_DATA&&BOM_DATA.bom)||{};alias=(BOM_DATA&&BOM_DATA.alias)||{}}catch(e){}try{user=(USER_BOM&&typeof USER_BOM==='object')?USER_BOM:read('dbfastec_cost_user_bom_v1',{})}catch(e){user=read('dbfastec_cost_user_bom_v1',{})}var norm=code.replace(/_[A-Z]$/,'');var key=base[code]||user[code]?code:(alias[code]||alias[norm]||(base[norm]||user[norm]?norm:null));if(!key){var ix=bomChildren.ix;if(!ix||ix.b!==base){ix=bomChildren.ix={b:base,m:{}};Object.keys(base).forEach(function(k){var q=k.replace(/_[A-Z]$/,'');if(!Object.prototype.hasOwnProperty.call(ix.m,q))ix.m[q]=k})}key=Object.prototype.hasOwnProperty.call(ix.m,norm)?ix.m[norm]:null}return [].concat((key&&base[key])||[],(key&&user[key])||[])}
 function aggregate(){
   var list=visibleProducts(),dm=drawMap(),groups={},equips={},procs={},usage={'공용품':0,'전용품':0,'레이저':0,'내부보강':0},drawHas=0,bomHas=0,missingEquip=0,missingProc=0,noSteps=0;
   list.forEach(function(p){
@@ -20472,14 +20603,14 @@ function historyRows(){
 function barRows(rows,kind,klass){if(!rows.length)return '<div class="dashboard-empty">표시할 데이터가 없습니다.</div>';var max=Math.max.apply(null,rows.map(function(x){return x.value||1}));return '<div class="dashboard-bars">'+rows.map(function(x){return '<div class="dashboard-bar-row" data-kind="'+esc(kind)+'" data-value="'+encodeURIComponent(x.name)+'"><div class="dashboard-bar-label" title="'+esc(x.name)+'">'+esc(x.name)+'</div><div class="dashboard-bar-track"><div class="dashboard-bar-fill '+(klass||'')+'" style="width:'+Math.max(3,(x.value/max*100))+'%"></div></div><div class="dashboard-bar-value">'+money(x.value)+'건</div></div>'}).join('')+'</div>'}
 function donutStyle(vals,colors){var total=vals.reduce(function(a,b){return a+b},0)||1,acc=0,parts=[];vals.forEach(function(v,i){var st=acc/total*360;acc+=v;var en=acc/total*360;parts.push(colors[i]+' '+st+'deg '+en+'deg')});return 'conic-gradient('+parts.join(',')+')'}
 function setHtml(idv,html){var e=id(idv);if(!e)return;if(e.__dashboardHtmlCache===html)return;e.__dashboardHtmlCache=html;e.innerHTML=html}
-function visibleView(){var v=Array.prototype.find.call(document.querySelectorAll('.wrap>[id^="view-"]'),function(el){return !el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'});return v?v.id.replace(/^view-/,''):activeView}
+function visibleView(){var v=Array.prototype.find.call(window.__viewsV1350(),function(el){return !el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'});return v?v.id.replace(/^view-/,''):activeView}
 function setupDom(){
   var tabs=document.querySelector('header .tabs'),wrap=document.querySelector('.wrap');if(!tabs||!wrap)return false;
   var tab=id('tab-dashboard');if(!tab){tab=document.createElement('button');tab.id='tab-dashboard';tab.type='button';tab.textContent='메인';tab.onclick=function(){userNavigated=true;window.switchTab('dashboard')};tabs.insertBefore(tab,tabs.firstChild)}else{tab.textContent='메인'}
   var view=id('view-dashboard');if(!view){view=document.createElement('div');view.id='view-dashboard';view.innerHTML='<div class="dashboard-shell"><div class="dashboard-kpis" id="dashboardKpis"></div><div class="dashboard-grid"><section class="dashboard-card span-8"><div class="dashboard-card-head"><h2>품목군별 제품 현황</h2><span class="sub">등록 제품 수 TOP 10</span><button onclick="window.dashGo(\'groupcost\')">전체 분석 ›</button></div><div class="dashboard-card-body" id="dashGroups"></div></section><section class="dashboard-card span-4"><div class="dashboard-card-head"><h2>제품 구분별 현황</h2><span class="sub">공용품 · 전용품 · 레이저 · 내부보강 수량/비중</span><button onclick="window.dashGo(\'usage\')">상세 ›</button></div><div class="dashboard-card-body" id="dashUsage"></div></section><section class="dashboard-card span-4"><div class="dashboard-card-head"><h2>제품 BOM 등록 현황</h2><span class="sub">하위 BOM 등록 · 미등록 비율</span><button onclick="window.dashGo(\'cost\')">상세 ›</button></div><div class="dashboard-card-body" id="dashBom"></div></section><section class="dashboard-card span-6"><div class="dashboard-card-head"><h2>설비별 등록 현황</h2><span class="sub">포장·조립/포장 제외 · 적용 제품 수 TOP 10</span><button onclick="window.dashGo(\'equipanalysis\')">설비 분석 ›</button></div><div class="dashboard-card-body" id="dashEquip"></div></section><section class="dashboard-card span-6"><div class="dashboard-card-head"><h2>공정별 등록 현황</h2><span class="sub">적용 제품 수 TOP 10</span><button onclick="window.dashGo(\'process\')">공정 분석 ›</button></div><div class="dashboard-card-body" id="dashProcess"></div></section><section class="dashboard-card span-6"><div class="dashboard-card-head"><h2>도면 관리 현황</h2><span class="sub">보유율 · 담당자별 현황</span><button onclick="window.dashGo(\'draw\')">도면 관리 ›</button></div><div class="dashboard-card-body" id="dashDrawing"></div></section><section class="dashboard-card span-6"><div class="dashboard-card-head"><h2>원자재 단가 게시판</h2><span class="sub">최근 월 평균 매입단가</span><button onclick="window.dashGo(\'matprice\')">단가 관리 ›</button></div><div class="dashboard-card-body" style="padding:0" id="dashMaterial"></div></section><section class="dashboard-card span-7"><div class="dashboard-card-head v1332-history-head"><h2>최근 수정이력</h2><span class="sub dashboard-history-policy v1332-history-policy">기간 제한 없음 · 시스템 최대 1,000건 · 제품별 최대 20건 · 공정별 최대 30건 · 현재 2026.07.07 ~ 2026.07.14</span><button onclick="window.dashHistory()">전체 이력 ›</button></div><div class="dashboard-card-body" style="padding:0" id="dashHistory"></div></section><section class="dashboard-card span-5"><div class="dashboard-card-head"><h2>관리 알림 게시판</h2><span class="sub">확인이 필요한 항목</span></div><div class="dashboard-card-body" id="dashNotices"></div></section></div><div class="dashboard-footnote"><span>※ 카드와 그래프를 클릭하면 해당 상세 화면 또는 필터 결과로 이동합니다.</span><span><button type="button" onclick="window.refreshMainDashboard()">↻ 새로고침</button> · <span id="dashboardFooterTime"></span></span></div></div>';wrap.insertBefore(view,wrap.firstChild)}
   return true;
 }
-function applyDashboardVisibility(){document.querySelectorAll('.wrap>[id^="view-"]').forEach(function(v){v.classList.toggle('hidden',v.id!=='view-dashboard')});document.querySelectorAll('header .tabs>button').forEach(function(b){b.classList.toggle('on',b.id==='tab-dashboard')});var v=id('view-dashboard');if(v)v.classList.remove('hidden')}
+function applyDashboardVisibility(){window.__viewsV1350().forEach(function(v){v.classList.toggle('hidden',v.id!=='view-dashboard')});document.querySelectorAll('header .tabs>button').forEach(function(b){b.classList.toggle('on',b.id==='tab-dashboard')});var v=id('view-dashboard');if(v)v.classList.remove('hidden')}
 var cameFromDashboard=false,historyArmed=false,handlingBack=false,oldGoBack=null;
 function setBackButtonState(){var b=id('screenBackBtn');if(!b)return;var onMain=visibleView()==='dashboard';b.style.display=onMain?'none':'inline-block';if(cameFromDashboard&&!onMain){b.disabled=false;b.title='메인으로 돌아가기'}else if(onMain){b.disabled=true;b.title='메인 화면'} }
 function armBrowserHistory(){try{history.replaceState({dbfMainDashboard:true},document.title);history.pushState({dbfMainDetail:true},document.title);historyArmed=true}catch(e){historyArmed=false}}
@@ -20603,7 +20734,7 @@ function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return 
 function products(){try{if(typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))return PRODUCTS}catch(e){}try{if(Array.isArray(window.PRODUCTS))return window.PRODUCTS}catch(e){}return read(PROD_KEY,[])||[]}
 function visibleProducts(){var h=new Set((read(HIDDEN_KEY,[])||[]).map(String));return products().filter(function(p){return p&&!h.has(String(p.pn||''))})}
 function equipmentMaster(){return read(EQUIP_KEY,{})||{}}
-function currentView(){var all=document.querySelectorAll('.wrap>[id^="view-"]');for(var i=0;i<all.length;i++){var e=all[i];if(!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none')return e.id.replace(/^view-/,'')}return 'dashboard'}
+function currentView(){var all=window.__viewsV1350();for(var i=0;i<all.length;i++){var e=all[i];if(!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none')return e.id.replace(/^view-/,'')}return 'dashboard'}
 function axisValue(){try{return typeof window.axis!=='undefined'?window.axis:(typeof axis!=='undefined'?axis:'')}catch(e){return ''}}
 function filterSnapshot(){var out={q:'',draw:'',usage:[],multi:{},group:''},q=id('q'),d=id('f-draw');if(q)out.q=q.value||'';if(d)out.draw=d.value||'';try{out.usage=typeof window.getUsageMultiValues==='function'?(window.getUsageMultiValues()||[]):[]}catch(e){}['f-gubun','f-part','f-item','f-equip','f-proc','f-bom'].forEach(function(fid){try{var a=typeof window.getMultiFilterValues==='function'?window.getMultiFilterValues(fid):[];out.multi[fid]=Array.isArray(a)?a.slice():[]}catch(e){out.multi[fid]=[]}});try{out.group=typeof CURRENT_GROUP!=='undefined'?CURRENT_GROUP:''}catch(e){}return out}
 function snapshot(){return {view:currentView(),axis:axisValue(),scrollY:window.scrollY||0,filters:filterSnapshot()}}
@@ -20763,7 +20894,7 @@ function products(){try{if(typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS
 function visibleProducts(){var hidden=new Set((read(HIDDEN_KEY,[])||[]).map(String));return products().filter(function(p){return p&&!hidden.has(String(p.pn||''))})}
 function drawMap(){return read(DRAW_KEY,{})||{}}
 function drawHas(r){return !!(r&&(r.has||clean(r.dwgFileId)||clean(r.pdfFileId)||clean(r.fileId)))}
-function currentView(){var all=document.querySelectorAll('.wrap>[id^="view-"]');for(var i=0;i<all.length;i++){var e=all[i];if(!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none')return e.id.replace(/^view-/,'')}return 'dashboard'}
+function currentView(){var all=window.__viewsV1350();for(var i=0;i<all.length;i++){var e=all[i];if(!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none')return e.id.replace(/^view-/,'')}return 'dashboard'}
 
 function forceBackButton(){
   var b=id('screenBackBtn');
@@ -20901,7 +21032,7 @@ function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return 
 function products(){try{if(typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))return PRODUCTS}catch(e){}return read(PROD,[])||[]}
 function visibleProducts(){var hidden=new Set((read(HIDDEN,[])||[]).map(String));return products().filter(function(p){return p&&!hidden.has(String(p.pn||''))})}
 function comma(v){return Number(v||0).toLocaleString('ko-KR')}
-function currentVisibleView(){var es=document.querySelectorAll('.wrap>[id^="view-"]');for(var i=0;i<es.length;i++){if(!es[i].classList.contains('hidden')&&getComputedStyle(es[i]).display!=='none')return es[i]}return null}
+function currentVisibleView(){var es=window.__viewsV1350();for(var i=0;i<es.length;i++){if(!es[i].classList.contains('hidden')&&getComputedStyle(es[i]).display!=='none')return es[i]}return null}
 function ensureOpenScreen(){
   try{window.__DBF_SAFE_BOOT_PENDING=false}catch(e){}
   var header=document.querySelector('header'),wrap=document.querySelector('.wrap');if(header)header.style.display='';if(wrap)wrap.style.display='';
@@ -21130,7 +21261,7 @@ window.addEventListener('load',render,{once:true});window.addEventListener('bomD
   function finalize(){
     var dash=document.getElementById('view-dashboard');
     if(dash){
-      document.querySelectorAll('.wrap>[id^="view-"]').forEach(function(v){
+      window.__viewsV1350().forEach(function(v){
         v.classList.toggle('hidden',v!==dash);
       });
       document.querySelectorAll('header .tabs>button').forEach(function(b){
@@ -22580,7 +22711,7 @@ var oldSetMulti=window.setMultiFilterSingle,oldSetUsage=window.setUsageMultiFilt
 function id(x){return document.getElementById(x)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function products(){try{return Array.isArray(PRODUCTS)?PRODUCTS:[]}catch(e){return []}}
-function drawMap(){try{return JSON.parse(localStorage.getItem(DRAW_KEY)||'{}')||{}}catch(e){return {}}}
+function drawMap(){return window.__lsr(DRAW_KEY,{})||{}}
 function categoryOf(p,dm){var r=(dm||{})[String((p&&p.pn)||'')]||{},u=String(r.usage||'').trim(),item=String((p&&p.item)||'').trim();if(r.usageManual===true&&CATS.indexOf(u)>-1)return u;if(/\(L\)/i.test(item))return '레이저';if(/상하보강|이너프레임/i.test(item))return '내부보강';return u==='전용품'?'전용품':'공용품'}
 function bomCount(p){try{return typeof bomCountForProduct==='function'?Number(bomCountForProduct(p)||0):0}catch(e){return 0}}
 function countFor(kind,value){var list=products(),dm=drawMap(),n=0;list.forEach(function(p){if(kind==='bom'){var c=bomCount(p);if((value==='has'&&c>0)||(value==='none'&&c<=0))n++}else if(kind==='draw'){var h=!!(dm[String(p&&p.pn||'')]||{}).has;if((value==='has'&&h)||(value==='none'&&!h))n++}else if(kind==='usage'&&categoryOf(p,dm)===value)n++});return n}
@@ -24568,7 +24699,7 @@ function afterDrawingRepair(pns){
    if(this!==localStorage||String(k)!==DRAW_KEY||drawingWriteBusy||window.__v1330RemoteDrawingApply)return oldSet.apply(this,arguments);var before={};try{before=JSON.parse(this.getItem(k)||'{}')||{}}catch(e){}var incoming;try{incoming=JSON.parse(String(v)||'{}')||{}}catch(e){return oldSet.apply(this,arguments)}
    /* 동기화 자료에 품번 기록이 빠져도 기존 도면 메타는 삭제하지 않는다. */
    Object.keys(before).forEach(function(pn){if(!Object.prototype.hasOwnProperty.call(incoming,pn))incoming[pn]=clone(before[pn])});var changed=[];
-   Object.keys(incoming).forEach(function(pn){var z=repairDrawingRecord(String(pn),incoming[pn],before[pn]);incoming[pn]=z.record;if(z.changed||JSON.stringify(before[pn]||null)!==JSON.stringify(z.record))changed.push(String(pn))});
+   Object.keys(incoming).forEach(function(pn){var z=repairDrawingRecord(String(pn),incoming[pn],before[pn]);incoming[pn]=z.record;if(z.changed||(JSON.stringify(before[pn]||null)!==JSON.stringify(z.record)&&window.__canonE(Object.assign({fileSize:0},before[pn]||{}))!==window.__canonE(Object.assign({fileSize:0},z.record))))changed.push(String(pn))});
    drawingWriteBusy=true;var r;try{r=oldSet.call(this,k,JSON.stringify(incoming))}finally{drawingWriteBusy=false}if(changed.length)setTimeout(function(){afterDrawingRepair(changed)},0);return r
  };
 })();
@@ -24576,7 +24707,7 @@ function repairExistingDrawings(){
  var before=read(DRAW_KEY,{}),next=clone(before),changed=[];Object.keys(next).forEach(function(pn){var z=repairDrawingRecord(String(pn),next[pn],before[pn]);next[pn]=z.record;if(z.changed)changed.push(String(pn))});if(changed.length){localStorage.setItem(DRAW_KEY,JSON.stringify(next));afterDrawingRepair(changed)}return changed.length
 }
 function wrapSyncFunctions(){
- function wrap(name,after){var fn=window[name];if(typeof fn!=='function'||fn.__v1326AccountOwnerWrap)return;var w=function(){var r=fn.apply(this,arguments);if(r&&typeof r.then==='function')return r.then(function(v){setTimeout(after,0);return v},function(e){setTimeout(after,0);throw e});setTimeout(after,0);return r};w.__v1326AccountOwnerWrap=true;w.__raw=fn;window[name]=w}
+ function wrap(name,after){var fn=window[name];if(typeof fn!=='function'||fn.__v1326AccountOwnerWrap)return;for(var c0=fn,n0=0;c0&&n0<50;n0++){if(c0.__v1326AccountOwnerWrap)return;c0=c0.__raw||c0.__v1331Base||c0.__v1329Base}var w=function(){var r=fn.apply(this,arguments);if(r&&typeof r.then==='function')return r.then(function(v){setTimeout(after,0);return v},function(e){setTimeout(after,0);throw e});setTimeout(after,0);return r};w.__v1326AccountOwnerWrap=true;w.__raw=fn;window[name]=w}
  wrap('bomSyncSave',function(){repairExistingDrawings()});wrap('bomSyncLoad',function(){loadAccountsRemote(false);repairExistingDrawings()})
 }
 function setVersion(){var v=id('bomAppVer');if(v)v.textContent='버전 '+VER+' · 공유계정·도면담당자 동기화';try{document.title='제품별 제조원가 통합관리 '+VER+' | (주)동방파스텍';window.__legacyDocumentTitleV99=document.title}catch(e){}}
@@ -24811,10 +24942,12 @@ async function fetchRoot(){
   var s=state(),url=clean(s.url),key=clean(s.key);if(!url||!key)return null;var ctl=typeof AbortController!=='undefined'?new AbortController():null,t=ctl?setTimeout(function(){ctl.abort()},45000):0;
   try{var q=url+(url.indexOf('?')>=0?'&':'?')+'action=get&key='+encodeURIComponent(key)+'&_t='+Date.now(),r=await fetch(q,{cache:'no-store',signal:ctl?ctl.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();if(!d||d.ok===false)throw new Error(d&&d.error||'서버 응답 오류');var data=d.data||d;return data&&data[ROOT_KEY]?data[ROOT_KEY]:null}finally{if(t)clearTimeout(t)}
 }
+window.addEventListener('focus',function(){window.__lastFocusAt=Date.now()},true);document.addEventListener('visibilitychange',function(){if(!document.hidden)window.__lastFocusAt=Date.now()},true);
 function queuePush(){
   clearTimeout(pushTimer);pushTimer=setTimeout(function(){if(!configured())return;var fn=window.bomSyncSave;if(typeof fn!=='function')return;try{var r=fn(true);if(r&&typeof r.then==='function')r.then(function(ok){if(ok!==false)setTimeout(function(){pullSharedHistory(false)},1200)}).catch(function(e){console.warn('수정이력 공용저장 지연',e)});else if(r!==false)setTimeout(function(){pullSharedHistory(false)},1200)}catch(e){console.warn('수정이력 공용저장 호출 실패',e)}},700)
 }
 async function pullSharedHistory(force){
+  return true; /* 수정이력·공정이력은 본 동기화(bomSyncLoad)가 같이 받음 — 따로 받지 않음 */
   if(pullBusy||!configured()||(!force&&document.hidden))return false;var now=Date.now();if(!force&&now-lastPull<12000)return true;lastPull=now;pullBusy=true;
   try{var remote=await fetchRoot();if(!remote)return false;var localLogs=repairLocalLogs().logs,mergedLogs=mergeLogs(remote.editLog,localLogs,read(SHADOW_KEY,[])),remoteLogs=mergeLogs(remote.editLog,[]),needPush=!same(remoteLogs,mergedLogs),localProc=read(PROCESS_KEY,{})||{},mergedProc=mergeProcess(remote.processHistory,localProc),localOv=read(OV_KEY,{})||{},mergedOv=mergeOverrideHistory(remote.overrides,localOv);
     storageApplying=true;try{if(!same(localLogs,mergedLogs)){rawWrite(SHADOW_KEY,mergedLogs);rawWrite(EDIT_KEY,mergedLogs)}if(!same(localProc,mergedProc)){rawWrite(PROCESS_KEY,mergedProc);needPush=true}if(!same(localOv,mergedOv)){rawWrite(OV_KEY,mergedOv);needPush=true}}finally{storageApplying=false}
@@ -24827,7 +24960,7 @@ function installHistoryStorageGuard(){
   p.removeItem=function(k){if(this===localStorage&&String(k)===EDIT_KEY&&!storageApplying){var merged=mergeLogs(read(SHADOW_KEY,[]),read(EDIT_KEY,[]));storageApplying=true;try{oldSet.call(this,EDIT_KEY,JSON.stringify(merged))}finally{storageApplying=false}queueUi();return}return oldRemove.apply(this,arguments)};
 }
 function installLoadWrapper(){
-  var cur=window.bomSyncLoad;if(typeof cur!=='function')return false;if(cur.__v1329HistoryAware)return true;syncBaseLoad=cur;var fn=function(silent){var self=this,args=arguments;if(silent===true){var hp=pullSharedHistory(false),now=Date.now();if(now-lastFullSilent<55000)return Promise.resolve(hp).then(function(){return true});lastFullSilent=now;return Promise.resolve(hp).then(function(){return syncBaseLoad.apply(self,args)}).then(function(r){setTimeout(function(){pullSharedHistory(false)},500);return r})}return syncBaseLoad.apply(self,args)};fn.__v1329HistoryAware=true;fn.__v1329Base=cur;window.bomSyncLoad=fn;return true
+  var cur=window.bomSyncLoad;if(typeof cur!=='function')return false;if(cur.__v1329HistoryAware)return true;for(var c0=cur,n0=0;c0&&n0<50;n0++){if(c0.__v1329HistoryAware)return true;c0=c0.__raw||c0.__v1331Base||c0.__v1329Base}syncBaseLoad=cur;var baseLoad=cur,fn=function(silent){var self=this,args=arguments;if(silent===true){var now=Date.now(),wait=now-(window.__lastFocusAt||0)<2500?8000:40000;if(now-lastFullSilent<wait)return Promise.resolve(true);lastFullSilent=now;return Promise.resolve(baseLoad.apply(self,args))}return baseLoad.apply(self,args)};fn.__v1329HistoryAware=true;fn.__v1329Base=cur;window.bomSyncLoad=fn;return true
 }
 function wrapRefresh(){var cur=window.refreshMainDashboard;if(typeof cur!=='function'||cur.__v1329HistoryUi)return;var fn=function(){var r=cur.apply(this,arguments);setTimeout(function(){lockHomeIcon();lockKpiNodes();renderMainHistory()},0);return r};fn.__v1329HistoryUi=true;fn.__v1329Base=cur;window.refreshMainDashboard=fn}
 function lockVersionText(){var v=id('bomAppVer');if(!v||v.__v1329TextLocked)return false;var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');if(!desc||!desc.get||!desc.set)return false;var fixed='버전 '+VER+' · 저장·속도·도면동기화 안정화';try{Object.defineProperty(v,'textContent',{configurable:true,get:function(){return desc.get.call(v)},set:function(){if(desc.get.call(v)===fixed)return;desc.set.call(v,fixed)}});v.__v1329TextLocked=true;if(v.textContent!==fixed)v.textContent=fixed;return true}catch(e){return false}}
@@ -24962,6 +25095,7 @@ function idleCall(cb){if(typeof requestIdleCallback==='function')return requestI
 function wrapSilentSync(){
   var cur=window.bomSyncLoad;
   if(typeof cur!=='function'||cur.__v1331IdleSync)return false;
+  for(var c0=cur,n0=0;c0&&n0<50;n0++){if(c0.__v1331IdleSync)return false;c0=c0.__raw||c0.__v1331Base||c0.__v1329Base}
   var pending=null,lastSilent=0;
   var fn=function(silent){
     var self=this,args=Array.prototype.slice.call(arguments);
@@ -27074,13 +27208,15 @@ function read(storage,key,def){try{var v=JSON.parse(storage.getItem(key)||'null'
 function mergedMap(key){var a=read(localStorage,key,{}),b={};try{b=read(sessionStorage,key,{})}catch(e){}return Object.assign({},a||{},b||{})}
 function products(){try{if(typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))return PRODUCTS}catch(e){}try{if(Array.isArray(window.PRODUCTS))return window.PRODUCTS}catch(e){}var a=read(localStorage,PROD_KEY,[]);return Array.isArray(a)?a:[]}
 function sameSteps(a,b){try{return JSON.stringify((a||[]).map(function(s){return {proc:clean(s&&s.proc),gubun:clean(s&&s.gubun),part:clean(s&&s.part),equip:clean(s&&s.equip),st:s&&s.st==null?'':s.st,qty:s&&s.qty==null?'':s.qty,costMode:clean((s&&s.costMode)||(s&&s.calcMode))}}))===JSON.stringify((b||[]).map(function(s){return {proc:clean(s&&s.proc),gubun:clean(s&&s.gubun),part:clean(s&&s.part),equip:clean(s&&s.equip),st:s&&s.st==null?'':s.st,qty:s&&s.qty==null?'':s.qty,costMode:clean((s&&s.costMode)||(s&&s.calcMode))}}))}catch(e){return false}}
+var pairC=null;
+function patchPair(){if(pairC)return pairC;var s={},g={};try{s=read(sessionStorage,PATCH_KEY,{})||{}}catch(e){}try{g=read(sessionStorage,GUARD_KEY,{})||{}}catch(e){}pairC={l:window.__lsr(PATCH_KEY,{}),s:s,g:g};setTimeout(function(){pairC=null},0);return pairC}
 function latestCandidate(pn,p){
   var best={steps:Array.isArray(p&&p.steps)?p.steps:[],at:time(p&&p._processUpdatedAt),by:clean(p&&p._processUpdatedBy),source:'memory'};
   function take(x,source){if(!x||!Array.isArray(x.steps))return;var at=time(x.at||x._processUpdatedAt);if(at>=best.at){best={steps:x.steps,at:at,by:clean(x.by||x._processUpdatedBy),source:source}}}
-  take(mergedMap(PATCH_KEY)[pn],'patch');
-  take(read(localStorage,LATEST_KEY,{})[pn],'latest');
-  take(read(localStorage,GUARD_KEY,{})[pn],'guard');
-  try{take(read(sessionStorage,GUARD_KEY,{})[pn],'guard-session')}catch(e){}
+  var pc=patchPair();take(Object.prototype.hasOwnProperty.call(pc.s,pn)?pc.s[pn]:(pc.l||{})[pn],'patch');
+  take(window.__lsr(LATEST_KEY,{})[pn],'latest');
+  take(window.__lsr(GUARD_KEY,{})[pn],'guard');
+  take(pc.g[pn],'guard-session');
   return best;
 }
 function hydrateProcesses(){
@@ -27967,6 +28103,7 @@ function union(base,add){
         var ex=(id&&dst.filter(function(x){return txt(x._id)===id})[0])
              ||(vn&&dst.filter(function(x){return txt(x.vendor)===vn})[0]);
         if(!ex){dst.push(cp(r));return}
+        if(id&&txt(ex._id)!==id){var gone=function(q){return !!(Number((src._rowDeleted||{})[q]||0)||Number((out._rowDeleted||{})[q]||0))};if(gone(txt(ex._id))&&!gone(id))ex._id=id}
         for(var mi=0;mi<12;mi++){
           var a=txt(ex.m[mi]),b=txt(r.m[mi]);
           if(b===''||a===b)continue;
@@ -30271,6 +30408,45 @@ if(watchable()){
   window.dbfHistSplit={ ready:function(){ return ready; }, mem:function(){ return mem; }, error:function(){ return lastErr&&String(lastErr); },
     status:function(){ return {ready:ready, products:Object.keys(mem).length, records:Object.keys(mem).reduce(function(a,k){ return a+mem[k].length; },0),
       storedKB:Math.round((nativeGet(OV_KEY)||'').length/1024), hydratedKB:Math.round((localStorage.getItem(OV_KEY)||'').length/1024), stage:stage1()?1:2}; } };
+})();
+</script>
+<script id="v1350-hidden-render-skip">
+(function(){
+  var MAP={renderOwnerAnalysis:['view-drawowner','view-draw'],renderDrawingAnalysis:['view-draw'],renderUsageAnalysis:['view-usage'],renderEquipmentAnalysisV23:['view-equipanalysis'],renderRawMaterials:['view-raw'],renderPrice:['view-price'],renderAna:['view-ana'],renderCost:['view-cost']};
+  var stale={};
+  function shown(ids){return ids.some(function(i){var e=document.getElementById(i);return !e||!e.classList.contains('hidden')})}
+  function wrap(name){
+    var cur=window[name];if(typeof cur!=='function'||cur.__v1350HiddenSkip)return;
+    var fn=function(){
+      if(shown(MAP[name])){delete stale[name];return cur.apply(this,arguments)}
+      if(!stale[name]){stale[name]=1;requestAnimationFrame(function(){if(stale[name]&&shown(MAP[name])){delete stale[name];window[name]()}})}
+    };
+    Object.keys(cur).forEach(function(k){try{fn[k]=cur[k]}catch(e){}});fn.__v1350HiddenSkip=true;window[name]=fn;try{(0,eval)(name+'=window[\''+name+'\']')}catch(e){}
+  }
+  function flush(){Object.keys(stale).forEach(function(n){if(shown(MAP[n])){delete stale[n];try{window[n]()}catch(e){console.error(e)}}})}
+  Object.keys(MAP).forEach(wrap);
+  document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.tabs button,[id^="tab-"],.dbf-nav'))setTimeout(flush,60)},true);
+  setInterval(flush,1500);
+})();
+</script>
+<script id="v1350-same-write-skip">
+(function(){
+  var SEM={'dbfastec_cost_drawings_v1':1,'dbfastec_cost_products_v2':1,'dbfastec_cost_overrides_v2':1,'dbfastec_process_history_v120':1,'dbfastec_cost_prices_v2':1,'dbfastec_cost_base_v2':1,'dbfastec_material_price_history_v1':1,'db_equipment_master_v21':1,'dbfastec_sales_link_v1':1};
+  try{
+    var prev=localStorage.setItem;
+    localStorage.setItem=function(k,v){
+      try{
+        if(this===localStorage&&/^db(fastec)?_/.test(String(k))){
+          var cur=localStorage.getItem(k);if(cur===String(v))return;
+          /* 항목 순서만 다르면 같은 자료 → 저장·동기화 되풀이 안 함 */
+          if(cur&&k==='dbfastec_material_price_history_v1'&&Math.abs(cur.length-String(v).length)<20000&&window.__canonM(JSON.parse(cur))===window.__canonM(JSON.parse(String(v))))return;
+          if(cur&&k==='dbfastec_cost_drawings_v1'&&window.__canonE(JSON.parse(cur))===window.__canonE(JSON.parse(String(v))))return;
+          if(cur&&SEM[k]&&Math.abs(cur.length-String(v).length)<4&&window.__canon(JSON.parse(cur))===window.__canon(JSON.parse(String(v))))return;
+        }
+      }catch(e){}
+      return prev.apply(this,arguments);
+    };
+  }catch(e){}
 })();
 </script>
 </body>
