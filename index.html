@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script>window.APP_BUILD='v1382';</script>
+<script>window.APP_BUILD='v1383';</script>
 <script id="v1350-ls-read-cache">
 /* 같은 저장자료(수백 KB~1.5MB)를 제품 901개마다 다시 풀어 읽어 화면이 멈추던 것 방지.
    __lsr(키,기본값) = 읽기 전용 공용 객체. 받은 쪽에서 고치지 말 것(고칠 때는 각 블록의 read 사용) */
@@ -160,17 +160,17 @@ html.dbf-main-ready #dbfFullPageLoader{opacity:0!important;visibility:hidden!imp
   },15000);
 })();
 </script>
-<title>제품별 제조원가 통합관리 v138.2 | (주)동방파스텍</title>
+<title>제품별 제조원가 통합관리 v138.3 | (주)동방파스텍</title>
 <style id="v1336-version-first-paint-lock-style">
 /* 로딩 중 누적 구버전 스크립트가 버전 문구를 순차 변경해도 화면에는 최종 버전만 표시 */
 html body header #bomUserVersionWrap #bomAppVer{font-size:12px!important;white-space:nowrap!important}
-html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.2'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
+html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.3'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
 </style>
 <script id="v1336-browser-title-first-lock-script">
 (function(){
   'use strict';
-  var FINAL_VERSION='v138.2';
-  var FINAL_TITLE='제품별 제조원가 통합관리 v138.2 | (주)동방파스텍';
+  var FINAL_VERSION='v138.3';
+  var FINAL_TITLE='제품별 제조원가 통합관리 v138.3 | (주)동방파스텍';
   window.__DBF_FINAL_VERSION=FINAL_VERSION;
   window.__DBF_FINAL_TITLE=FINAL_TITLE;
   window.__dbfBlockedTitleWrites=0;
@@ -1863,12 +1863,12 @@ header .tabs #tab-dashboard.on{
 <button hidden id="salesImportBtn" onclick="document.getElementById('salesExcelInput').click()" title="거래처·제품·공용/전용/비규격 구분을 불러옵니다" type="button">📥 매출 엑셀</button>
 <button id="bomEditLogBtn" onclick="if(window.openBomEditLog){window.openBomEditLog()}" title="BOM 프로그램 수정이력" type="button">🕘 수정이력</button>
 <button id="bomSyncBtn" onclick="if(window.bomSyncSave){window.bomSyncSave(false)}" title="현재 변경사항을 구글시트에 즉시 저장·병합" type="button"><span class="sync-main">🔄 동기화</span><span class="sync-time"> · 미실행</span></button>
-<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.2</span></span>
+<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.3</span></span>
 <script id="v1336-visible-version-first-lock-script">
 (function(){
   'use strict';
   var el=document.getElementById('bomAppVer');if(!el)return;
-  var FIXED='버전 v138.2';
+  var FIXED='버전 v138.3';
   var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   if(!desc||!desc.get||!desc.set)return;
   try{
@@ -1878,7 +1878,7 @@ header .tabs #tab-dashboard.on{
       get:function(){return desc.get.call(el)},
       set:function(v){if(String(v||'')!==FIXED)window.__dbfBlockedVersionWrites=(window.__dbfBlockedVersionWrites||0)+1;return FIXED}
     });
-    el.setAttribute('data-version-locked','v138.2');
+    el.setAttribute('data-version-locked','v138.3');
   }catch(e){}
 })();
 </script>
@@ -2170,7 +2170,7 @@ header .tabs #tab-dashboard.on{
 <div class="cb"><div class="tablebox" style="box-shadow:none"><table class="criteria-table press-criteria-table"><thead><tr><th>설비</th><th class="num">시간당 설비차지</th><th class="num">기준 SPM</th></tr></thead><tbody id="criteria-press-body"></tbody></table></div><div class="formula-note">프레스 개당 설비비 = 시간당 설비차지 ÷ 시간당 생산량<br/>시간당 생산량 = SPM × 60 × 가동률 ÷ 타발수</div></div>
 </div>
 <div class="card criteria-reference-card laser-reference-card">
-<div class="ch">✨ 레이저 두께별 참고 기준</div>
+<div class="ch">✨ 레이저 두께별 단가</div>
 <div class="cb"><div class="tablebox" style="box-shadow:none"><table class="criteria-table laser-criteria-table"><thead><tr><th class="num">두께(T)</th><th class="num">둘레 mm당 단가</th></tr></thead><tbody id="criteria-laser-body"></tbody></table></div><div class="formula-note">레이저 가공비 = 두께별 단가 × 제품 둘레[(폭+길이)×2]</div></div>
 </div>
 </div>
@@ -8666,15 +8666,15 @@ header .button-guide{display:none!important}
     panel.id='criteriaManagementPanel';panel.className='criteria-management-panel';
     panel.innerHTML=
       '<div class="criteria-management-head">'+
-        '<div><div class="criteria-management-title">🔑 데이터 관리</div><div class="criteria-management-sub">제품·BOM·원가기준 자료를 저장하거나 공유하고, 매출 엑셀을 연결하는 관리 기능입니다.</div></div>'+
+        '<div><div class="criteria-management-title">🔑 데이터 관리</div><div class="criteria-management-sub">제품·BOM·원가기준 저장·공유, 매출 엑셀 연결</div></div>'+
       '</div>'+
       '<div class="criteria-management-grid">'+
         '<div class="criteria-management-tool" data-key="xlsx"><div class="tool-button-slot"></div><div class="criteria-management-desc">현재 제품별 원가와 BOM 자료를 엑셀 파일로 저장합니다.</div></div>'+
-        '<div class="criteria-management-tool" data-key="share"><div class="tool-button-slot"></div><div class="criteria-management-desc">현재 입력된 데이터를 다른 사용자에게 전달할 공유 파일로 만듭니다.</div></div>'+
-        '<div class="criteria-management-tool" data-key="backup"><div class="tool-button-slot"></div><div class="criteria-management-desc">전체 제품과 설정을 JSON 백업 파일로 안전하게 보관합니다.</div></div>'+
-        '<div class="criteria-management-tool" data-key="import"><div class="tool-button-slot"></div><div class="criteria-management-desc">저장해 둔 JSON 백업 파일을 불러와 현재 데이터에 적용합니다.</div></div>'+
+        '<div class="criteria-management-tool" data-key="share"><div class="tool-button-slot"></div><div class="criteria-management-desc">다른 사용자에게 전달할 공유 파일 만들기</div></div>'+
+        '<div class="criteria-management-tool" data-key="backup"><div class="tool-button-slot"></div><div class="criteria-management-desc">전체 제품·설정을 JSON 파일로 보관</div></div>'+
+        '<div class="criteria-management-tool" data-key="import"><div class="tool-button-slot"></div><div class="criteria-management-desc">JSON 백업으로 현재 자료 바꾸기</div></div>'+
         '<div class="criteria-management-tool" data-key="sales"><div class="tool-button-slot"></div><div class="criteria-management-desc">거래처·제품·공용품·전용품 정보를 매출 엑셀에서 연결합니다.</div></div>'+
-        '<div class="criteria-management-tool" data-key="reset"><div class="tool-button-slot"></div><div class="criteria-management-desc">입력·수정한 전체 데이터를 초기 상태로 되돌립니다.</div></div>'+
+        '<div class="criteria-management-tool" data-key="reset"><div class="tool-button-slot"></div><div class="criteria-management-desc">입력·수정한 전체 자료 지우기</div></div>'+
       '</div>';
     view.insertBefore(panel,view.firstChild);
     return panel;
@@ -9334,7 +9334,7 @@ header .brand #bomAppVer{display:none!important}
     if(!panel){
       panel=document.createElement('section');panel.id='syncManagementPanel';panel.className='sync-management-panel';
       panel.innerHTML=
-        '<div class="sync-management-head"><div><div class="sync-management-title">🔄 구글시트 동기화</div><div class="sync-management-sub">sales_analyzer와 같은 Apps Script 웹앱을 사용해 제품·BOM·원가기준·도면·원자재·설비 정보를 공유합니다.</div></div></div>'+ 
+        '<div class="sync-management-head"><div><div class="sync-management-title">🔄 구글시트 동기화</div><div class="sync-management-sub">매출분석과 같은 서버 사용 · 제품·BOM·원가기준·도면·원자재·설비 공유</div></div></div>'+ 
         '<div class="sync-management-grid">'+
           '<input id="bomGsUrl" placeholder="Apps Script 웹앱 URL (…/exec)" value="'+esc(st.url||'')+'">'+
           '<input id="bomGsKey" type="password" placeholder="비밀키" value="'+esc(st.key||'')+'">'+
@@ -9347,7 +9347,7 @@ header .brand #bomAppVer{display:none!important}
           '<label class="sync-management-auto"><input id="bomGsAuto" type="checkbox" '+(st.auto!==false?'checked':'')+'> 자동 동기화</label>'+ 
         '</div>'+ 
         '<div id="bomSyncStatus">URL과 비밀키는 이 브라우저에 저장됩니다. 상단 동기화 버튼은 현재 자료를 즉시 저장·병합합니다.</div>'+ 
-        '<div class="sync-management-help"><b>동기화 대상</b> · 제품 수정·추가, 공정단가, 원가기준, BOM, 도면·담당자, 원자재단가, 설비정보, 숨김제품, 매출 연동정보.<br><b>자동 동기화</b> · 수정 후 약 5초 뒤 저장하고, 60초마다 다른 사용자의 변경을 확인합니다.</div>'+ 
+        '<div class="sync-management-help"><b>동기화 대상</b> · 제품 수정·추가, 공정단가, 원가기준, BOM, 도면·담당자, 원자재단가, 설비정보, 숨김제품, 매출 연동정보.<br><b>자동 동기화</b> · 수정 약 5초 뒤 저장 · 60초마다 다른 PC 변경 확인</div>'+ 
         '<div id="bomSyncHistory"></div>';
     }
     var dataPanel=document.getElementById('criteriaManagementPanel');
@@ -10587,7 +10587,7 @@ header .hbtns #bomSyncBtn{order:10!important}
   }
   function renderCriteriaSalesFiles(){
     var tool=document.querySelector('#view-base .criteria-management-tool[data-key="sales"]');if(!tool)return;
-    var desc=tool.querySelector('.criteria-management-desc');if(desc)desc.textContent='거래처·제품·공용품·전용품·비규격 정보를 매출 엑셀에서 연결합니다.';
+    var desc=tool.querySelector('.criteria-management-desc');if(desc)desc.textContent='거래처·제품구분을 매출 엑셀에서 연결';
     var box=tool.querySelector('.criteria-sales-files-v45');if(!box){box=document.createElement('div');box.className='criteria-sales-files-v45';tool.appendChild(box)}
     var files=salesFiles(),keys=Object.keys(files||{});
     box.innerHTML='<div class="csf-head">📂 불러온 파일 <span>'+keys.length+'개</span></div><div class="csf-list">'+
@@ -11815,14 +11815,14 @@ button[class*="reset" i]:hover{
     var exportTool=grid.querySelector('.criteria-management-tool[data-key="xlsx"]');
     if(exportTool){
       var d=exportTool.querySelector('.criteria-management-desc');
-      if(d)d.textContent='제품·BOM·도면·단가·설정 자료와 복원용 백업을 함께 엑셀로 저장합니다.';
+      if(d)d.textContent='제품·BOM·도면·단가·설정 + 복원용 백업';
     }
     var tool=grid.querySelector('.criteria-management-tool[data-key="xlsx-import"]');
     if(!tool){
       tool=document.createElement('div');
       tool.className='criteria-management-tool';
       tool.setAttribute('data-key','xlsx-import');
-      tool.innerHTML='<div class="tool-button-slot"></div><div class="criteria-management-desc">데이터 관리에서 저장한 엑셀을 불러와 전체 자료를 복원합니다. 이전 엑셀은 제품·도면 자료를 병합합니다.</div>';
+      tool.innerHTML='<div class="tool-button-slot"></div><div class="criteria-management-desc">저장한 엑셀로 전체 자료 복원 · 이전 엑셀은 제품·도면만 병합</div>';
       if(exportTool&&exportTool.nextSibling)grid.insertBefore(tool,exportTool.nextSibling);else grid.appendChild(tool);
     }
     var slot=tool.querySelector('.tool-button-slot');
@@ -12975,7 +12975,19 @@ header .tabs #tab-drawowner{order:130}
     }
     return rates[def.k]!=null&&rates[def.k]!==''?n(rates[def.k]):def.def;
   }
-  function fieldHtml(def){return '<div class="v65-rate-field"><label>'+esc(def.label)+' <span>· '+esc(def.unit)+'</span></label><div class="v65-rate-input-wrap"><input class="v65-rate-input" data-rate-key="'+esc(def.k)+'" inputmode="numeric" value="'+fmt(priceValue(def))+'"><span class="v65-rate-unit">원</span></div></div>'}
+  var REF={pack_mat:1,pack_pallet:1,pack_wrap:1,freight_5:1,freight_35:1,freight_12:1},LINK={insp:['포장','조립/포장'],asm:['조립/포장']};
+  function useText(def){if(REF[def.k])return '<em class="v65-use no">참고 · 원가 미반영</em>';var names=(def.aliases||[]).concat(LINK[def.k]||[]),c=0;products().forEach(function(p){if((p.steps||[]).some(function(s){return names.indexOf(String(s.proc||'').trim())>=0}))c++});return c?'<em class="v65-use">제품 '+c.toLocaleString('ko-KR')+'개에 반영</em>':'<em class="v65-use no">쓰는 제품 없음</em>'}
+  function fmtR(v){return (Number(v)||0).toLocaleString('ko-KR',{maximumFractionDigits:2})}
+  /* 검사·포장 = «포장» 공정 단가, 조립+검사·포장 = «조립/포장» 단가. 공정 단가표에서 따로 정한 값이면 건드리지 않음 */
+  window.__v65Rate={get:function(k){return priceValue(rateDef(k))},label:function(k){return rateDef(k).label},def:function(k){return rateDef(k).def},set:function(k,val,B,PR){
+    var def=rateDef(k),oi=n((PR['검사·포장']||{}).flat!=null?PR['검사·포장'].flat:rateDef('insp').def),oa=n((PR['조립']||{}).flat!=null?PR['조립'].flat:rateDef('asm').def),old=priceValue(def);
+    if(!B.postRates||typeof B.postRates!=='object')B.postRates={};B.postRates[k]=val;
+    function flat(proc,v){var o=PR[proc]||{};PR[proc]=Object.assign({},o,{mode:'flat',flat:v,rate:o.rate!=null?o.rate:n(B.wage||37000)/3600})}
+    (def.aliases||[]).forEach(function(proc,i){if(i!==0&&!PR[proc]&&!procUsed(proc))return;flat(proc,val)});
+    if(k==='insp'&&PR['포장']&&n(PR['포장'].flat)===old)flat('포장',val);
+    if((k==='insp'||k==='asm')&&PR['조립/포장']&&n(PR['조립/포장'].flat)===oi+oa)flat('조립/포장',k==='insp'?oa+val:val+oi);
+  }};
+  function fieldHtml(def){return '<div class="v65-rate-field"><label>'+esc(def.label)+' <span>· '+esc(def.unit)+'</span></label><div class="v65-rate-input-wrap"><input class="v65-rate-input" data-rate-key="'+esc(def.k)+'" inputmode="decimal" value="'+fmtR(priceValue(def))+'"><span class="v65-rate-unit">원</span></div>'+useText(def)+'</div>'}
   function ensureProcessCostCard(){
     var view=id('view-base');if(!view)return;
     var card=id('v65-process-cost-card');
@@ -12991,6 +13003,7 @@ header .tabs #tab-drawowner{order:130}
     var pg=id('v65-process-rate-grid'),fg=id('v65-freight-rate-grid');if(!pg||!fg)return;
     if(!pg.contains(document.activeElement))pg.innerHTML=PROCESS_RATES.map(fieldHtml).join('');
     if(!fg.contains(document.activeElement))fg.innerHTML=FREIGHT_RATES.map(fieldHtml).join('');
+    if(window.__bs31After)window.__bs31After();
   }
   function rateDef(key){return PROCESS_RATES.concat(FREIGHT_RATES).find(function(x){return x.k===key})}
   function saveRateValue(def,val){
@@ -14707,7 +14720,7 @@ header .tabs #tab-drawowner{order:130}
   function readJson(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
   function saveJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
   function productAt(idx){try{return Array.isArray(PRODUCTS)?PRODUCTS[Number(idx)]:null}catch(e){return null}}
-  function invalidate(){dataGeneration++;lastRenderKey=null;calcCache=new WeakMap()}
+  function invalidate(){dataGeneration++;lastRenderKey=null;calcCache=new WeakMap();if(window.__bomCalcReset)window.__bomCalcReset()}
 
   /* localStorage에 핵심 데이터가 저장되면 계산/화면 캐시를 자동 무효화 */
   function installStorageInvalidation(){
@@ -14723,14 +14736,14 @@ header .tabs #tab-drawowner{order:130}
 
   function installCalcCache(){
     var current=window.calc;if(typeof current!=='function'||current.__v75CalcCache)return;
-    var baseCalc=current;
+    var baseCalc=current,own=new WeakMap();
     var fast=function(p){
       if(!p||typeof p!=='object')return baseCalc.apply(this,arguments);
       var ovRef=null;try{ovRef=(typeof OV!=='undefined'&&OV)?(OV[p.pn]||null):null}catch(e){}
-      var rec=calcCache.get(p);
+      var rec=own.get(p);
       if(rec&&rec.gen===dataGeneration&&rec.steps===p.steps&&rec.ov===ovRef)return rec.value;
       var value=baseCalc.apply(this,arguments);
-      calcCache.set(p,{gen:dataGeneration,steps:p.steps,ov:ovRef,value:value});
+      own.set(p,{gen:dataGeneration,steps:p.steps,ov:ovRef,value:value});
       return value;
     };
     fast.__v75CalcCache=true;fast.__v75Raw=baseCalc;window.calc=fast;
@@ -18606,7 +18619,7 @@ function persistFinal(idx,material,proc,owner){
   saveOwner(idx,owner,true);return pn;
 }
 function clearLoading(){var ov=id('overlay');if(!ov)return;['v123-opening','v83-modal-loading','v76-modal-loading','v84-preparing','v86-atomic-open','v87-preparing'].forEach(function(c){ov.classList.remove(c)});ov.classList.add('v1247-ready');ov.classList.remove('hidden');var l=id('v123ModalLoading');if(l)l.style.display='none';var body=ov.querySelector('.mbody'),foot=ov.querySelector('.mfoot');[body,foot].forEach(function(e){if(e){e.style.display='';e.style.visibility='visible';e.style.opacity='1';e.style.pointerEvents='auto'}})}
-function reapplyMaterial(idx){var p=productAt(idx);if(!p)return;var ov={};try{ov=(typeof OV!=='undefined'&&OV[p.pn])?OV[p.pn]:(read(OV_KEY,{})[p.pn]||{})}catch(e){ov=read(OV_KEY,{})[p.pn]||{}}var m=ov.material||{},set=function(k,v){var e=id(k);if(e)e.value=v==null?'':v};try{if(typeof window.setModalMaterialMode==='function')window.setModalMaterialMode(m.mode||((ov.matw!==''&&ov.matw!=null)?'direct':'dimension'))}catch(e){}set('m-grade',m.grade||'EGI');set('m-density',(m.density!=null&&m.density!=='')?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));set('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);set('m-recoverw',m.recoverWeight);set('m-thickness',m.thickness);set('m-width',m.width);set('m-length',m.length);set('m-useqty',m.qty||1);set('m-allow',m.allow||'auto');set('m-scrapw',m.scrapW);set('m-scrapl',m.scrapL);set('m-matw',ov.matw!==undefined?ov.matw:m.weight);set('m-ovh',ov.ovh);set('m-profit',ov.profit);var lm=id('laserMultiplierV69');if(lm)lm.value=number(m.laserMultiplier)||1}
+function reapplyMaterial(idx){var p=productAt(idx);if(!p)return;setTimeout(function(){try{if(window.__matHint)window.__matHint(p)}catch(e){console.warn(e)}},0);var ov={};try{ov=(typeof OV!=='undefined'&&OV[p.pn])?OV[p.pn]:(read(OV_KEY,{})[p.pn]||{})}catch(e){ov=read(OV_KEY,{})[p.pn]||{}}var m=ov.material||{},set=function(k,v){var e=id(k);if(e)e.value=v==null?'':v};try{if(typeof window.setModalMaterialMode==='function')window.setModalMaterialMode(m.mode||((ov.matw!==''&&ov.matw!=null)?'direct':'dimension'))}catch(e){}set('m-grade',m.grade||'EGI');set('m-density',(m.density!=null&&m.density!=='')?m.density:(typeof gradeDensity==='function'?gradeDensity(m.grade||'EGI'):7.85));set('m-matkg',ov.matkg!==undefined?ov.matkg:m.unitPrice);set('m-recoverw',m.recoverWeight);set('m-thickness',m.thickness);set('m-width',m.width);set('m-length',m.length);set('m-useqty',m.qty||1);set('m-allow',m.allow||'auto');set('m-scrapw',m.scrapW);set('m-scrapl',m.scrapL);set('m-matw',ov.matw!==undefined?ov.matw:m.weight);set('m-ovh',ov.ovh);set('m-profit',ov.profit);var lm=id('laserMultiplierV69');if(lm)lm.value=number(m.laserMultiplier)||1}
 function finalOpen(idx){
   idx=Number(idx);var p=productAt(idx);if(!p||typeof coreOpen!=='function')return false;activeIndex=idx;try{curIdx=idx}catch(e){}window.__v1249ActiveIndex=idx;
   var ov=id('overlay');if(ov)ov.classList.remove('hidden');try{if(typeof window.__dbfSetupDetailTable==='function')window.__dbfSetupDetailTable();coreOpen.call(this,idx);try{curIdx=idx}catch(e){}reapplyMaterial(idx);ensureOwnerHeader(idx);try{if(typeof window.refreshCostModalTitleV115==='function')window.refreshCostModalTitleV115(idx)}catch(e){}try{if(typeof window.renderInlineMeta==='function')window.renderInlineMeta(clean(p.pn))}catch(e){}try{if(typeof window.recalcModal==='function')window.recalcModal()}catch(e){}try{if(typeof window.__v1248EnhanceModalControls==='function')window.__v1248EnhanceModalControls()}catch(e){}clearLoading();return true}catch(e){console.error('v124.9 open',e);clearLoading();if(typeof window.toast==='function')window.toast('제품 정보를 불러오지 못했습니다.');return false}
@@ -23151,6 +23164,7 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
     }catch(e){return []}
   }
   function resetCache(){cache.clear();purchaseCache=null;cacheTime=Date.now()}
+  window.__bomCalcReset=resetCache;
   window.__v1316ClearBomCostCache=resetCache;
   function freshCache(){if(!cacheTime||Date.now()-cacheTime>180000)resetCache()}
   function cloneBase(c){var o={};Object.keys(c||{}).forEach(function(k){o[k]=c[k]});return o}
@@ -31117,6 +31131,151 @@ window.__pcHeadV1381={paint:paint,sync:sync,go:go};
   }
   window.dbfMenu={open:open,close:close};
   if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
+<style id="v1383-base-css">
+/* 단가산정 기준: 화면 순서와 구분 (요소는 옮기지 않고 grid order 로만 배치) */
+#view-base:not(.hidden){display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:start}
+#view-base>*{grid-column:1/-1;margin:0!important;min-width:0}
+#view-base>.note,#view-base>.criteria-actions{display:none!important}
+#view-base>.criteria-grid,#view-base>.criteria-reference-grid{display:contents!important}
+#view-base .card{margin:0!important;height:100%}
+#bsBar{order:1;position:sticky;top:114px;z-index:2100;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #e2e6ee;border-radius:12px;padding:9px 12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+#bsBar .bsNav{display:flex;gap:2px;background:#eef1f6;border-radius:9px;padding:3px}
+#bsBar .bsNav button{border:0;background:none;border-radius:7px;padding:6px 11px;font-size:12.5px;font-weight:600;color:#475569;cursor:pointer;box-shadow:none}
+#bsBar .bsNav button:hover{background:#fff;color:#0f172a}
+#bsBar .bsSt{flex:1;min-width:200px;font-size:12.5px;color:#64748b;line-height:1.4}
+#bsBar .bsSt b{color:#0f172a}#bsBar .bsSt .up{color:#b42318;font-weight:700}#bsBar .bsSt .dn{color:#175cd3;font-weight:700}#bsBar .bsSt .er{color:#b42318;font-weight:700}
+#bsBar .bsB{border:1px solid #d5dbe6;background:#fff;color:#334155;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+#bsBar .bsB:hover{background:#f5f7fb}
+#bsBar .bsB.go{background:#0f172a;border-color:#0f172a;color:#fff}
+#bsBar .bsB:disabled{opacity:.4;cursor:default}
+.bsHead{display:flex;align-items:baseline;gap:8px;padding:8px 2px 0}
+.bsHead h3{margin:0;font-size:15px;font-weight:700;color:#0f172a}.bsHead span{font-size:12px;color:#64748b}
+#bsH1{order:3}#bsH2{order:8}#bsH3{order:12}
+#view-base>.bs-flow{order:2}
+#view-base>.criteria-grid>.card{order:4;grid-column:span 7}#view-base>.criteria-grid>.card+.card{order:4;grid-column:span 5}
+#view-base .material-reference-card{order:5;grid-column:span 7}#view-base .laser-reference-card{order:5;grid-column:span 5}
+#view-base>#v65-process-cost-card{order:6}
+#view-base .press-reference-card{order:9;grid-column:span 7}#view-base>.forming-reference-card{order:9;grid-column:span 5}
+#view-base>#criteriaManagementPanel{order:13}#view-base>#syncManagementPanel{order:14}
+#view-base .bs-flow .ch{display:none!important}
+#view-base .bs-flow .criteria-formulas{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:12px 6px!important}
+#view-base .bs-flow .criteria-formulas>div{background:none!important;border:0!important;border-left:1px solid #e2e6ee!important;border-radius:0!important;padding:2px 12px!important}
+#view-base .bs-flow .criteria-formulas>div:first-child{border-left:0!important}
+#view-base .bs-flow .criteria-formulas b{font-size:12.5px!important;color:#0f172a!important;margin-bottom:3px!important}
+#view-base .bs-flow .criteria-formulas span{font-size:11.5px!important}
+#view-base .v65-rate-note{display:none!important}
+#view-base .v65-use{display:block;font-style:normal;font-size:11.5px;color:#64748b;margin-top:4px}
+#view-base .v65-use.no{color:#94a3b8}
+.bsTag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:1px;background:#ecfdf3;color:#067647}
+.bsTag.ref{background:#f1f5f9;color:#64748b}
+#view-base input.bsChg{border-color:#2563eb!important;background:#eff4ff!important;box-shadow:0 0 0 2px rgba(37,99,235,.14)!important;color:#1d4ed8!important;font-weight:700!important}
+#view-base input.bsErr{border-color:#dc2626!important;background:#fef3f2!important;box-shadow:0 0 0 2px rgba(220,38,38,.14)!important;color:#b42318!important}
+#view-base .bsGap{display:inline-block;margin-left:5px;font-size:11px;font-weight:600;color:#475569;background:#f1f5f9;border-radius:6px;padding:1px 6px}
+@media(max-width:1000px){#view-base>.criteria-grid>.card,#view-base>.criteria-grid>.card+.card,#view-base .material-reference-card,#view-base .laser-reference-card,#view-base .press-reference-card,#view-base>.forming-reference-card{grid-column:1/-1}#bsBar{position:static}#bsBar .bsNav{overflow-x:auto;max-width:100%}#bsBar .bsNav button{white-space:nowrap}#view-base .bs-flow .criteria-formulas{grid-template-columns:1fr 1fr;gap:10px 0}}
+#view-base .forming-basegrid{grid-template-columns:1fr!important;gap:10px!important}
+#view-base .forming-basegrid .bfld .hint{display:none}
+#view-base .forming-basegrid .ir{max-width:none}
+#view-base .v65-rate-input-wrap:has(.bsChg){border-color:#2563eb!important;background:#eff4ff!important;box-shadow:0 0 0 2px rgba(37,99,235,.14)!important}
+#view-base .v65-rate-input-wrap input.bsChg{box-shadow:none!important;border-color:transparent!important;background:transparent!important}
+</style>
+<script id="v1383-base">
+/* 단가산정 기준: 입력 → 저장 전 미리보기 → [저장] 때 한꺼번에 반영 */
+(function(){
+'use strict';
+if(window.__bs31)return;window.__bs31=1;
+var ID={'b-wage':['wage','기본 가공임률','원/시간'],'b-matkg':['matkg','재료 기본단가','원/kg'],'b-ovh':['ovh','제조경비율','%'],'b-defect':['defect','불량률','%'],'b-profit':['profit','목표 이윤율','%'],'b-scrap':['scrapPrice','스크랩 회수단가','원/kg'],'b-press-sw':['pressScrapW','프레스 폭 여유','mm'],'b-press-sl':['pressScrapL','프레스 길이 여유','mm'],'b-laser-sw':['laserScrapW','레이저 폭 여유','mm'],'b-laser-sl':['laserScrapL','레이저 길이 여유','mm'],'b-forming-length':['formingLength','포밍 기준 길이','mm'],'b-forming-qty':['formingQtyPerHour','포밍 시간당 수량','개/h']};
+var SEL='.b-mprice,.b-density,.b-pton,.b-lrate,.v65-rate-input,'+Object.keys(ID).map(function(k){return '#'+k}).join(',');
+var draft={},timer=0,simmed=null,shown=0;
+function $(k){return document.getElementById(k)}
+function num(v){v=String(v==null?'':v).replace(/,/g,'').trim();return v===''?NaN:Number(v)}
+function fmt(v,d){return (Number(v)||0).toLocaleString('ko-KR',{maximumFractionDigits:d==null?3:d})}
+function crit(e){return e&&e.matches&&e.matches(SEL)&&e.closest('#view-base')&&!e.readOnly}
+function keyOf(e){if(ID[e.id])return e.id;if(e.classList.contains('v65-rate-input'))return 'rate|'+e.dataset.rateKey;var c=['b-mprice','b-density','b-pton','b-lrate'].filter(function(x){return e.classList.contains(x)})[0];return c+'|'+(e.dataset.k!=null?e.dataset.k:e.dataset.i+'.'+e.dataset.f)}
+function els(){return [].slice.call(document.querySelectorAll('#view-base input')).filter(crit)}
+function get(k,B,P){B=B||BASE;var a=k.split('|');
+  if(ID[k])return Number(B[ID[k][0]])||0;
+  if(a[0]==='b-mprice')return Number((B.materialPrices||{})[a[1]])||(window.gradePrice?window.gradePrice(a[1]):0);
+  if(a[0]==='b-density')return Number((B.materialDensities||{})[a[1]])||(window.gradeDensity?window.gradeDensity(a[1]):0);
+  if(a[0]==='rate')return window.__v65Rate.get(a[1]);
+  var x=a[1].split('.'),L=a[0]==='b-pton'?B.pressTons:B.laserRates;return Number(((L||[])[+x[0]]||{})[x[1]])||0}
+function label(k){var a=k.split('|');if(ID[k])return ID[k][1];if(a[0]==='b-mprice')return a[1]+' 기준단가';if(a[0]==='b-density')return a[1]+' 비중';if(a[0]==='rate')return window.__v65Rate.label(a[1]);var x=a[1].split('.');
+  if(a[0]==='b-lrate')return '레이저 '+(x[1]==='t'?(+x[0]+1)+'번째 두께':fmt(((BASE.laserRates||[])[+x[0]]||{}).t)+'T 단가');return '프레스 '+fmt(((BASE.pressTons||[])[+x[0]]||{}).ton)+'톤 '+({ton:'톤수',charge:'설비차지',spm:'SPM'}[x[1]]||x[1])}
+function bad(k,v){if(!isFinite(v))return '빈칸·숫자 아님';if(v<0)return '0보다 작음';if((k==='b-wage'||/^b-density|^b-forming|^b-lrate.*t$|^b-mprice/.test(k))&&v<=0)return '0은 안 됨';if(k==='b-defect'&&v>=100)return '100% 미만';return ''}
+function put(k,v,B,P){var a=k.split('|');
+  if(ID[k]){if(k==='b-wage'&&Number(B.wage)!==v)Object.keys(P).forEach(function(q){if(P[q]&&P[q].mode!=='flat')P[q].rate=v/3600});B[ID[k][0]]=v;return}
+  if(a[0]==='b-mprice'){(B.materialPrices=B.materialPrices||{})[a[1]]=v;return}
+  if(a[0]==='b-density'){(B.materialDensities=B.materialDensities||{})[a[1]]=v;return}
+  if(a[0]==='rate'){window.__v65Rate.set(a[1],v,B,P);return}
+  var x=a[1].split('.'),n=a[0]==='b-pton'?'pressTons':'laserRates';B[n]=(B[n]||[]).map(function(r){return Object.assign({},r)});(B[n][+x[0]]=B[n][+x[0]]||{})[x[1]]=v}
+function fresh(){['resetBomProductLinkIndex','invalidateCostCacheV75','invalidatePerformanceCacheV76','invalidatePerformanceCacheV83','__v1283InvalidateCostCaches'].forEach(function(n){try{if(typeof window[n]==='function')window[n]()}catch(e){}})}
+function total(){var s=0,m=0,n=0;PRODUCTS.forEach(function(p){var c;try{c=window.calc(p)}catch(e){}if(!c||!isFinite(c.withDef))return;n++;s+=c.withDef;m+=c.mat});return n?{a:s/n,n:n}:{a:0,n:0}}
+/* 저장하지 않고 원가만 다시 셈: 계산 뒤 원래 값으로 되돌림 */
+function simulate(){var b0=JSON.stringify(BASE),p0=JSON.stringify(PRICES),r=null;fresh();var x=total();try{Object.keys(draft).forEach(function(k){put(k,num(draft[k]),BASE,PRICES)});fresh();r={x:x.a,y:total().a}}finally{var b=JSON.parse(b0),p=JSON.parse(p0);Object.keys(BASE).forEach(function(k){delete BASE[k]});Object.assign(BASE,b);Object.keys(PRICES).forEach(function(k){delete PRICES[k]});Object.assign(PRICES,p);fresh()}return r}
+function errs(){return Object.keys(draft).filter(function(k){return bad(k,num(draft[k]))})}
+function mark(){els().forEach(function(e){var k=keyOf(e),d=draft[k]!==undefined;if(d&&e.value!==draft[k]&&num(e.value)!==num(draft[k]))e.value=draft[k];var er=d&&bad(k,num(draft[k]));e.classList.toggle('bsChg',d&&!er);e.classList.toggle('bsErr',!!er);if(d)e.title='저장된 값 '+fmt(get(k))+(er?' · '+er:'');else if(e.title&&/^저장된 값/.test(e.title))e.removeAttribute('title')});gaps()}
+function gaps(){[].forEach.call(document.querySelectorAll('#view-base .b-mprice'),function(e){var c=e.closest('tr').lastElementChild,o=c&&c.querySelector('.bsGap');if(!c)return;var x=num((c.childNodes[0]&&c.childNodes[0].nodeValue||'').split('(')[0]),d=x-num(e.value),t=isFinite(x)&&x>0&&d?'기준보다 '+(d>0?'+':'−')+fmt(Math.abs(d)):'';if(!t){if(o)o.remove();return}if(!o){o=document.createElement('span');o.className='bsGap';c.appendChild(o)}if(o.textContent!==t)o.textContent=t})}
+function bar(){var v=$('view-base');if(!v)return;var b=$('bsBar');
+  if(!b){b=document.createElement('div');b.id='bsBar';b.innerHTML='<div class="bsNav"><button type="button" data-go="b-wage">공통·여유</button><button type="button" data-go="criteria-material-body">강종·레이저</button><button type="button" data-go="v65-process-cost-card">공정비</button><button type="button" data-go="bsH2">참고 기준</button><button type="button" data-go="bsH3">데이터·동기화</button></div><div class="bsSt" id="bsSt"></div><button type="button" class="bsB" data-a="def">기본값 넣기</button><button type="button" class="bsB" data-a="exp">기준 백업</button><button type="button" class="bsB" data-a="imp">기준 불러오기</button><button type="button" class="bsB" data-a="undo">되돌리기</button><button type="button" class="bsB go" data-a="save">저장</button>';v.insertBefore(b,v.firstChild);
+    [['bsH1','원가에 반영되는 기준','저장하면 전 제품 다시 계산 · 제품 팝업의 개별값이 우선'],['bsH2','참고 기준','적어 두는 값 · 제조원가 계산에는 미반영'],['bsH3','데이터 관리·동기화','엑셀·백업·구글시트']].forEach(function(h){var d=document.createElement('div');d.id=h[0];d.className='bsHead';d.innerHTML='<h3>'+h[1]+'</h3><span>'+h[2]+'</span>';v.appendChild(d)});
+    var f=v.querySelector('.criteria-formulas');if(f)f.closest('.card').classList.add('bs-flow');
+    b.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.go){var g=$(t.dataset.go);g=g&&(g.closest('.card')||g);if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-b.offsetHeight-126,behavior:'instant'});return}
+      var a=t.dataset.a;if(a==='save')save();else if(a==='undo'){draft={};simmed=null;try{renderBase()}catch(x){}mark();stat()}else if(a==='def')defaults();else if(a==='exp')exportSettings();else if(a==='imp')$('impset').click()})}
+  stat()}
+function stat(){var s=$('bsSt'),n=Object.keys(draft).length;if(!s)return;var er=errs();document.querySelector('#bsBar [data-a=save]').disabled=!n||er.length>0;document.querySelector('#bsBar [data-a=undo]').disabled=!n;
+  if(!n){s.innerHTML='저장됨 · 값을 고치면 저장 전에 원가 변화 표시';return}
+  if(er.length){s.innerHTML='<span class="er">'+label(er[0])+' — '+bad(er[0],num(draft[er[0]]))+'</span>';return}
+  var h='저장 안 한 값 <b>'+n+'칸</b>';if(simmed){var d=simmed.y-simmed.x,pc=simmed.x?d/simmed.x*100:0;h+=' · 평균 제조원가 '+fmt(simmed.x,1)+'원 → <b>'+fmt(simmed.y,1)+'원</b> '+(Math.abs(d)<.05?'(변화 없음)':'<span class="'+(d>0?'up':'dn')+'">('+(d>0?'+':'−')+fmt(Math.abs(pc),2)+'%)</span>')}s.innerHTML=h}
+function later(){clearTimeout(timer);simmed=null;timer=setTimeout(function(){if(Object.keys(draft).length&&!errs().length){try{simmed=simulate()}catch(e){console.warn('미리보기 생략',e)}}stat()},450);stat()}
+function onType(e){var t=e.target;if(!crit(t))return;e.stopImmediatePropagation();var k=keyOf(t),v=num(t.value);if(isFinite(v)&&Math.abs(v-get(k))<1e-9)delete draft[k];else draft[k]=t.value;mark();try{if(/^b-forming/.test(k))window.updateFormingPreviewV55()}catch(x){}later()}
+window.addEventListener('input',onType,true);
+window.addEventListener('change',function(e){if(crit(e.target))e.stopImmediatePropagation()},true);
+window.addEventListener('focusout',function(e){var t=e.target;if(!crit(t))return;e.stopImmediatePropagation();if(t.classList.contains('v65-rate-input')&&isFinite(num(t.value)))t.value=fmt(num(t.value));},true);
+window.addEventListener('keydown',function(e){if(e.key==='Enter'&&crit(e.target)&&!e.isComposing){e.preventDefault();save()}},true);
+function log(list){try{var K='dbfastec_bom_edit_log_v1',L=JSON.parse(localStorage.getItem(K)||'[]');if(!Array.isArray(L))L=[];var u='이름없음';try{u=JSON.parse(localStorage.getItem('dbfastec_bom_gsync_v1')||'{}').user||u}catch(e){}L.unshift({t:Date.now(),u:u,c:'단가산정 기준',d:list.join(' · '),src:'base'});localStorage.setItem(K,JSON.stringify(L.slice(0,1000)))}catch(e){console.warn(e)}}
+function save(){var ks=Object.keys(draft);if(!ks.length)return typeof toast==='function'&&toast('바뀐 값 없음');var er=errs();if(er.length){stat();return}
+  var list=ks.map(function(k){return label(k)+' '+fmt(get(k))+'→'+fmt(num(draft[k]))}),s=simmed||simulate();
+  ks.forEach(function(k){put(k,num(draft[k]),BASE,PRICES)});
+  try{localStorage.setItem(LS_BASE,JSON.stringify(BASE));localStorage.setItem(LS_PRICE,JSON.stringify(PRICES))}catch(e){console.error(e);if(typeof toast==='function')toast('저장 실패 — 브라우저 저장공간 부족');return}
+  draft={};simmed=null;log(list);fresh();try{window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'base',reason:'base31'}}));window.dispatchEvent(new CustomEvent('bomDataChanged',{detail:{section:'prices',reason:'base31'}}))}catch(e){}
+  ['renderBase','renderPrice','renderCost','quickCalc'].forEach(function(n){try{if(typeof window[n]==='function')window[n](false)}catch(e){console.error(n,e)}});mark();stat();
+  if(typeof toast==='function')toast('기준값 '+list.length+'칸 저장 · 평균 제조원가 '+fmt(s.x,1)+' → '+fmt(s.y,1)+'원')}
+window.saveBase=save;try{saveBase=save}catch(e){}
+function defaults(){var D=window.__deepBaseV1350({});if(!confirm('모든 칸에 프로그램 기본값을 넣을까요?\n[저장]을 눌러야 원가에 반영'))return;
+  els().forEach(function(e){var k=keyOf(e),v=/^rate/.test(k)?window.__v65Rate.def(k.slice(5)):get(k,D);if(!isFinite(v)||(!v&&v!==0))return;if(Math.abs(v-get(k))<1e-9)delete draft[k];else{draft[k]=String(v);e.value=String(v)}});mark();later()}
+window.resetBase=defaults;try{resetBase=defaults}catch(e){}
+function tags(){[['#view-base .criteria-grid>.card:first-child>.ch',1],['#view-base .criteria-grid>.card+.card>.ch',1],['#v65-process-cost-card>.ch',1],['#view-base .laser-reference-card>.ch',1],['#view-base .material-reference-card>.ch>span:first-child',1],['#view-base .press-reference-card>.ch',0],['#view-base .forming-reference-card>.ch',0]].forEach(function(x){var h=document.querySelector(x[0]);if(h&&!h.querySelector('.bsTag'))h.insertAdjacentHTML('beforeend',x[1]?'<span class="bsTag">원가 반영</span>':'<span class="bsTag ref">참고</span>')});
+  var lz=document.querySelector('#view-base .laser-reference-card>.ch');if(lz)[].forEach.call(lz.childNodes,function(n){if(n.nodeType===3&&/참고 기준/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace('참고 기준','단가')});
+  var m=$('b-matkg'),h=m&&m.closest('.bfld');h=h&&h.querySelector('.hint');if(h)h.textContent='강종 단가가 없을 때만 사용'}
+var rb=window.renderBase;window.renderBase=function(){var r=rb.apply(this,arguments);bar();tags();mark();return r};try{renderBase=window.renderBase}catch(e){}
+window.__bs31After=function(){if(Object.keys(draft).length)mark()};
+window.addEventListener('bomSyncApplied',function(){setTimeout(function(){Object.keys(draft).forEach(function(k){if(Math.abs(num(draft[k])-get(k))<1e-9)delete draft[k]});var v=$('view-base');if(v&&!v.classList.contains('hidden')){mark();later()}},300)});
+window.addEventListener('beforeunload',function(e){if(Object.keys(draft).length){e.preventDefault();e.returnValue=''}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('header .tabs button[id^="tab-"],[data-tab]');if(b&&b.id!=='tab-base'&&Object.keys(draft).length&&typeof toast==='function')toast('단가산정 기준 저장 안 한 값 '+Object.keys(draft).length+'칸 있음')},true);
+window.__bs31State=function(){return {draft:draft,sim:simmed}};
+function boot(){bar();tags();mark()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',function(){setTimeout(boot,1500)},{once:true});
+})();
+</script>
+<style id="v1383-mathint-css">
+#mHint{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 10px;font-size:12px;color:#475569}#mHint:empty{display:none}
+#mHint button{border:1px solid #c7d2e5;background:#fff;color:#0f172a;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}#mHint button:hover{background:#eef3fb}
+</style>
+<script id="v1383-mathint">
+(function(){
+var G=['STS430','STS304','STS201','EGI','HGI','PO','CR'];
+function grade(t){t=String(t||'').toUpperCase().replace(/\s/g,'');for(var i=0;i<G.length;i++)if(t.indexOf(G[i])===0)return G[i];return ''}
+function find(p){var out=[],k=[];try{k=bomKids(productBomRoot(p))||[]}catch(e){}
+  k.forEach(function(b){if(b.kind!=='원자재')return;var g=grade(b.name),m=String(b.spec||'').match(/^\s*(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)/);if(g&&m&&+m[1]>0&&+m[1]<=12)out.push({g:g,t:m[1],w:m[2],l:'',s:'BOM 코일'})});
+  var m=String(p.spec||'').match(/(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)/);if(m&&+m[1]>0&&+m[1]<=12)out.push({g:out[0]?out[0].g:'',t:m[1],w:m[2],l:m[3],s:'규격'});
+  return out}
+window.__matHint=function(p){var h=document.querySelector('#overlay .material-editor-head');if(!h)return;var b=document.getElementById('mHint');if(!b){b=document.createElement('div');b.id='mHint';h.insertAdjacentElement('afterend',b)}
+  var v=function(i){var e=document.getElementById(i);return e?String(e.value).trim():''},full=+v('m-thickness')&&+v('m-width')&&+v('m-length'),L=full?[]:find(p);b.innerHTML='';if(!L.length)return;b.appendChild(document.createTextNode('재료비 0원 · 치수 필요'));
+  L.forEach(function(x){var t=document.createElement('button');t.type='button';t.textContent=x.s+' '+(x.g?x.g+' ':'')+x.t+'×'+x.w+(x.l?'×'+x.l:'')+' 넣기';t.onclick=function(){
+    var set=function(i,val,ev){var e=document.getElementById(i);if(!e||val==='')return;e.value=val;e.dispatchEvent(new Event(ev||'input',{bubbles:true}))};
+    if(x.g){set('m-grade',x.g,'change')}set('m-thickness',x.t);set('m-width',x.w);if(x.l)set('m-length',x.l);b.innerHTML='';b.appendChild(document.createTextNode(x.l?'넣음 · 확인 뒤 저장':'넣음 · 길이 입력 뒤 저장'));if(!x.l){var e=document.getElementById('m-length');if(e)e.focus({preventScroll:true})}};b.appendChild(t)})};
 })();
 </script>
 </body>
