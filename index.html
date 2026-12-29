@@ -5,7 +5,7 @@
 <script>window.__buyMap=function(){var m={},b=null;try{m=JSON.parse(localStorage.getItem("dbfastec_bom_purchase_prices_v1")||"{}")||{}}catch(e){}try{b=BASE.buyPrices}catch(e){}if(b)Object.keys(b).forEach(function(k){if(Number(b[k])>0)m[k]=Number(b[k]);else delete m[k]});return m};</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script>window.APP_BUILD='v1384';</script>
+<script>window.APP_BUILD='v1385';</script>
 <script id="v1350-ls-read-cache">
 /* 같은 저장자료(수백 KB~1.5MB)를 제품 901개마다 다시 풀어 읽어 화면이 멈추던 것 방지.
    __lsr(키,기본값) = 읽기 전용 공용 객체. 받은 쪽에서 고치지 말 것(고칠 때는 각 블록의 read 사용) */
@@ -193,17 +193,17 @@ html.dbf-main-ready #dbfFullPageLoader{opacity:0!important;visibility:hidden!imp
   },15000);
 })();
 </script>
-<title>제품별 제조원가 통합관리 v138.4 | (주)동방파스텍</title>
+<title>제품별 제조원가 통합관리 v138.5 | (주)동방파스텍</title>
 <style id="v1336-version-first-paint-lock-style">
 /* 로딩 중 누적 구버전 스크립트가 버전 문구를 순차 변경해도 화면에는 최종 버전만 표시 */
 html body header #bomUserVersionWrap #bomAppVer{font-size:12px!important;white-space:nowrap!important}
-html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.4'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
+html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.5'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
 </style>
 <script id="v1336-browser-title-first-lock-script">
 (function(){
   'use strict';
-  var FINAL_VERSION='v138.4';
-  var FINAL_TITLE='제품별 제조원가 통합관리 v138.4 | (주)동방파스텍';
+  var FINAL_VERSION='v138.5';
+  var FINAL_TITLE='제품별 제조원가 통합관리 v138.5 | (주)동방파스텍';
   window.__DBF_FINAL_VERSION=FINAL_VERSION;
   window.__DBF_FINAL_TITLE=FINAL_TITLE;
   window.__dbfBlockedTitleWrites=0;
@@ -1896,12 +1896,12 @@ header .tabs #tab-dashboard.on{
 <button hidden id="salesImportBtn" onclick="document.getElementById('salesExcelInput').click()" title="거래처·제품·공용/전용/비규격 구분을 불러옵니다" type="button">📥 매출 엑셀</button>
 <button id="bomEditLogBtn" onclick="if(window.openBomEditLog){window.openBomEditLog()}" title="BOM 프로그램 수정이력" type="button">🕘 수정이력</button>
 <button id="bomSyncBtn" onclick="if(window.bomSyncSave){window.bomSyncSave(false)}" title="현재 변경사항을 구글시트에 즉시 저장·병합" type="button"><span class="sync-main">🔄 동기화</span><span class="sync-time"> · 미실행</span></button>
-<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.4</span></span>
+<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.5</span></span>
 <script id="v1336-visible-version-first-lock-script">
 (function(){
   'use strict';
   var el=document.getElementById('bomAppVer');if(!el)return;
-  var FIXED='버전 v138.4';
+  var FIXED='버전 v138.5';
   var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   if(!desc||!desc.get||!desc.set)return;
   try{
@@ -1911,7 +1911,7 @@ header .tabs #tab-dashboard.on{
       get:function(){return desc.get.call(el)},
       set:function(v){if(String(v||'')!==FIXED)window.__dbfBlockedVersionWrites=(window.__dbfBlockedVersionWrites||0)+1;return FIXED}
     });
-    el.setAttribute('data-version-locked','v138.4');
+    el.setAttribute('data-version-locked','v138.5');
   }catch(e){}
 })();
 </script>
@@ -16044,7 +16044,8 @@ window.refreshDrawingAggregatesV88=refreshAggregates;
   function materialObject(){return{mode:val('qk-matmode')||'dimension',grade:val('qk-grade')||'EGI',density:val('qk-density'),unitPrice:val('qk-matkg'),thickness:val('qk-t'),width:val('qk-w'),length:val('qk-l'),qty:val('qk-useqty')||1,allow:val('qk-allow')||'auto',scrapW:val('qk-sw'),scrapL:val('qk-sl'),recoverWeight:val('qk-recoverw'),laserMultiplier:multiplier};}
   function laserDetail(){var md=materialObject(),t=n(md.thickness),w=n(md.width),l=n(md.length),use=n(md.qty)||1,r=nearestRate(t),per=Math.max(0,(w+l)*2),raw=r.p*per*use,m=multiplier>0?multiplier:1;return{t:t,w:w,l:l,useQty:use,rateT:r.t,rate:r.p,perimeter:per,raw:raw,mult:m,base:raw*m,ready:t>0&&w>0&&l>0&&r.p>0}}
   function unitBase(s){var mode=modeOf(s);if(isLaser(s.proc)&&mode==='flat'){var ld=laserDetail();return ld.ready?ld.base:0}var p=price(s.proc);return mode==='flat'?n(p.flat):n(s.st)*n(p.rate)}
-  function applied(s){if(s.override!==''&&s.override!=null)return n(s.override);var b=unitBase(s);return modeOf(s)==='flat'?b*defaultQty(s):b}
+  var qw41=0;function plate41(s){return !!(window.__plate41&&window.__plate41.is(s&&s.proc))}
+  function applied(s){if(s.override!==''&&s.override!=null)return n(s.override);var b=unitBase(s);if(plate41(s))return qw41*window.__plate41.rate(s.proc);return modeOf(s)==='flat'?b*defaultQty(s):b}
   function setVersion(){var v=id('bomAppVer');if(v)v.textContent=(v.textContent||('버전 '+VER)).replace(/v\d+/,VER);if(window.__legacyDocumentTitleV99)window.__legacyDocumentTitleV99=/v\d+/.test(window.__legacyDocumentTitleV99)?window.__legacyDocumentTitleV99.replace(/v\d+/,VER):window.__legacyDocumentTitleV99+' '+VER}
   function rewriteHeader(){var t=document.querySelector('#view-quick .quick-step-table');if(!t)return;var h=t.querySelector('thead tr');if(h)h.innerHTML='<th style="width:52px">순서</th><th>공정명</th><th>구분</th><th>파트</th><th>설비</th><th class="num">S/T(초)</th><th class="num">수량</th><th>구분방식</th><th class="num">기본단가</th><th class="num">적용단가(개당)</th><th style="width:94px">이동·삭제</th>';var f=t.querySelector('tfoot tr');if(f)f.innerHTML='<td colspan="9" class="num strong">공정비 합계</td><td class="num cost" id="qk-procsum">0</td><td></td>';}
   function row(s,i){var mode=modeOf(s),qty=defaultQty(s),base=unitBase(s),laser=isLaser(s.proc),ov=s.override!==''&&s.override!=null;return '<tr data-i="'+i+'" class="'+(laser?'q89-laser-row':'')+'" ondragover="quickDragOver(event,'+i+')" ondragleave="quickDragLeave(event)" ondrop="quickDropStep(event,'+i+')">'+
@@ -16060,7 +16061,7 @@ window.refreshDrawingAggregatesV88=refreshAggregates;
     '<td><input class="q89-override '+(ov?'ov':'')+'" value="'+(ov?esc(s.override):'')+'" placeholder="'+money(applied(s))+'" inputmode="decimal" oninput="this.classList.toggle(\'ov\',this.value!==\'\');quickStepChange('+i+',\'override\',this.value)"></td>'+
     '<td><div class="q89-actions"><button type="button" class="move" '+(i===0?'disabled':'')+' onclick="quickMoveStep('+i+',-1)">▲</button><button type="button" class="move" '+(i===Q.length-1?'disabled':'')+' onclick="quickMoveStep('+i+',1)">▼</button><button type="button" class="delete" onclick="quickDeleteStep('+i+')">✕</button></div></td></tr>'}
   function renderSteps(){rewriteHeader();var b=id('qk-stepbody');if(b)b.innerHTML=Q.map(row).join('')}
-  function updateRow(i){var s=Q[i],tr=document.querySelector('#qk-stepbody tr[data-i="'+i+'"]');if(!s||!tr)return;var laser=isLaser(s.proc),mode=modeOf(s),sel=tr.querySelector('.q89-mode'),qty=tr.querySelector('.q89-qty');tr.classList.toggle('q89-laser-row',laser);if(sel){sel.disabled=laser;sel.value=mode;if(laser)sel.title='레이저는 제품 치수 자동산출 방식으로 고정됩니다.';else sel.removeAttribute('title')}if(qty){if(mode==='flat'&&!n(qty.value)){s.qty=defaultQty(s);qty.value=s.qty}qty.disabled=mode==='time'}var bc=tr.querySelector('.q89-base'),ov=tr.querySelector('.q89-override');if(bc)bc.textContent=money(unitBase(s));if(ov)ov.placeholder=money(applied(s))}
+  function updateRow(i){var s=Q[i],tr=document.querySelector('#qk-stepbody tr[data-i="'+i+'"]');if(!s||!tr)return;var laser=isLaser(s.proc),mode=modeOf(s),sel=tr.querySelector('.q89-mode'),qty=tr.querySelector('.q89-qty');tr.classList.toggle('q89-laser-row',laser);if(sel){sel.disabled=laser;sel.value=mode;if(laser)sel.title='레이저는 제품 치수 자동산출 방식으로 고정됩니다.';else sel.removeAttribute('title')}if(qty){if(mode==='flat'&&!n(qty.value)){s.qty=defaultQty(s);qty.value=s.qty}qty.disabled=mode==='time'}var bc=tr.querySelector('.q89-base'),ov=tr.querySelector('.q89-override');if(bc)bc.textContent=money(unitBase(s));if(ov)ov.placeholder=money(applied(s));if(qty&&plate41(s)){qty.value=Number(qw41.toFixed(4));qty.disabled=true;qty.title='제품 중량(kg/개) 자동'}else if(qty&&qty.title){qty.title='';if(mode==='flat')qty.value=defaultQty(s)}}
   function fillProducts(){var e=id('qk-product');if(!e)return;var cur=e.value,ps=products();e.innerHTML='<option value="">직접 산정(제품 미선택)</option>'+ps.map(function(p,i){return'<option value="'+i+'">'+esc(p.pn)+' | '+esc(p.item)+' | '+esc(p.spec||'')+'</option>'}).join('');if(cur!==''&&ps[+cur])e.value=cur;var c=id('qk-product-count');if(c)c.textContent='전체 '+ps.length.toLocaleString()+'개'}
   window.quickMaterialMode=function(){var direct=val('qk-matmode')==='direct';document.querySelectorAll('.qk-dim').forEach(function(e){e.classList.toggle('hidden',direct)});document.querySelectorAll('.qk-direct').forEach(function(e){e.classList.toggle('hidden',!direct)})};
   window.quickGradeChange=function(){var g=val('qk-grade');try{setVal('qk-density',gradeDensity(g));var m=id('qk-matkg');if(m)m.placeholder=gradePrice(g)}catch(e){}};
@@ -16068,8 +16069,8 @@ window.refreshDrawingAggregatesV88=refreshAggregates;
   function ensureLaserBox(){var b=id('q89-laser-formula');if(!b){b=document.createElement('div');b.id='q89-laser-formula';b.className='q89-laser-formula';var total=id('qk-total');if(total)total.insertAdjacentElement('afterend',b)}return b}
   function renderLaserFormula(){var box=ensureLaserBox(),has=Q.some(function(s){return isLaser(s.proc)});if(!box)return;if(!has){box.classList.remove('show');box.innerHTML='';return}var d=laserDetail(),near=Math.abs(d.t-d.rateT)>.0001?' · 최근접 기준 '+fmt(d.rateT,2)+'T':'';box.classList.add('show');var title='<div class="lf-title"><span>✨ 레이저 가공비 산출식</span><label class="q89-laser-mult">기본단가 배수 <input id="qk-laser-multiplier" value="'+esc(Math.round(d.mult*1000)/1000)+'" inputmode="decimal" oninput="quickLaserMultiplierV89(this.value)"> 배</label></div>';if(!d.ready){box.innerHTML=title+'<div class="lf-formula">재료비 자동산정의 <b>두께·재료폭·길이</b>를 입력하면 레이저 기준단가가 계산됩니다.<br>계산식: 두께별 mm당 단가 × [(재료폭 + 길이) × 2] × 소재수량 × 기본단가 배수</div>';return}box.innerHTML=title+'<div class="lf-formula">두께 <b>'+fmt(d.t,2)+'T</b>'+near+' → <b>'+fmt(d.rate,3)+'원/mm</b><br>둘레 = ('+fmt(d.w,1)+' + '+fmt(d.l,1)+') × 2 = <b>'+fmt(d.perimeter,1)+'mm</b><br>산출 기본단가 = '+fmt(d.rate,3)+' × '+fmt(d.perimeter,1)+' × '+fmt(d.useQty,2)+' = <b>'+money(d.raw)+'원</b><br>레이저 공정 기본단가(1단위) = '+money(d.raw)+' × '+fmt(d.mult,3)+'</div><div class="lf-result">레이저 기본단가 '+money(d.base)+'원/개</div>'}
   window.quickLaserMultiplierV89=function(v){multiplier=n(v)>0?n(v):1;Q.forEach(function(s,i){if(isLaser(s.proc))updateRow(i)});window.quickCalc()};
-  window.quickCalc=function(){if(!id('qk-summary'))return;var md=materialObject(),ov={material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):'',matkg:val('qk-matkg')},m;try{m=calculateMaterial(Q,ov)}catch(e){m={mode:md.mode,calcW:n(md.width),calcL:n(md.length),weight:n(val('qk-matw')),unit:n(md.unitPrice),scrapCredit:0,net:n(val('qk-matw'))*n(md.unitPrice)}}var proc=Q.reduce(function(a,s){return a+applied(s)},0),ovhR=n(val('qk-ovh')),def=n(val('qk-defect')),prof=n(val('qk-profit')),ovh=(n(m.net)+proc)*ovhR/100,sub=n(m.net)+proc+ovh,cost=def>0?sub/(1-def/100):sub,sale=cost*(1+prof/100),order=n(val('qk-orderqty'))||1,P35=val('qk-product')===''?null:products()[+val('qk-product')]||null,own35={mat:n(m.net),proc:proc,ovh:ovh,material:m},bom=null;if(P35&&window.__bomRoll35&&Q.some(function(s){return /조립/.test(s.proc)})){bom=window.__bomRoll35(P35);if(!bom.lines)bom=null}if(bom){sub+=bom.base;cost=def>0?sub/(1-def/100):sub;sale=cost*(1+prof/100)}if(id('qk-procsum'))id('qk-procsum').textContent=money(proc);if(id('qk-material-result'))id('qk-material-result').innerHTML='<div class="mr"><span class="k">적용 치수</span><span class="v">'+(m.mode==='direct'?'직접 중량':fmt(m.calcW,1)+' × '+fmt(m.calcL,1)+' mm')+'</span></div><div class="mr"><span class="k">총중량</span><span class="v">'+n(m.weight).toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg</span></div><div class="mr"><span class="k">kg 단가</span><span class="v">'+money(m.unit)+' 원</span></div><div class="mr"><span class="k">회수 차감</span><span class="v">− '+money(m.scrapCredit)+' 원</span></div><div class="mr total"><span class="k">순 재료비</span><span class="v">'+money(m.net)+' 원</span></div>';id('qk-summary').innerHTML=(function(){var r=function(l,v,c){return '<div class="srow '+(c||'')+'"><span class="lab">'+l+'</span><span class="val">'+v+' 원</span></div>'},b=bom,t=b?'본제품 ':'';
-return r(t+'재료비',money(m.net))+(b?r('하위 재료비','+ '+money(b.mat),'bl'):'')+r(t+'가공비',money(proc))+(b?r('하위 가공비','+ '+money(b.proc),'bl'):'')+r(t+'제조경비 ('+fmt(ovhR,1)+'%)',money(ovh))+(b?r('하위 제조경비','+ '+money(b.ovh),'bl')+r('소계',money(sub)):'')+r('불량반영 ('+fmt(def,1)+'%)',money(cost))+r('개당 제조원가'+(b?' (하위 포함)':''),money(cost),'total')+r('개당 판매가 참고',money(sale),'saleline')})();if(id('qk-total'))id('qk-total').innerHTML='<div class="big">'+money(sale)+' 원 / 개</div><div class="sub">수량 '+money(order)+'개 · 판매가 참고 총액 '+money(sale*order)+'원 · 제조원가 총액 '+money(cost*order)+'원</div>';renderLaserFormula();window.QUICK_LAST={material:m,proc:proc,ovh:ovh,cost:cost,sale:sale};if(window.__quick35)window.__quick35(P35,Q.map(function(s){return {proc:s.proc}}),own35,def)}
+  window.quickCalc=function(){if(!id('qk-summary'))return;var md=materialObject(),ov={material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):'',matkg:val('qk-matkg')},m;try{m=window.calculateMaterialCost(Q,ov)}catch(e){m={mode:md.mode,calcW:n(md.width),calcL:n(md.length),weight:n(val('qk-matw')),unit:n(md.unitPrice),scrapCredit:0,net:n(val('qk-matw'))*n(md.unitPrice)}}qw41=n(m.weight);Q.forEach(function(s,i){updateRow(i)});var P41=val('qk-product')===''?null:products()[+val('qk-product')]||null,ix41=P41&&window.__dup41?window.__dup41.idx(P41,Q):[],cut41=ix41.reduce(function(a,i){return a+applied(Q[i])},0),proc=Q.reduce(function(a,s){return a+applied(s)},0)-cut41,ovhR=n(val('qk-ovh')),def=n(val('qk-defect')),prof=n(val('qk-profit')),ovh=(n(m.net)+proc)*ovhR/100,sub=n(m.net)+proc+ovh,cost=def>0?sub/(1-def/100):sub,sale=cost*(1+prof/100),order=n(val('qk-orderqty'))||1,P35=val('qk-product')===''?null:products()[+val('qk-product')]||null,own35={mat:n(m.net),proc:proc,ovh:ovh,material:m,dupCut:cut41,dupIdx:cut41?ix41:[],dupNames:cut41?ix41.map(function(i){return Q[i].proc}):[]},bom=null;if(P35&&window.__bomRoll35&&Q.some(function(s){return /조립/.test(s.proc)})){bom=window.__bomRoll35(P35);if(!bom.lines)bom=null}if(bom){sub+=bom.base;cost=def>0?sub/(1-def/100):sub;sale=cost*(1+prof/100)}if(id('qk-procsum'))id('qk-procsum').textContent=money(proc);if(id('qk-material-result'))id('qk-material-result').innerHTML='<div class="mr"><span class="k">적용 치수</span><span class="v">'+(m.mode==='direct'?'직접 중량':fmt(m.calcW,1)+' × '+fmt(m.calcL,1)+' mm')+'</span></div><div class="mr"><span class="k">총중량</span><span class="v">'+n(m.weight).toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg</span></div><div class="mr"><span class="k">kg 단가</span><span class="v">'+money(m.unit)+' 원</span></div><div class="mr"><span class="k">회수 차감</span><span class="v">− '+money(m.scrapCredit)+' 원</span></div><div class="mr total"><span class="k">순 재료비</span><span class="v">'+money(m.net)+' 원</span></div>';id('qk-summary').innerHTML=(function(){var r=function(l,v,c){return '<div class="srow '+(c||'')+'"><span class="lab">'+l+'</span><span class="val">'+v+' 원</span></div>'},b=bom,t=b?'본제품 ':'';
+return r(t+'재료비',money(m.net))+(b?r('하위 재료비','+ '+money(b.mat),'bl'):'')+r(t+'가공비'+(cut41?' <small class="d41s">하위에서 계산 '+money(cut41)+'원 뺌</small>':''),money(proc))+(b?r('하위 가공비','+ '+money(b.proc),'bl'):'')+r(t+'제조경비 ('+fmt(ovhR,1)+'%)',money(ovh))+(b?r('하위 제조경비','+ '+money(b.ovh),'bl')+r('소계',money(sub)):'')+r('불량반영 ('+fmt(def,1)+'%)',money(cost))+r('개당 제조원가'+(b?' (하위 포함)':''),money(cost),'total')+r('개당 판매가 참고',money(sale),'saleline')})();if(id('qk-total'))id('qk-total').innerHTML='<div class="big">'+money(sale)+' 원 / 개</div><div class="sub">수량 '+money(order)+'개 · 판매가 참고 총액 '+money(sale*order)+'원 · 제조원가 총액 '+money(cost*order)+'원</div>';renderLaserFormula();window.QUICK_LAST={material:m,proc:proc,ovh:ovh,cost:cost,sale:sale};if(window.__quick35)window.__quick35(P35,Q.map(function(s){return {proc:s.proc}}),own35,def)}
   window.quickStepChange=function(i,f,v){var s=Q[i];if(!s)return;s[f]=v;if(f==='proc'&&isLaser(v)){s.calcMode='flat';if(!n(s.qty))s.qty=1}else if(f==='calcMode'){s.calcMode=v;if(v==='flat'&&!n(s.qty))s.qty=defaultQty(s)}updateRow(i);window.quickAllowanceChange();window.quickCalc()};
   window.__quickQ={get:function(){return JSON.stringify(Q)},set:function(j){Q=JSON.parse(j);renderSteps()}};
   window.quickAddStep=function(){Q.push({proc:'',gubun:'',part:'',equip:'',st:'',qty:1,calcMode:'time',override:''});renderSteps();window.quickCalc();var rows=document.querySelectorAll('#qk-stepbody tr'),tr=rows[rows.length-1];if(tr){var p=tr.querySelector('.q89-proc');if(p)p.focus()}};
@@ -16081,8 +16082,8 @@ return r(t+'재료비',money(m.net))+(b?r('하위 재료비','+ '+money(b.mat),'
   window.quickDragLeave=function(ev){var tr=ev.currentTarget;if(tr&&!tr.contains(ev.relatedTarget))tr.classList.remove('qk-drop-before','qk-drop-after')};
   window.quickDropStep=function(ev,target){ev.preventDefault();var from=dragIndex;if(from==null&&ev.dataTransfer)from=parseInt(ev.dataTransfer.getData('text/plain'),10);if(!Number.isInteger(from)||from<0||from>=Q.length){window.quickDragEnd();return}var tr=ev.currentTarget,r=tr.getBoundingClientRect(),insert=target+(ev.clientY>r.top+r.height/2?1:0),x=Q.splice(from,1)[0];if(from<insert)insert--;insert=Math.max(0,Math.min(insert,Q.length));Q.splice(insert,0,x);dragIndex=null;clearDrag();renderSteps();window.quickCalc()};
   window.quickDragEnd=function(){dragIndex=null;clearDrag()};
-  window.quickLoadProduct=function(){var idx=val('qk-product'),p=idx===''?null:products()[+idx],old=p&&typeof OV!=='undefined'?(OV[p.pn]||{}):{},md=old.material||{};setVal('qk-name',p?(p.item+' · '+p.pn):'');Q=p?(p.steps||[]).map(function(s,i){return{proc:s.proc||'',gubun:s.gubun||'',part:s.part||'',equip:s.equip||'',st:s.st==null?'':s.st,qty:s.qty==null||s.qty===''?defaultQty(s):s.qty,calcMode:modeOf(s),override:old.steps&&old.steps[i]!=null?old.steps[i]:''}}):[{proc:'',gubun:'',part:'',equip:'',st:'',qty:1,calcMode:'time',override:''}];multiplier=n(md.laserMultiplier)>0?n(md.laserMultiplier):1;try{if(typeof fillGradeSelect==='function')fillGradeSelect('qk-grade',md.grade||'EGI')}catch(e){}setVal('qk-matmode',md.mode||((old.matw!=null&&old.matw!=='')?'direct':'dimension'));setVal('qk-density',(md.density!=null&&md.density!=='')?md.density:(typeof gradeDensity==='function'?gradeDensity(md.grade||'EGI'):''));setVal('qk-matkg',old.matkg!==undefined?old.matkg:(md.unitPrice||''));setVal('qk-t',md.thickness||'');setVal('qk-w',md.width||'');setVal('qk-l',md.length||'');setVal('qk-useqty',md.qty||1);setVal('qk-allow',md.allow||'auto');setVal('qk-sw',md.scrapW||'');setVal('qk-sl',md.scrapL||'');setVal('qk-matw',old.matw||md.weight||'');setVal('qk-recoverw',md.recoverWeight||0);setVal('qk-ovh',old.ovh!==undefined?old.ovh:(typeof BASE!=='undefined'?BASE.ovh:0));setVal('qk-defect',typeof BASE!=='undefined'?BASE.defect:0);setVal('qk-profit',old.profit!==undefined?old.profit:(typeof BASE!=='undefined'?BASE.profit:0));window.quickMaterialMode();window.quickGradeChange();window.quickAllowanceChange();renderSteps();window.quickCalc()};
-  window.quickSaveToProduct=function(){var idx=val('qk-product');if(idx===''){if(typeof toast==='function')toast('저장할 기존 제품을 선택하세요');return}var p=products()[+idx];if(!p)return;var steps=[],ovs={};Q.forEach(function(s){if(!(clean(s.proc)||clean(s.st)))return;var i=steps.length,mode=modeOf(s);steps.push({proc:clean(s.proc),gubun:clean(s.gubun),part:clean(s.part),equip:clean(s.equip),st:clean(s.st)===''?'':n(s.st),qty:mode==='flat'?defaultQty(s):1,calcMode:mode});if(s.override!==''&&s.override!=null)ovs[i]=n(s.override)});p.steps=steps;var md=materialObject(),cm;try{cm=calculateMaterial(steps,{material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):'',matkg:val('qk-matkg')})}catch(e){cm={weight:n(val('qk-matw'))}}var prev=(typeof OV!=='undefined'&&OV[p.pn])||{};OV[p.pn]=Object.assign({},prev,{steps:ovs,material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):cm.weight,matkg:val('qk-matkg'),ovh:val('qk-ovh'),profit:val('qk-profit')});try{saveProd();saveOV();if(typeof LS_PRICE!=='undefined')localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));if(typeof buildFilters==='function')buildFilters();if(typeof renderCost==='function')renderCost(false);clearTimeout(syncTimer);syncTimer=window.__v123QueueSync?window.__v123QueueSync():null;if(typeof toast==='function')toast('제품별 원가 팝업과 같은 공정 기준으로 저장했습니다')}catch(e){console.error(e)}};
+  window.quickLoadProduct=function(){var idx=val('qk-product'),p=idx===''?null:products()[+idx],old=p&&typeof OV!=='undefined'?(OV[p.pn]||{}):{},md=old.material||{};setVal('qk-name',p?(p.item+' · '+p.pn):'');Q=p?(p.steps||[]).map(function(s,i){return{proc:s.proc||'',gubun:s.gubun||'',part:s.part||'',equip:s.equip||'',st:s.st==null?'':s.st,qty:s.qty==null||s.qty===''?defaultQty(s):s.qty,calcMode:modeOf(s),override:old.steps&&old.steps[i]!=null?old.steps[i]:''}}):[{proc:'',gubun:'',part:'',equip:'',st:'',qty:1,calcMode:'time',override:''}];multiplier=n(md.laserMultiplier)>0?n(md.laserMultiplier):1;try{if(typeof fillGradeSelect==='function')fillGradeSelect('qk-grade',md.grade||'EGI')}catch(e){}setVal('qk-matmode',md.mode||((old.matw!=null&&old.matw!=='')?'direct':'dimension'));setVal('qk-density',(md.density!=null&&md.density!=='')?md.density:(typeof gradeDensity==='function'?gradeDensity(md.grade||'EGI'):''));setVal('qk-matkg',old.matkg!==undefined?old.matkg:(md.unitPrice||''));setVal('qk-t',md.thickness||'');setVal('qk-w',md.width||'');setVal('qk-l',md.length||'');setVal('qk-useqty',md.qty||1);setVal('qk-allow',md.allow||'auto');setVal('qk-sw',md.scrapW||'');setVal('qk-sl',md.scrapL||'');setVal('qk-matw',old.matw||md.weight||'');setVal('qk-recoverw',md.recoverWeight||0);setVal('qk-ovh',old.ovh!=null&&old.ovh!==''?old.ovh:(typeof BASE!=='undefined'?BASE.ovh:0));setVal('qk-defect',typeof BASE!=='undefined'?BASE.defect:0);setVal('qk-profit',old.profit!=null&&old.profit!==''?old.profit:(typeof BASE!=='undefined'?BASE.profit:0));window.quickMaterialMode();window.quickGradeChange();window.quickAllowanceChange();renderSteps();window.quickCalc()};
+  window.quickSaveToProduct=function(){var idx=val('qk-product');if(idx===''){if(typeof toast==='function')toast('저장할 기존 제품을 선택하세요');return}var p=products()[+idx];if(!p)return;var steps=[],ovs={};Q.forEach(function(s){if(!(clean(s.proc)||clean(s.st)))return;var i=steps.length,mode=modeOf(s);steps.push({proc:clean(s.proc),gubun:clean(s.gubun),part:clean(s.part),equip:clean(s.equip),st:clean(s.st)===''?'':n(s.st),qty:mode==='flat'?defaultQty(s):1,calcMode:mode});if(s.override!==''&&s.override!=null)ovs[i]=n(s.override)});p.steps=steps;var md=materialObject(),cm;try{cm=window.calculateMaterialCost(steps,{material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):'',matkg:val('qk-matkg')})}catch(e){cm={weight:n(val('qk-matw'))}}var prev=(typeof OV!=='undefined'&&OV[p.pn])||{};OV[p.pn]=Object.assign({},prev,{steps:ovs,material:md,matw:val('qk-matmode')==='direct'?val('qk-matw'):cm.weight,matkg:val('qk-matkg'),ovh:val('qk-ovh')!==''&&n(val('qk-ovh'))===n(BASE.ovh)?'':val('qk-ovh'),profit:val('qk-profit')!==''&&n(val('qk-profit'))===n(BASE.profit)?'':val('qk-profit')});try{saveProd();saveOV();if(typeof LS_PRICE!=='undefined')localStorage.setItem(LS_PRICE,JSON.stringify(PRICES));if(typeof buildFilters==='function')buildFilters();if(typeof renderCost==='function')renderCost(false);clearTimeout(syncTimer);syncTimer=window.__v123QueueSync?window.__v123QueueSync():null;if(typeof toast==='function')toast('제품별 원가 팝업과 같은 공정 기준으로 저장했습니다')}catch(e){console.error(e)}};
   window.quickReset=function(){setVal('qk-product','');window.quickLoadProduct()};
   function renderQuickV89(){fillProducts();rewriteHeader();if(!Q.length)window.quickLoadProduct();else{renderSteps();window.quickCalc()}}
   window.renderQuick=renderQuickV89;
@@ -22290,6 +22291,7 @@ header .tabs #tab-dashboard.on{
     var custom=!!(ov.steps&&Object.keys(ov.steps).some(function(k){var v=ov.steps[k];return v!=null&&v!==''}))||!!ov.material||!!ov.matw||!!ov.matkg||!!ov.ovh||!!ov.profit;
     return {proc:proc,mat:mat,grossMat:n(matInfo.gross),scrapCredit:n(matInfo.scrapCredit),material:matInfo,ovh:ovh,ovhR:ovhR,base:base,withDef:withDef,sale:sale,profR:profR,matw:weight,matkg:n(matInfo.unit),custom:custom};
   }
+  window.__plate41={is:isPlate,rate:priceForPlate,w:function(){var d=currentModalCostInput();return n(materialResult(d.steps,d.ov).weight)}};
   finalComputeCost.__v1307PlatingCompute=true;
   finalComputeCost.__v1304PlateCompute=true; /* 이전 지연 설치 코드가 다시 감싸지 않도록 표시 */
   window.computeCost=finalComputeCost;try{computeCost=finalComputeCost}catch(e){}
@@ -23281,12 +23283,52 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
       return root&&typeof window.bomKids==='function'?(window.bomKids(root)||[]):[];
     }catch(e){return []}
   }
-  function resetCache(){cache.clear();purchaseCache=null;cacheTime=Date.now()}
+  function resetCache(){cache.clear();set41.clear();purchaseCache=null;cacheTime=Date.now()}
   window.__bomCalcReset=resetCache;
   window.__v1316ClearBomCostCache=resetCache;
   function freshCache(){if(!cacheTime||Date.now()-cacheTime>180000)resetCache()}
   function cloneBase(c){var o={};Object.keys(c||{}).forEach(function(k){o[k]=c[k]});return o}
   function emptyBom(){return {mat:0,proc:0,ovh:0,base:0,count:0,lines:0}}
+
+  /* ---- 겹친 공정: 하위에서 한 번만 ---- */
+  var CUT41=/블랭킹|밴딩|레이저|탭핑|도금|분체|용접/,set41=new Map();
+  function pc41(s){return clean(s&&s.proc)}
+  function cost41(steps,ov){var f=typeof window.computeCost==='function'?window.computeCost:computeCost;return n((f(steps,ov)||{}).proc)}
+  function zero41(steps,ov,ix){var o=cloneBase(ov||{}),m=cloneBase((ov&&ov.steps)||{});ix.forEach(function(i){m[i]=0});o.steps=m;return cost41(steps,ov||{})-cost41(steps,o)}
+  function ov41(p){try{return OV[p.pn]||{}}catch(e){return {}}}
+  /* 이 제품 원가에 실제로 금액이 들어가는 공정 이름(하위 포함) */
+  function procs41(p,stack){
+    var pn=clean(p.pn);if(set41.has(pn))return set41.get(pn);
+    var out={},st=p.steps||[],ov=ov41(p);
+    st.forEach(function(s,i){var k=pc41(s);if(!out[k]&&CUT41.test(k)&&zero41(st,ov,[i])>0)out[k]=1});
+    if(hasAssembly(st)){var b=below41(p,stack);Object.keys(b).forEach(function(k){out[k]=1})}
+    set41.set(pn,out);return out;
+  }
+  function below41(p,stack){
+    var out={};
+    (children(p)||[]).forEach(function(ch){
+      if(isPurchase(ch))return;var c=productFor(ch);if(!c||clean(c.item)!==clean(p.item))return;
+      var pn=clean(c.pn);if(stack.has(pn))return;var nx=new Set(stack);nx.add(pn);
+      var a=procs41(c,nx);Object.keys(a).forEach(function(k){out[k]=1});
+    });
+    return out;
+  }
+  /* 윗제품에서 뺄 공정 줄 번호 */
+  function dup41(p,steps){
+    if(!p||!hasAssembly(steps||[]))return [];
+    freshCache();var b=null,ix=[];
+    (steps||[]).forEach(function(s,i){var k=pc41(s);if(!CUT41.test(k))return;b=b||below41(p,new Set([clean(p.pn)]));if(b[k])ix.push(i)});
+    return ix;
+  }
+  function cut41(p,steps,ov,own){
+    var ix=dup41(p,steps);if(!ix.length)return own;
+    var c=zero41(steps,ov,ix);if(!(c>0))return own;
+    var o=cloneBase(own),names=[];ix.forEach(function(i){var k=pc41(steps[i]);if(names.indexOf(k)<0)names.push(k)});
+    var d=n(typeof BASE!=='undefined'&&BASE.defect);
+    o.proc=n(own.proc)-c;o.ovh=(o.proc+n(o.mat))*n(o.ovhR)/100;o.base=o.proc+n(o.mat)+o.ovh;o.withDef=d>0?o.base/(1-d/100):o.base;o.sale=o.withDef*(1+n(o.profR)/100);
+    o.dupCut=c;o.dupNames=names;o.dupIdx=ix;return o;
+  }
+  window.__dup41={idx:dup41,cut:cut41};
 
   function bomRollup(p,stack){
     var total=emptyBom(),kids=children(p),pm=purchaseMap();
@@ -23333,6 +23375,7 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
     if(cache.has(ck))return cache.get(ck);
     var own=baseCalc(p)||{};
     if(!hasAssembly(p.steps||[])){cache.set(ck,own);return own}
+    own=cut41(p,p.steps||[],ov41(p),own);
     var st=stack||new Set([pn]);
     var bom=bomRollup(p,st),out=combine(own,bom);
     cache.set(ck,out);
@@ -23360,6 +23403,7 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
     var md={laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMode(),grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),recoverWeight:val('m-recoverw'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),weight:val('m-matw')};
     var ov={steps:rs.ovs||{},material:md,matw:modalMode()==='direct'?val('m-matw'):'',matkg:val('m-matkg'),ovh:val('m-ovh'),profit:val('m-profit')};
     var own=typeof window.computeCost==='function'?window.computeCost(rs.steps||[],ov):computeCost(rs.steps||[],ov);
+    try{own=cut41(products()[Number(curIdx)],rs.steps||[],ov,own)}catch(e){}
     return {steps:rs.steps||[],own:own};
   }
   function summaryHtml(own,combined,bom){
@@ -23367,7 +23411,7 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
     return '<div class="srow"><span class="lab">본제품 재료비'+(m.grade?' ('+esc(m.grade)+(m.weight!=null?' · '+Number(n(m.weight).toFixed(4))+'kg':'')+')':'')+'</span><span class="val">'+money(own.mat)+' 원</span></div>'+ 
       '<div class="srow v1316-bom-line"><span class="lab">BOM 재료비</span><span class="val">+ '+money(bom.mat)+' 원</span></div>'+ 
       '<div class="srow v1316-bom-total"><span class="lab">재료비 합계</span><span class="val">'+money(combined.mat)+' 원</span></div>'+ 
-      '<div class="srow"><span class="lab">본제품 가공비</span><span class="val">'+money(own.proc)+' 원</span></div>'+ 
+      '<div class="srow"><span class="lab">본제품 가공비'+(own.dupCut?' <small class="d41s">하위에서 계산 '+money(own.dupCut)+'원 뺌</small>':'')+'</span><span class="val">'+money(own.proc)+' 원</span></div>'+ 
       '<div class="srow v1316-bom-line"><span class="lab">BOM 가공비</span><span class="val">+ '+money(bom.proc)+' 원</span></div>'+ 
       '<div class="srow v1316-bom-total"><span class="lab">가공비 합계</span><span class="val">'+money(combined.proc)+' 원</span></div>'+ 
       '<div class="srow"><span class="lab">본제품 제조경비</span><span class="val">'+money(own.ovh)+' 원</span></div>'+ 
@@ -23392,7 +23436,7 @@ window.addEventListener('load',function(){init();setTimeout(init,150);setTimeout
       '<div class="v1316-cell"><small>BOM 제조경비</small><b>'+money(bom.ovh)+' 원</b></div>'+ 
       '<div class="v1316-cell total"><small>BOM 원가 소계</small><b>'+money(bom.base)+' 원</b></div></div>';
     var sum=document.getElementById('m-summary');if(sum)sum.innerHTML=summaryHtml(mc.own,combined,bom);
-    var ps=document.getElementById('m-procsum');if(ps)ps.textContent=money(combined.proc);
+    var ps=document.getElementById('m-procsum');if(ps)ps.textContent=money(mc.own.proc);
     var unit=document.getElementById('m-unit-cost-v61');if(unit)unit.textContent=money(combined.withDef)+' 원';
     var proc=document.getElementById('m-process-total-v61');if(proc)proc.textContent=money(combined.proc)+' 원';
   }
@@ -25495,11 +25539,11 @@ function bomRollup(p){
 }
 function modalMode(){var b=id('m-mode-direct');return b&&b.classList.contains('on')?'direct':'dimension'}
 function val(x){var e=id(x);return e?e.value:''}
-function modalOwn(steps){
+function modalOwn(steps,p){
   var ovs={};document.querySelectorAll('#overlay #stepbody tr').forEach(function(tr,j){var x=clean(tr.querySelector('.stepov')&&tr.querySelector('.stepov').value);if(x!=='')ovs[j]=x});
   var md={laserMultiplier:window.__lmul?window.__lmul():1,mode:modalMode(),grade:val('m-grade')||'EGI',density:val('m-density'),unitPrice:val('m-matkg'),recoverWeight:val('m-recoverw'),thickness:val('m-thickness'),width:val('m-width'),length:val('m-length'),qty:val('m-useqty')||1,allow:val('m-allow')||'auto',scrapW:val('m-scrapw'),scrapL:val('m-scrapl'),weight:val('m-matw')};
   var ov={steps:ovs,material:md,matw:modalMode()==='direct'?val('m-matw'):'',matkg:val('m-matkg'),ovh:val('m-ovh'),profit:val('m-profit')};
-  try{return typeof window.computeCost==='function'?window.computeCost(steps||[],ov):null}catch(e){return null}
+  try{var own=typeof window.computeCost==='function'?window.computeCost(steps||[],ov):null;return own&&p&&window.__dup41?window.__dup41.cut(p,steps||[],ov,own):own}catch(e){return null}
 }
 function combine(own,bom){
   own=own||{};bom=bom||emptyBom();var def=num(typeof BASE!=='undefined'&&BASE.defect),prof=num(own.profR);
@@ -25517,7 +25561,7 @@ function summaryHtml(own,combined,bom){
   return '<div class="srow"><span class="lab">본제품 재료비'+(grade?' ('+grade+' · '+weight+'kg)':'')+'</span><span class="val">'+money(own.mat)+' 원</span></div>'+ 
   '<div class="srow v1333-bom-line"><span class="lab">BOM 재료비</span><span class="val">+ '+money(bom.mat)+' 원</span></div>'+ 
   '<div class="srow v1333-bom-total"><span class="lab">재료비 합계</span><span class="val">'+money(combined.mat)+' 원</span></div>'+ 
-  '<div class="srow"><span class="lab">본제품 가공비</span><span class="val">'+money(own.proc)+' 원</span></div>'+ 
+  '<div class="srow"><span class="lab">본제품 가공비'+(own.dupCut?' <small class="d41s">하위에서 계산 '+money(own.dupCut)+'원 뺌</small>':'')+'</span><span class="val">'+money(own.proc)+' 원</span></div>'+ 
   '<div class="srow v1333-bom-line"><span class="lab">BOM 가공비</span><span class="val">+ '+money(bom.proc)+' 원</span></div>'+ 
   '<div class="srow v1333-bom-total"><span class="lab">가공비 합계</span><span class="val">'+money(combined.proc)+' 원</span></div>'+ 
   '<div class="srow"><span class="lab">본제품 제조경비</span><span class="val">'+money(own.ovh)+' 원</span></div>'+ 
@@ -25547,14 +25591,14 @@ function renderStable(){
   if(!active){hideStable();return false}
   if(!session.bom||session.rev!==revision){var b=bomRollup(x.p);session.bom=b||emptyBom();session.rev=revision}
   var bom=session.bom;if(!bom||!bom.lines){hideStable();return false}
-  var own=modalOwn(steps);if(!own){schedule(100,220);return false}
+  var own=modalOwn(steps,x.p);if(!own){schedule(100,220);return false}
   var combined=combine(own,bom),box=ensureBox(),sum=id('m-summary');if(!box||!sum)return false;
   var bh=boxHtml(bom,combined),sh=summaryHtml(own,combined,bom);session.boxHtml=bh;session.summaryHtml=sh;
   writing=true;
   try{
     box.setAttribute('data-pn',x.pn);box.classList.add('on');if(box.innerHTML!==bh)box.innerHTML=bh;
     sum.classList.add('v1333-bom-summary');if(sum.innerHTML!==sh)sum.innerHTML=sh;
-    var ps=id('m-procsum');if(ps)ps.textContent=money(combined.proc);
+    var ps=id('m-procsum');if(ps)ps.textContent=money(own.proc);
     var unit=id('m-unit-cost-v61');if(unit)unit.textContent=money(combined.withDef)+' 원';
     var proc=id('m-process-total-v61');if(proc)proc.textContent=money(combined.proc)+' 원';
   }finally{writing=false}
@@ -26771,6 +26815,7 @@ function rowCost(tr){
   if(!tr)return {unit:0,applied:0,mode:'time'};
   var step=stepFromRow(tr),pr=price(step.proc),mode=modeOf(tr,step.proc,pr),unit=0,applied=0,qty=step.qty===''?0:num(step.qty);
   step.calcMode=mode;
+  if(window.__plate41&&window.__plate41.is(step.proc)){var pa=window.__plate41.w()*window.__plate41.rate(step.proc);return {unit:pa,applied:pa,mode:'flat',price:pr}}
   try{if(typeof window.unitBaseStepCostV62==='function')unit=num(window.unitBaseStepCostV62(step))}catch(e){}
   if(window.__laserFlat&&/레이저|laser/i.test(step.proc)&&mode==='flat')try{var lq=qty||1,lv=window.__laserFlat(Object.assign({},step,{qty:lq}),window.__laserMat());if(lv!=null)return{unit:lv/lq,applied:lv,mode:mode,price:pr}}catch(e){}
   if(!unit)try{if(typeof window.baseStepCost==='function')unit=num(window.baseStepCost(step))}catch(e){}
@@ -26800,6 +26845,7 @@ function quickProcessSum(){
     var ov=tr.querySelector('.stepov'),v=ov&&ov.value.trim();
     sum+=v!==''?num(v):rowCost(tr).applied;
   });
+  var bx41=id('m-bom-rollup-v1333');if(bx41&&bx41.classList.contains('on'))return;
   var ps=id('m-procsum');if(ps)ps.textContent=money(sum);
   var p2=id('m-process-total-v61');if(p2)p2.textContent=money(sum)+' 원';
 }
@@ -31604,6 +31650,11 @@ W.__nav34State=function(){return {cur:cur,open:openList.map(function(o){return o
 .t35 input.t35p{width:100%!important;height:25px!important;box-sizing:border-box;border:1px solid #d5dbe6!important;border-radius:6px!important;padding:2px 6px!important;font-size:12px!important;text-align:right!important;background:#fff!important;color:#0f172a!important}
 .t35 input.t35p:focus{outline:0;border-color:#2563eb!important;box-shadow:0 0 0 2px rgba(37,99,235,.14)!important}
 #qk-summary .bl .lab{color:#1d4ed8}
+
+.t35 em.d41{font-style:normal;color:#1d4ed8;background:#eff6ff;border-radius:4px;padding:1px 5px;margin-right:4px}
+.d41s{font-size:11px;font-weight:400;color:#1d4ed8;margin-right:4px}
+tr.d41r>td{background:#eff6ff!important}
+tr.d41r input,tr.d41r select{color:#64748b!important}
 </style>
 <script id="v1384-tree">
 /* 조립 제품 원가표: 제품 → 반제품 → 부품·부자재 → 원자재 (원가 간편산정 · 제품 팝업 공통) */
@@ -31623,9 +31674,6 @@ function linked(c){try{return window.productForBomCode(c.code,c.name,c.spec)||nu
 function buyKey(c){return clean(c.code)||[clean(c.name),clean(c.spec)].join('§')}
 function procs(st){return (st||[]).map(function(s){return clean(s&&s.proc)}).filter(Boolean).join('>')}
 var ORD=['본제품','제품','반제품','부품·부자재','원자재'];
-var CUT=/블랭킹|밴딩|레이저|탭핑|도금|분체|용접/;
-/* 이름이 같은 윗제품과 하위가 같은 공정을 같이 갖고 있으면 두 번 계산된 것일 수 있음 */
-function twice(up,ch){if(!up||!ch||clean(up.item)!==clean(ch.item))return '';var a=(up.steps||[]).map(function(s){return clean(s&&s.proc)}),o=[];(ch.steps||[]).forEach(function(s){var k=clean(s&&s.proc);if(CUT.test(k)&&a.indexOf(k)>=0&&o.indexOf(k)<0)o.push(k)});return o.join('·')}
 function grp(k){return k==='제품'?1:/반제품/.test(k)?2:3}
 /* 줄 만들기: 금액은 «제품 1개에 들어가는 몫». raw 줄은 윗줄 재료비의 내역이라 합계에 다시 더하지 않음 */
 function build(p,o){
@@ -31644,18 +31692,18 @@ function build(p,o){
       var q=(n(c.qty)>0?n(c.qty):1)*q0,ch=linked(c),pp=n(buy[buyKey(c)]),b=isBuy(k),pn=ch?clean(ch.pn):'';
       if(ch&&!b&&seen.indexOf(pn)>=0)return;
       var x={t:'part',g:b?3:grp(k),kind:k||'부품',code:pn&&!b?pn:clean(c.code),name:ch&&!b?clean(ch.item):clean(c.name),spec:ch&&!b?clean(ch.spec):clean(c.spec),par:par,q:q,uq:n(c.qty)>0?n(c.qty):1,depth:depth,i:seq++,p:b?null:ch,on:counted,buy:b||!ch,key:buyKey(c)};
-      x.rep=hit[x.key]=(hit[x.key]||0)+1;if(!b&&counted)x.dup=twice(up,ch);
+      x.rep=hit[x.key]=(hit[x.key]||0)+1;
       out.push(x);
       if(b||!ch){x.unit=pp;x.mat=pp*q;x.proc=x.ovh=0;x.sum=x.mat;x.price=pp;if(!b){var s2=kids(null,clean(c.code));raws(null,s2,null,q,par,depth+1,counted,x.code)}return}
       var a=window.calc(ch)||{},own=a.ownBase!=null;
-      x.unit=n(a.mat)+n(a.proc)+n(a.ovh);x.proc=(own?n(a.ownProc):n(a.proc))*q;x.mat=(own?n(a.ownMat):n(a.mat))*q;x.ovh=(own?n(a.ownOvh):n(a.ovh))*q;x.sum=x.mat+x.proc+x.ovh;x.procs=procs(ch.steps);
+      x.unit=n(a.mat)+n(a.proc)+n(a.ovh);x.proc=(own?n(a.ownProc):n(a.proc))*q;x.mat=(own?n(a.ownMat):n(a.mat))*q;x.ovh=(own?n(a.ownOvh):n(a.ovh))*q;x.sum=x.mat+x.proc+x.ovh;x.procs=procs(ch.steps);x.dup=(a.dupNames||[]).join('·');x.cut=n(a.dupCut)*q;
       var s=kids(ch,clean(c.code)),sub=s.filter(function(z){return !/^(원자재|스크랩)$/.test(clean(z.kind))});x.sub=sub.length;x.asm=asm(ch.steps);
       if(sub.length)walk(q,sub,pn,seen.concat(pn),depth+1,counted&&x.asm,ch);
       raws(ch,s,{material:a.material},q,pn,depth+1,counted,pn)})}
-  var a=o.own||window.calc(p)||{},own=!o.own&&a.ownBase!=null,r={t:'root',g:0,kind:'본제품',code:clean(p.pn),name:clean(p.item),spec:clean(p.spec),par:'',q:1,depth:0,i:seq++,p:p,on:true,mat:own?n(a.ownMat):n(a.mat),proc:own?n(a.ownProc):n(a.proc),ovh:own?n(a.ownOvh):n(a.ovh),procs:procs(steps)};
+  var a=o.own||window.calc(p)||{},own=!o.own&&a.ownBase!=null,r={t:'root',g:0,kind:'본제품',code:clean(p.pn),name:clean(p.item),spec:clean(p.spec),par:'',q:1,depth:0,i:seq++,p:p,on:true,mat:own?n(a.ownMat):n(a.mat),proc:own?n(a.ownProc):n(a.proc),ovh:own?n(a.ownOvh):n(a.ovh),procs:procs(steps),dup:(a.dupNames||[]).join('·'),cut:n(a.dupCut)};
   r.sum=r.mat+r.proc+r.ovh;out.push(r);
   var ks=kids(p),sub=ks.filter(function(z){return !/^(원자재|스크랩)$/.test(clean(z.kind))});
-  walk(1,sub,clean(p.pn),[clean(p.pn)],1,on,{item:p.item,steps:steps});raws(p,ks,{material:a.material},1,'',1,true,clean(p.pn));
+  walk(1,sub,clean(p.pn),[clean(p.pn)],1,on,null);raws(p,ks,{material:a.material},1,'',1,true,clean(p.pn));
   var T={mat:0,proc:0,ovh:0,sum:0};out.forEach(function(x){if(x.t==='raw'||!x.on)return;T.mat+=n(x.mat);T.proc+=n(x.proc);T.ovh+=n(x.ovh);T.sum+=n(x.sum)});
   r.unit=T.sum;var def=o.def!=null?n(o.def):n(typeof BASE!=='undefined'&&BASE.defect);
   return {rows:out,T:T,def:def,cost:def>0?T.sum/(1-def/100):T.sum,asm:on,sub:sub.length,ks:ks.length}}
@@ -31665,11 +31713,11 @@ function line(x,T){
   var cls=x.t==='raw'?'r':x.t==='root'?'z':'',idx=x.p?PRODUCTS.indexOf(x.p):-1,go=idx>=0&&x.t!=='root'&&(x.t!=='raw'||x.need);
   var m=function(v){return x.t==='raw'&&v==null?'':'<span'+(n(v)?'':' class="z0"')+'>'+won(v)+'</span>'};
   var info=x.t==='raw'?(x.memo?esc(x.memo):'<em class="nd">'+esc(x.need)+'</em>'):x.buy?(x.price?'매입':'<em class="nd">'+(x.kind==='부자재'||/구매/.test(x.kind)?'매입단가 필요':'제품 미등록 · 단가 필요')+'</em>'):esc(x.procs||'')+(x.procs?'':'<em class="nd">공정 없음</em>');
-  if(x.dup)info='<em class="nd">공정 겹침 '+esc(x.dup)+'</em> '+info;if(x.rep>1)info='<em class="nd">같은 줄 '+x.rep+'번째</em> '+info;
+  if(x.dup)info='<em class="d41">하위에서 계산 −'+won(x.cut)+'원</em> '+info;if(x.rep>1)info='<em class="nd">같은 줄 '+x.rep+'번째</em> '+info;
   if(x.t==='part'&&!x.on)info+=' <em class="nd">합산 안 됨</em>';
   var unit=x.buy&&x.t==='part'?'<input class="t35p" data-key="'+esc(x.key)+'" inputmode="decimal" value="'+(x.price?esc(x.price):'')+'" placeholder="매입단가" title="매입단가(원) 입력">':x.t==='raw'&&x.need?'':won(x.unit);
   var pc=x.t!=='raw'&&x.on&&T.sum?fx(x.sum/T.sum*100,1)+'%':'';
-  return '<tr class="'+cls+(x.on?'':' off')+(go?' go':'')+'"'+(go?' data-idx="'+idx+'" title="누르면 제품 창 열기"':'')+'><td><i class="k k'+x.g+'">'+esc(x.kind)+'</i></td><td class="c">'+esc(x.code)+'</td><td class="nm" title="'+esc(x.name+' '+x.spec)+'">'+(st.mode==='tree'&&x.depth?'<s style="width:'+(x.depth*16)+'px">└</s>':'')+'<b>'+esc(x.name)+'</b> '+esc(x.spec)+'</td><td class="c">'+esc(x.par)+'</td><td class="pr" title="'+esc(x.procs||x.memo||'')+'">'+info+'</td><td class="n">'+fx(x.q)+'</td><td class="n">'+unit+'</td><td class="n">'+m(x.mat)+'</td><td class="n">'+m(x.t==='raw'?null:x.proc)+'</td><td class="n">'+m(x.t==='raw'?null:x.ovh)+'</td><td class="n s">'+m(x.t==='raw'&&x.need?null:x.sum)+'</td><td class="n">'+pc+'</td></tr>'}
+  return '<tr class="'+cls+(x.on?'':' off')+(go?' go':'')+'"'+(go?' data-idx="'+idx+'" title="누르면 제품 창 열기"':'')+'><td><i class="k k'+x.g+'">'+esc(x.kind)+'</i></td><td class="c">'+esc(x.code)+'</td><td class="nm" title="'+esc(x.name+' '+x.spec)+'">'+(st.mode==='tree'&&x.depth?'<s style="width:'+(x.depth*16)+'px">└</s>':'')+'<b>'+esc(x.name)+'</b> '+esc(x.spec)+'</td><td class="c">'+esc(x.par)+'</td><td class="pr" title="'+esc((x.procs||x.memo||'')+(x.dup?' / 하위에서 한 번만 계산: '+x.dup:''))+'">'+info+'</td><td class="n">'+fx(x.q)+'</td><td class="n">'+unit+'</td><td class="n">'+m(x.mat)+'</td><td class="n">'+m(x.t==='raw'?null:x.proc)+'</td><td class="n">'+m(x.t==='raw'?null:x.ovh)+'</td><td class="n s">'+m(x.t==='raw'&&x.need?null:x.sum)+'</td><td class="n">'+pc+'</td></tr>'}
 function sorted(a,T){if(!st.sort)return a;var k=st.sort,d=st.dir;return a.slice().sort(function(x,y){var u=k==='pc'?x.sum:x[k],v=k==='pc'?y.sum:y[k];if(k==='name'){u=x.name+' '+x.spec;v=y.name+' '+y.spec}
   var r=/^(q|unit|mat|proc|ovh|sum|pc)$/.test(k)?n(u)-n(v):String(u||'').localeCompare(String(v||''),'ko',{numeric:true});return r*d||x.i-y.i})}
 function html(p,o){
@@ -31681,7 +31729,7 @@ function html(p,o){
     if(g)body+='<tr class="g g'+g+'"><td colspan="7"><b>'+t+'</b> '+a.length+'줄'+(g===4?'<span>윗줄 재료비의 내역 · 합계에 이미 포함</span>':'')+'</td><td class="n">'+won(s.mat)+'</td><td class="n">'+(g===4?'':won(s.proc))+'</td><td class="n">'+(g===4?'':won(s.ovh))+'</td><td class="n s">'+won(s.sum)+'</td><td class="n">'+(g<4&&T.sum?fx(s.sum/T.sum*100,1)+'%':'')+'</td></tr>';
     body+=sorted(a,T).map(function(x){return line(x,T)}).join('')});
   var need=R.filter(function(x){return x.t==='raw'&&x.need==='치수 필요'}).length,np=R.filter(function(x){return x.t==='part'&&x.buy&&!x.price}).length,off=R.some(function(x){return x.t==='part'&&!x.on});
-  var warn=[];if(B.asm&&!B.ks)warn.push('하위 BOM 미등록 — 본제품 원가만 계산');else{if(!B.asm)warn.push('조립 공정이 없어 하위 부품 원가는 합계에 안 들어감');else if(off)warn.push('«합산 안 됨» = 윗제품에 조립 공정 없음');if(need)warn.push('원자재 '+need+'줄 치수 필요 (재료비 0원 — 줄을 눌러 입력)');var dp=R.filter(function(x){return x.dup}).length,rp=R.filter(function(x){return x.rep>1}).length;if(dp)warn.push('윗제품과 같은 공정이 있는 하위 '+dp+'줄 — 공정비 이중 계산 확인');if(rp)warn.push('BOM에 같은 줄이 두 번 있음 '+rp+'줄 — 소요량 확인');if(np)warn.push('매입단가 없는 부품 '+np+'줄 (0원)')}
+  var warn=[];if(B.asm&&!B.ks)warn.push('하위 BOM 미등록 — 본제품 원가만 계산');else{if(!B.asm)warn.push('조립 공정이 없어 하위 부품 원가는 합계에 안 들어감');else if(off)warn.push('«합산 안 됨» = 윗제품에 조립 공정 없음');if(need)warn.push('원자재 '+need+'줄 치수 필요 (재료비 0원 — 줄을 눌러 입력)');var rp=R.filter(function(x){return x.rep>1}).length;if(rp)warn.push('BOM에 같은 줄이 두 번 있음 '+rp+'줄 — 소요량 확인');if(np)warn.push('매입단가 없는 부품 '+np+'줄 (0원)')}
   return '<div class="t35h"><b>📦 하위 제품·부품·원자재 원가</b><span class="cnt">'+[1,2,3,4].map(function(g){var c=cnt(g);return c?ORD[g]+' '+c:''}).filter(Boolean).join(' · ')+'</span><span class="sg"><button type="button" data-m="step"'+(st.mode==='step'?' class="on"':'')+'>단계별</button><button type="button" data-m="tree"'+(st.mode==='tree'?' class="on"':'')+'>구조별</button></span></div>'+
     (warn.length?'<div class="t35w">'+warn.map(esc).join('<br>')+'</div>':'')+
     '<div class="t35s"><table><thead><tr>'+COL.map(function(c){return '<th data-s="'+c[0]+'" class="'+(c[2]?'n':'')+'">'+c[1]+(st.sort===c[0]&&st.mode==='step'?(st.dir>0?' ▲':' ▼'):'')+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="7">소계</td><td class="n">'+won(T.mat)+'</td><td class="n">'+won(T.proc)+'</td><td class="n">'+won(T.ovh)+'</td><td class="n s">'+won(T.sum)+'</td><td class="n">100%</td></tr><tr class="tt"><td colspan="10">개당 제조원가 <span>불량 '+fx(B.def,1)+'% 반영</span></td><td class="n s">'+won(B.cost)+'</td><td></td></tr></tfoot></table></div>'}
@@ -31689,10 +31737,12 @@ function paint(box,p,o){if(!box)return;var h='';try{h=p?html(p,o):''}catch(e){co
 /* 제품 팝업 */
 function popP(){var o=D.getElementById('overlay');if(!o||o.classList.contains('hidden'))return null;try{return PRODUCTS[Number(curIdx)]||null}catch(e){return null}}
 function pop(){var p=popP(),ed=D.querySelector('#overlay .material-editor');if(!p||!ed)return;var b=D.getElementById('m-tree35');if(!b){b=D.createElement('div');b.id='m-tree35';b.className='t35'}if(b.nextElementSibling!==ed)ed.insertAdjacentElement('beforebegin',b);
-  var m=null;try{m=window.__modalOwn35&&window.__modalOwn35()}catch(e){}paint(b,p,m&&m.own&&m.steps.length?{steps:m.steps,own:m.own}:{})}
+  var m=null;try{m=window.__modalOwn35&&window.__modalOwn35()}catch(e){}mark('#overlay #stepbody tr',m&&m.own);paint(b,p,m&&m.own&&m.steps.length?{steps:m.steps,own:m.own}:{})}
+/* 하위에서 계산해 합계에서 뺀 공정 줄 표시 */
+function mark(sel,own){var ix=own&&own.dupCut?own.dupIdx||[]:[];[].forEach.call(D.querySelectorAll(sel),function(tr,i){var y=ix.indexOf(i)>=0;if(tr.classList.contains('d41r')===y)return;tr.classList.toggle('d41r',y);tr.title=y?'하위 반제품에도 있는 공정 — 하위에서 한 번만 계산':''})}
 /* 원가 간편산정 */
 var qk=null;
-function quick(){var v=D.getElementById('view-quick');if(!v||v.classList.contains('hidden'))return;var b=D.getElementById('qk-tree35');if(!b){var t=v.querySelector('.quick-step-table'),c=t&&t.closest('.card');if(!c)return;b=D.createElement('div');b.id='qk-tree35';b.className='card t35 q';c.insertAdjacentElement('afterend',b)}paint(b,qk&&qk.p,qk||{})}
+function quick(){var v=D.getElementById('view-quick');if(!v||v.classList.contains('hidden'))return;var b=D.getElementById('qk-tree35');if(!b){var t=v.querySelector('.quick-step-table'),c=t&&t.closest('.card');if(!c)return;b=D.createElement('div');b.id='qk-tree35';b.className='card t35 q';c.insertAdjacentElement('afterend',b)}mark('#qk-stepbody tr',qk&&qk.own);paint(b,qk&&qk.p,qk||{})}
 window.__quick35=function(p,steps,own,def){qk=p?{p:p,steps:steps,own:own,def:def}:null;soon()};
 var tm=0;function soon(){clearTimeout(tm);tm=setTimeout(function(){pop();quick()},90)}
 window.__tree35={build:build,refresh:soon};
