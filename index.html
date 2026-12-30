@@ -23,7 +23,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 <script>window.__buyMap=function(){var m={},b=null;try{m=JSON.parse(localStorage.getItem("dbfastec_bom_purchase_prices_v1")||"{}")||{}}catch(e){}try{b=BASE.buyPrices}catch(e){}if(b)Object.keys(b).forEach(function(k){if(Number(b[k])>0)m[k]=Number(b[k]);else delete m[k]});try{var a=BASE.buyAuto;if(a)for(var q in a)if(!m[q]&&a[q]&&a[q].p>0)m[q]=a[q].p}catch(e){}return m};</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script>window.APP_BUILD='v1387';</script>
+<script>window.APP_BUILD='v1388';</script>
 <script id="v1350-ls-read-cache">
 /* 같은 저장자료(수백 KB~1.5MB)를 제품 901개마다 다시 풀어 읽어 화면이 멈추던 것 방지.
    __lsr(키,기본값) = 읽기 전용 공용 객체. 받은 쪽에서 고치지 말 것(고칠 때는 각 블록의 read 사용) */
@@ -217,12 +217,12 @@ html.dbf-main-ready #dbfFullPageLoader{opacity:0!important;visibility:hidden!imp
 <style id="v1336-version-first-paint-lock-style">
 /* 로딩 중 누적 구버전 스크립트가 버전 문구를 순차 변경해도 화면에는 최종 버전만 표시 */
 html body header #bomUserVersionWrap #bomAppVer{font-size:12px!important;white-space:nowrap!important}
-html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.7'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
+html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.8'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
 </style>
 <script id="v1336-browser-title-first-lock-script">
 (function(){
   'use strict';
-  var FINAL_VERSION='v138.7';
+  var FINAL_VERSION='v138.8';
   var FINAL_TITLE='제품별 제조원가 관리';
   window.__DBF_FINAL_VERSION=FINAL_VERSION;
   window.__DBF_FINAL_TITLE=FINAL_TITLE;
@@ -1916,12 +1916,12 @@ header .tabs #tab-dashboard.on{
 <button hidden id="salesImportBtn" onclick="document.getElementById('salesExcelInput').click()" title="거래처·제품·공용/전용/비규격 구분을 불러옵니다" type="button">📥 매출 엑셀</button>
 <button id="bomEditLogBtn" onclick="if(window.openBomEditLog){window.openBomEditLog()}" title="BOM 프로그램 수정이력" type="button">🕘 수정이력</button>
 <button id="bomSyncBtn" onclick="if(window.bomSyncSave){window.bomSyncSave(false)}" title="현재 변경사항을 구글시트에 즉시 저장·병합" type="button"><span class="sync-main">🔄 동기화</span><span class="sync-time"> · 미실행</span></button>
-<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.7</span></span>
+<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.8</span></span>
 <script id="v1336-visible-version-first-lock-script">
 (function(){
   'use strict';
   var el=document.getElementById('bomAppVer');if(!el)return;
-  var FIXED='버전 v138.7';
+  var FIXED='버전 v138.8';
   var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   if(!desc||!desc.get||!desc.set)return;
   try{
@@ -1931,7 +1931,7 @@ header .tabs #tab-dashboard.on{
       get:function(){return desc.get.call(el)},
       set:function(v){if(String(v||'')!==FIXED)window.__dbfBlockedVersionWrites=(window.__dbfBlockedVersionWrites||0)+1;return FIXED}
     });
-    el.setAttribute('data-version-locked','v138.7');
+    el.setAttribute('data-version-locked','v138.8');
   }catch(e){}
 })();
 </script>
@@ -9768,6 +9768,9 @@ header .hbtns #bomSyncBtn{order:10!important}
   function dirtyRecord(){var d=readJson(DIRTY_KEY,{});return d&&typeof d==='object'?d:{}}
   function persistDirty(){var secs={};Object.keys(dirtySections||{}).forEach(function(k){if(dirtySections[k])secs[k]=Date.now()});saveJson(DIRTY_KEY,{identity:syncIdentity(getState()),sections:secs,updatedAt:nowIso()})}
   function loadPersistentDirty(identity){var d=dirtyRecord();if(d.identity!==identity)return;Object.keys(d.sections||{}).forEach(function(k){dirtySections[k]=true});dirty=Object.keys(dirtySections).length>0}
+  window.__first52=async function(){
+    for(var i=0;i<130&&busy;i++)await syncSleep(150);var s=getState();if(busy||s.initialSyncIdentity===syncIdentity(s))return;
+    clearTimeout(autoTimer);autoTimer=null;clearTimeout(changeTrackTimer);changeTrackTimer=null;lastDigests=makeDigests();lastPayloadSnapshot=clone(collect(false,true));saveJson(SYNC_META_KEY,{sections:{},records:{}});clearDirty()};
   function clearDirty(){dirty=false;dirtySections={};saveJson(DIRTY_KEY,{identity:syncIdentity(getState()),sections:{},updatedAt:nowIso()})}
   function saveRecovery(){try{var rec={at:nowIso(),products:productDelta(),materialDB:readJson(MAT_KEY,{}),equipment:readJson(EQUIP_KEY,{}),prices:readJson('dbfastec_cost_prices_v2',{}),base:readJson('dbfastec_cost_base_v2',{}),overrides:readJson('dbfastec_cost_overrides_v2',{}),userBom:readJson('dbfastec_cost_user_bom_v1',{}),drawings:readJson(DRAW_KEY,{}),hiddenProducts:readJson(HIDDEN_KEY,[]),owners:readJson(OWNER_KEY,[]),processHistory:readJson(PROCESS_HISTORY_KEY,{}),syncMeta:readJson(SYNC_META_KEY,{sections:{},records:{}})};localStorage.setItem(RECOVERY_KEY,JSON.stringify(rec))}catch(_){}}
   function mergeHistoryMap(a,b){
@@ -26999,7 +27002,7 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function ownedKey(k){return /^(dbfastec_|db_|bom_)/.test(String(k||''))}
 function collectStorage(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&ownedKey(k)){var v=localStorage.getItem(k);if(v!==null)o[k]=v}}return o}
 function currentCore(){var c={};Object.keys(CORE_MAP).forEach(function(n){var k=CORE_MAP[n],v=localStorage.getItem(k);if(v!==null)try{c[n]=JSON.parse(v)}catch(e){c[n]=v}});try{c.products=clone(products())}catch(e){}try{if(typeof PRICES!=='undefined')c.prices=clone(PRICES)}catch(e){}try{if(typeof BASE!=='undefined')c.base=clone(BASE)}catch(e){}try{if(typeof OV!=='undefined')c.overrides=clone(OV)}catch(e){}try{if(typeof USER_BOM!=='undefined')c.userBom=clone(USER_BOM)}catch(e){}return c}
-function buildBackup(){var storage=collectStorage(),payload={format:'dongbang_bom_full_backup',schema:3,appVersion:VER,exportedAt:new Date().toISOString(),storage:storage,core:currentCore()};payload.keyCount=Object.keys(storage).length;return payload}
+function buildBackup(){var storage=collectStorage();delete storage['dbfastec_bom_gsync_v1'];var payload={format:'dongbang_bom_full_backup',schema:3,appVersion:VER,exportedAt:new Date().toISOString(),storage:storage,core:currentCore()};payload.keyCount=Object.keys(storage).length;return payload}
 function download(name,text,type){var b=new Blob([text],{type:type||'application/octet-stream'}),a=document.createElement('a'),url=URL.createObjectURL(b);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
 function ymd(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 function toastMsg(m){try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)}
@@ -27011,7 +27014,7 @@ function normalizePayload(p){
   throw new Error('제품 또는 저장 데이터가 없는 백업입니다.');
 }
 function validateStorage(storage){var out={};Object.keys(storage||{}).forEach(function(k){if(!ownedKey(k))return;var v=storage[k];if(v==null)return;out[k]=typeof v==='string'?v:JSON.stringify(v)});if(!Object.keys(out).length)throw new Error('복원할 저장 데이터가 없습니다.');return out}
-function applyPayload(raw,name,skipConfirm){var p=normalizePayload(raw),storage=validateStorage(p.storage),count=Object.keys(storage).length;if(!skipConfirm&&!confirm('백업 「'+(name||'파일')+'」의 데이터 '+count+'개 항목을 불러옵니다.\n\n현재 데이터를 덮어쓸까요?'))return false;var before=collectStorage();try{if(p.exact){Object.keys(before).forEach(function(k){if(!(k in storage))localStorage.removeItem(k)})}Object.keys(storage).forEach(function(k){localStorage.setItem(k,storage[k])});sessionStorage.setItem('v1348ImportNotice','백업에서 데이터 '+count+'개 항목을 복원했습니다.');location.reload();return true}catch(e){console.error(e);try{Object.keys(collectStorage()).forEach(function(k){localStorage.removeItem(k)});Object.keys(before).forEach(function(k){localStorage.setItem(k,before[k])})}catch(_){}throw new Error('저장공간 복원 중 오류가 발생했습니다: '+(e.message||e))}}
+function applyPayload(raw,name,skipConfirm){var p=normalizePayload(raw),storage=validateStorage(p.storage),gs52=localStorage.getItem('dbfastec_bom_gsync_v1');if(gs52)storage['dbfastec_bom_gsync_v1']=gs52;var count=Object.keys(storage).length;if(!skipConfirm&&!confirm('백업 「'+(name||'파일')+'」의 데이터 '+count+'개 항목을 불러옵니다.\n\n현재 데이터를 덮어쓸까요?'))return false;var before=collectStorage();try{if(p.exact){Object.keys(before).forEach(function(k){if(!(k in storage))localStorage.removeItem(k)})}Object.keys(storage).forEach(function(k){localStorage.setItem(k,storage[k])});sessionStorage.setItem('v1348ImportNotice','백업에서 데이터 '+count+'개 항목을 복원했습니다.');location.reload();return true}catch(e){console.error(e);try{Object.keys(collectStorage()).forEach(function(k){localStorage.removeItem(k)});Object.keys(before).forEach(function(k){localStorage.setItem(k,before[k])})}catch(_){}throw new Error('저장공간 복원 중 오류가 발생했습니다: '+(e.message||e))}}
 function exportJsonV1348(){var p=buildBackup(),txt=JSON.stringify(p,null,2);download('Dongbang_Cost_Full_Backup_'+ymd()+'.json',txt,'application/json;charset=utf-8');toastMsg('JSON 전체 백업 저장 완료 · '+p.keyCount+'개 항목')}
 async function importJsonV1348(ev){var input=ev&&ev.target,f=input&&input.files&&input.files[0];if(!f)return;try{var txt=typeof f.text==='function'?await f.text():await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsText(f)}),p=JSON.parse(String(txt).replace(/^\uFEFF/,''));applyPayload(p,f.name,false)}catch(e){console.error(e);alert('JSON 불러오기 오류\n\n'+(e.message||e)+'\n\n데이터 관리에서 저장한 JSON 백업인지 확인해 주세요.')}finally{try{input.value=''}catch(e){}}}
 window.exportJson=exportJsonV1348;window.importJson=importJsonV1348;
@@ -28825,6 +28828,7 @@ function ownedKeys(){
 
 function doRestore(storage,report){
   /* 1) 기존 데이터 비우기 — 공간 확보 */
+  var gs52=localStorage.getItem('dbfastec_bom_gsync_v1');if(gs52)storage['dbfastec_bom_gsync_v1']=gs52;
   ownedKeys().forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
   var okList=[],failList=[],skipList=[];
   function put(k,why){
@@ -31166,7 +31170,7 @@ bar.addEventListener('click',function(e){
 sub.addEventListener('click',function(e){var k=e.target.closest('[data-k]');if(k)go(k.dataset.k)});
 D.getElementById('pcBack').onclick=function(){if(window.goBackScreen)window.goBackScreen();else go('dashboard')};
 D.getElementById('pcLog').onclick=function(){if(window.openBomEditLog)window.openBomEditLog()};
-D.getElementById('pcSync').onclick=function(){if(window.__connected40&&!window.__connected40())return window.__connect40();if(window.bomSyncSave)window.bomSyncSave(false)};
+D.getElementById('pcSync').onclick=function(){if(window.__connected40&&(!window.__connected40()||window.__lk52&&window.__lk52.need))return window.__connect40();if(window.bomSyncSave)window.bomSyncSave(false)};
 D.getElementById('pcPull').onclick=function(){if(window.bomSyncLoad)window.bomSyncLoad(false)};
 var tabs=hd.querySelector('.tabs');if(tabs)new MutationObserver(paint).observe(tabs,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 /* 동기화 표시: 예전 버튼 상태를 따라감 */
@@ -31177,7 +31181,7 @@ function sync(){
   var c=sb?sb.classList:{contains:function(){return false}},main=sb&&sb.querySelector('.sync-main'),t=main?main.textContent.replace(/[^가-힣A-Za-z ().…]/g,'').trim():'';
   var d=new Date(st.lastSync||''),tm=isNaN(d.getTime())?'':(d.getMonth()+1)+'/'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes());
   var m=c.contains('sync-working')?'busy':c.contains('sync-error')?'bad':(st.url&&tm)?'ok':'';
-  ps.className='pc-sync '+m;var tx=m==='busy'?(t&&t!=='동기화'?t:'동기화 중'):m==='bad'?'동기화 안 됨'+(tm?' · '+tm:''):(st.url?(tm?'동기화 '+tm:'동기화 전'):'동기화 연결 안 됨');
+  ps.className='pc-sync '+m;var tx=m==='busy'?(t&&t!=='동기화'?t:'동기화 중'):window.__lk52&&window.__lk52.need?'매출분석 로그인 필요':m==='bad'?'동기화 안 됨'+(tm?' · '+tm:''):(st.url?(tm?'동기화 '+tm:'동기화 전'):'동기화 연결 안 됨');
   if(ps.lastChild.textContent!==tx)ps.lastChild.textContent=tx;
   var u=D.getElementById('pcUser'),h=(st.user?'<b>'+esc(st.user)+'</b> · ':'')+'v'+String(window.APP_BUILD||'').replace(/^v?(\d+)(\d)$/,'$1.$2');if(u.innerHTML!==h)u.innerHTML=h;
 }
@@ -31847,6 +31851,153 @@ var b=e.querySelectorAll('button');b[0].onclick=function(){if(window.bomSyncSave
 #cn40 .in{padding:16px 20px 20px;display:grid;gap:12px;font-size:13px}#cn40 label{display:grid;gap:5px;font-weight:600;color:#334155}#cn40 input{height:38px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:13.5px;background:#fff;color:#0f172a;width:100%;box-sizing:border-box}
 #cn40 .ms{font-size:12.5px;color:#475569;line-height:1.55}#cn40 .ms.bad{color:#b91c1c}#cn40 .ms.ok{color:#047857}#cn40 .go{height:40px;border:0;border-radius:9px;background:#0b0b0c;color:#fff;font-weight:700;cursor:pointer;font-size:14px}#cn40 .go,#cn40 .go:hover{transform:none!important;box-shadow:none!important;width:100%}#cn40 .go:disabled{opacity:.5}
 </style>
+<style id="v1388-link-css">#cn40 .lk{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e9f0;padding-bottom:12px}#cn40 .lk button{border:0;background:#0b0b0c;color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}#view-base>#gh52{order:14}#view-base>#syncManagementPanel{order:15}
+#view-base .c52:not(#_){background:#fff!important;border:1px solid #e2e6ee!important;border-radius:12px!important;padding:14px 18px!important;box-shadow:none!important}
+.c52 .h52{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:30px}.c52 .h52 b{font-size:14.5px;font-weight:700;color:#0f172a;white-space:nowrap}.c52 .h52 small{font-size:12px;color:#64748b;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c52.shut>*:not(.h52){display:none!important}#view-base .c52 .sync-management-head{display:none!important}
+.b52{font-size:11.5px;font-weight:600;border-radius:20px;padding:3px 9px;background:#f1f5f9;color:#475569;white-space:nowrap}.b52:empty{display:none}.b52.ok{background:#ecfdf5;color:#047857}.b52.bad{background:#fef2f2;color:#b91c1c}.b52.blue{background:#eff4ff;color:#1d4ed8}
+#view-base .c52 .m52:not(#_){border:1px solid #d5dbe6!important;background:#fff!important;color:#334155!important;border-radius:8px!important;padding:5px 11px!important;font-size:12px!important;font-weight:600!important;cursor:pointer;white-space:nowrap}
+.l52{margin:12px 0 0;font-size:12.5px;color:#334155}.l52 a,.s52 a{color:#1d4ed8;font-weight:600;margin-left:6px}.l52 button{border:0;background:#0b0b0c;color:#fff;border-radius:8px;padding:6px 13px;font-weight:600;font-size:12.5px;cursor:pointer;margin-left:6px}
+.g52{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 10px;margin-top:12px}.g52 label{font-size:12px;font-weight:600;color:#475569;display:grid;gap:4px}.g52 input{height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:0 11px;font-size:13px;background:#fff;color:#0f172a;width:100%;box-sizing:border-box;text-align:left}
+.a52{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}#view-base .a52 button:not(#_),#view-base .c52 .sync-management-actions button:not(#_){border:1px solid #d5dbe6!important;background:#fff!important;color:#334155!important;border-radius:8px!important;padding:8px 13px!important;font-size:12.5px!important;font-weight:600!important;cursor:pointer}#view-base .a52 button.go:not(#_),#view-base .c52 .sync-management-actions .save:not(#_){background:#0b0b0c!important;border-color:#0b0b0c!important;color:#fff!important}#view-base .a52 button.del:not(#_){color:#b91c1c!important}.a52 button:disabled{opacity:.5}
+.s52{font-size:12.5px;color:#475569;margin-top:9px;min-height:18px}.s52.bad{color:#b91c1c}.s52.ok{color:#047857}
+.d52{margin-top:10px;font-size:12px;color:#475569;line-height:1.75}.d52 summary{cursor:pointer;font-weight:600;color:#334155}
+#ak52{position:fixed;right:22px;bottom:22px;z-index:100100;width:360px;max-width:92vw;background:#fff;border:1px solid #e2e6ee;border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.22);padding:16px 18px;box-sizing:border-box}#ak52 b{font-size:14.5px;color:#0f172a}#ak52 p{margin:7px 0 13px;font-size:12.5px;line-height:1.6;color:#475569}#ak52 div{display:flex;gap:7px;justify-content:flex-end}#ak52 button{border:1px solid #d5dbe6;background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer}#ak52 .go{background:#0b0b0c;border-color:#0b0b0c;color:#fff}#ak52 button:disabled{opacity:.5}
+@media(max-width:900px){.g52{grid-template-columns:1fr}.c52 .h52{flex-wrap:wrap}.c52 .h52 small{display:none}}
+html body button:not(#_):not(#_a):hover{transform:none!important}
+#view-base .c52 button:not(#_):not(#_a):hover{box-shadow:none!important}
+.l52{margin-bottom:10px}
+</style>
+<script id="v1388-link">
+/* 구글시트 자동 연결: 매출분석도구 로그인(이 브라우저에 저장된 것)을 읽기만 해서 원가 자료를 같이 받음 · 🚀 GitHub 업로드 칸
+   로그인으로 연결한 PC 는 요청마다 로그인 표시(token)와 fields=bomCostV1(원가 자료만)를 붙임. 비밀키 직접 입력 PC 는 예전 그대로 */
+(function(){
+'use strict';
+if(window.__lk52)return;
+var W=window,D=document,K='dbfastec_bom_gsync_v1',LK='dbfLk52',GK='ghCfgProd52',HOST='https://script.google.com/',ROOT='bomCostV1';
+var URL0='https://script.google.com/macros/s/AKfycbxSlND4ZKOpxISNQMRdV2d-LA5YxXS1BDe0k2TXKq6g7Tfm6PZ1Rse3mp0Nm4ndZXZdiQ/exec',SALES=location.origin+'/sales/';
+var S=null,sAt=0,busy=false,later=false,X=W.__lk52={need:false};
+function js(k){try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return {}}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function el(i){return D.getElementById(i)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function txt(v){return String(v==null?'':v).trim()}
+function via(){var a=js(LK),s=js(K);return !!(a.key&&a.key===s.key)}
+function linked(){var s=js(K);return !!(txt(s.url)&&txt(s.key))}
+/* 매출분석 저장소 읽기 전용(없으면 만들지 않음) */
+function rd(keys){return new Promise(function(res){var made=false,rq;try{rq=indexedDB.open('dbpastec_sales')}catch(e){return res([])}
+  rq.onupgradeneeded=function(){made=true;try{rq.transaction.abort()}catch(e){}};rq.onerror=function(){res([])};
+  rq.onsuccess=function(){var b=rq.result;if(made||!b.objectStoreNames.contains('kv')){b.close();return res([])}
+    try{var st=b.transaction('kv','readonly').objectStore('kv'),out=[],n=keys.length;keys.forEach(function(k,i){var g=st.get(k);g.onsuccess=function(){out[i]=g.result;if(!--n){b.close();res(out)}};g.onerror=function(){if(!--n){b.close();res(out)}}})}catch(e){b.close();res([])}}})}
+async function sess(full){
+  var r=await rd(full?['auth_v1','settings']:['auth_v1']),a=r[0]||{},g=r[1]&&r[1].gsync||{},u='';try{u=localStorage.getItem('au_url_override_v745')||''}catch(e){}
+  u=txt(a.urlOverride)||txt(u)||txt(g.url);S={token:txt(a.token),name:txt(a.name),exp:+a.exp||0,url:/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)?u:URL0,key:full?txt(g.key):(S&&S.key||'')};sAt=Date.now();return S}
+function alive(s){return !!(s&&s.token&&s.exp>Date.now())}
+X.via=via;
+/* 요청에 로그인 표시 붙이기 */
+var F=W.fetch;
+W.fetch=function(u,o){
+  if(typeof u!=='string'||u.indexOf(HOST)!==0||!via())return F.apply(this,arguments);
+  var key=js(K).key,post=o&&/^post$/i.test(o.method||'')&&typeof o.body==='string',m,act='';
+  if(post){m=/^\{"action":"([A-Za-z_]+)","key":("(?:[^"\\]|\\.)*")/.exec(o.body);try{if(m){act=m[1];if(JSON.parse(m[2])!==key)return F.apply(this,arguments)}else{var b=JSON.parse(o.body);act=b.action;if(b.key!==key)return F.apply(this,arguments)}}catch(e){return F.apply(this,arguments)}}
+  else{m=/[?&]key=([^&]*)/.exec(u);if(!m||decodeURIComponent(m[1])!==key)return F.apply(this,arguments);act=(/[?&]action=([^&]*)/.exec(u)||[])[1]||'get'}
+  var only=/^(get|save|status)$/.test(act),self=this;
+  return (alive(S)&&Date.now()-sAt<60000?Promise.resolve(S):sess(false)).then(function(s){
+    if(!alive(s)){need(true);return new Response(JSON.stringify({ok:false,retryable:false,error:'매출분석 로그인 만료 · 매출분석도구에 다시 로그인하면 이어짐'}),{status:200,headers:{'Content-Type':'application/json'}})}
+    need(false);
+    if(post){var p=Object.assign({},o);p.body='{"token":'+JSON.stringify(s.token)+(only?',"fields":"'+ROOT+'"':'')+','+o.body.slice(1);return F.call(self,u,p)}
+    return F.call(self,u+'&token='+encodeURIComponent(s.token)+(only?'&fields='+ROOT:''),o)})};
+function need(v){if(X.need===v)return;X.need=v;ui();if(!v)setTimeout(function(){if(!X.need&&W.bomSyncSave)W.bomSyncSave(true)},700)}
+/* 연결 */
+function inputs(s){[['bomGsUrl',s.url],['bomGsKey',s.key],['bomGsUser',s.user]].forEach(function(p){var e=el(p[0]);if(e)e.value=p[1]||''});var a=el('bomGsAuto');if(a)a.checked=s.auto!==false;if(W.saveBomSyncInputs)W.saveBomSyncInputs()}
+function mine(){return (js('dbfastec_bom_edit_log_v1').length?js('dbfastec_bom_edit_log_v1'):[]).filter(function(x){return x&&x.c!=='동기화'&&x.d!=='공정단가 · 매출 연동 변경'}).length}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function link(s,say){
+  if(busy)return false;busy=true;say=say||function(){};
+  try{put(LK,{key:s.key,name:s.name});var x=js(K);x.url=s.url;x.key=s.key;x.user=s.name||x.user||'';x.auto=true;put(K,x);inputs(x);say('자료 받는 중…');
+    var ok=false,why='';for(var i=0;i<4&&!ok;i++){await W.__first52();ok=await W.bomSyncLoad(false);if(!ok){why=txt((el('bomSyncStatus')||{}).textContent);if(/로그인|비밀키|권한/.test(why))break;await wait(1500)}}
+    if(!ok&&/로그인|비밀키|권한/.test(why)){x=js(K);x.url='';x.key='';put(K,x);localStorage.removeItem(LK);inputs(x);throw new Error(why)}
+    if(ok&&W.toast)W.toast('✓ 구글시트 자동 연결 · '+(s.name||''));
+    try{if(W.refreshDrawingFilesV79)W.refreshDrawingFilesV79()}catch(e){}
+    return ok}
+  catch(e){X.err=e.message;say('연결 실패 · '+e.message);return false}finally{busy=false;ui()}}
+function ask(s,n){
+  if(el('ak52')||later)return;var o=D.createElement('div');o.id='ak52';o.innerHTML='<b>구글시트 연결</b><p>매출분석 로그인 확인 · '+esc(s.name)+'<br>이 PC에서 고친 기록 '+n+'건은 서버 자료로 바뀜 · 백업 먼저 권장</p><div><button type="button" data-a="0">나중에</button><button type="button" data-a="1">그냥 연결</button><button type="button" data-a="2" class="go">백업 받고 연결</button></div>';
+  o.onclick=async function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(a==null)return;if(a==='0'){later=true;return o.remove()}
+    if(a==='2'){try{await W.exportJson()}catch(x){o.querySelector('p').textContent='백업 실패 · '+x.message;return}await wait(400)}
+    [].forEach.call(o.querySelectorAll('button'),function(b){b.disabled=true});var p=o.querySelector('p');if(await link(s,function(t){p.textContent=t}))o.remove();else{later=true;setTimeout(function(){o.remove()},4000)}};
+  D.body.appendChild(o)}
+async function auto(force){
+  if(busy||D.hidden&&!force)return;
+  if(linked()){if(!via())return;var z=await sess(false),live=alive(z);need(!live);
+    if(live){var st=js(K);if(z.name&&st.user!==z.name){st.user=z.name;put(K,st);var ue=el('bomGsUser');if(ue)ue.value=z.name}}return}
+  var s=await sess(true);X.has=alive(s)&&!!s.key;ui();if(!X.has||X.err&&!force)return;var n=mine();if(n&&!force)return ask(s,n);return link(s)}
+X.auto=auto;X.ready=function(){return !!X.has};X.link=async function(say){var s=await sess(true);if(!alive(s)||!s.key){say('매출분석도구 로그인 정보 없음 · 먼저 로그인 필요');return false}X.err='';return link(s,say)};
+/* ── 화면 ── */
+function p2(n){return String(n).padStart(2,'0')}
+function when(v){var d=new Date(v||'');return isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+function fold(box,key,def){var o=localStorage.getItem(key);o=o===null?def:o==='1';box.classList.toggle('shut',!o);var h=box.querySelector('.h52');if(!h.__f){h.__f=1;h.onclick=function(){var s=box.classList.toggle('shut');localStorage.setItem(key,s?'0':'1');lab(box)}}lab(box)}
+function lab(box){var m=box.querySelector('.m52'),t=box.classList.contains('shut')?'펼쳐보기 ▾':'접기 ▴';if(m.textContent!==t)m.textContent=t}
+function set(e,t,c){if(!e)return;if(e.textContent!==t)e.textContent=t;c='b52 '+(c||'');if(e.className!==c)e.className=c}
+function card(){
+  var p=el('syncManagementPanel');if(!p)return;
+  if(!p.classList.contains('c52')){p.classList.add('c52');var h=D.createElement('div');h.className='h52';h.innerHTML='<b>☁️ 구글 동기화</b><small>제품·BOM·기준·도면·담당자를 공용 구글시트와 공유</small><span id="gs52a" class="b52"></span><span id="gs52t" class="b52"></span><button type="button" class="m52"></button>';
+    p.insertBefore(h,p.firstChild);var hp=p.querySelector('.sync-management-help');if(hp){var de=D.createElement('details');de.className='d52';de.innerHTML='<summary>🔄 동기화 기준</summary><div>• 처음 열 때 · 서버 자료 받기(자동)<br>• 수정하면 · 약 5초 뒤 바뀐 항목만 저장(자동)<br>• 60초마다 · 다른 PC 변경 받기(자동)<br>• 새 PC · 매출분석도구에 로그인돼 있으면 주소·비밀키 없이 자동 연결<br>• 대상 · 제품·공정·BOM·공정단가·원가기준·원자재단가·설비·도면·담당자·숨김제품·매출 연동·수정이력</div>';hp.replaceWith(de)}
+    var l=D.createElement('div');l.id='gs52l';l.className='l52';p.insertBefore(l,p.querySelector('.sync-management-grid'));l.onclick=async function(e){if(e.target.id!=='gs52b')return;e.target.disabled=true;await X.link(function(t){e.target.parentNode.firstChild.textContent=t});ui()};fold(p,'dbfFold52s',!linked())}
+  var s=js(K),v=via();set(el('gs52a'),!linked()?'연결 안 됨':X.need?'매출분석 로그인 필요':s.auto===false?'자동 꺼짐':'자동저장 5초',!linked()||X.need?'bad':s.auto===false?'':'ok');
+  var t=when(s.lastSync);set(el('gs52t'),t?'마지막 성공 '+t:'동기화 전',t?'blue':'');
+  var L=el('gs52l'),tx=v?(X.need?'매출분석 로그인 만료 · 다시 로그인하면 이어짐 <a href="'+SALES+'" target="_blank" rel="noopener">매출분석 열기</a>':'매출분석 로그인으로 자동 연결됨 · '+esc(js(LK).name)):linked()?'비밀키 직접 입력으로 연결됨':X.has?'<span>매출분석 로그인 확인됨 </span><button type="button" id="gs52b">자동 연결</button>':'매출분석도구에 로그인하면 자동 연결 <a href="'+SALES+'" target="_blank" rel="noopener">매출분석 열기</a>'+(X.err?' · '+esc(X.err):'');
+  if(L&&L.__t!==tx){L.__t=tx;L.innerHTML=tx}
+  gh(p)}
+function ui(){try{card()}catch(e){console.warn('동기화 칸',e)}if(W.__nc40)W.__nc40();var b=el('bomSyncBtn');if(b)b.classList.toggle('lk52need',X.need)}
+/* ── GitHub 업로드 (토큰은 이 PC localStorage 에만, 동기화·백업에 안 들어감) ── */
+var DEF={owner:'useran-coder',repo:'product',path:'index.html',branch:'main',token:''};
+function cfg(){return Object.assign({},DEF,js(GK))}
+function num(v){return +String(v||'').replace(/\D/g,'')||0}
+function vv(v){return String(v||'').replace(/^v?(\d+)(\d)$/,'v$1.$2')}
+function verOf(t){var m=/APP_BUILD\s*=\s*'(v\d+)'/.exec(t||'');return m?m[1]:''}
+function say(t,c,href){var e=el('gh52s');if(!e)return;e.textContent=t;e.className='s52 '+(c||'');if(href){var a=D.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=' 커밋 보기';e.appendChild(a)}}
+function read(){var c=cfg();['owner','repo','path','branch'].forEach(function(k){c[k]=txt(el('gh52'+k).value)||DEF[k]});c.token=txt(el('gh52token').value);put(GK,c);return c}
+function api(c,u,o,raw){o=o||{};o.cache='no-store';o.headers=Object.assign({Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},c.token?{Authorization:'Bearer '+c.token}:{},o.headers||{});return F.call(W,'https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+u,o)}
+function why(r){return r.status===401?'토큰이 틀리거나 만료됨':r.status===403?'토큰에 이 저장소 «Contents: Read and write» 권한 없음':r.status===404?'저장소·경로·브랜치를 찾을 수 없음':r.status===409||r.status===422?'방금 다른 곳에서 올림 · 잠시 뒤 다시':'HTTP '+r.status}
+function epath(p){return p.split('/').map(encodeURIComponent).join('/')}
+async function remote(c){
+  var i=c.path.lastIndexOf('/'),dir=i<0?'':c.path.slice(0,i),nm=c.path.slice(i+1),r=await api(c,'/contents/'+epath(dir)+'?ref='+encodeURIComponent(c.branch));if(!r.ok)throw new Error(why(r));
+  var f=(await r.json()).filter(function(x){return x.name===nm})[0];if(!f)return {sha:'',ver:''};r=await api(c,'/git/blobs/'+f.sha,null,true);if(!r.ok)throw new Error(why(r));return {sha:f.sha,ver:verOf(await r.text())}}
+function b64(t){var b=new TextEncoder().encode(t),o='';for(var i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)}
+async function up(file){
+  var c=read();if(!c.token)return say('GitHub 토큰 입력 필요','bad');var bs=el('gh52').querySelectorAll('.a52 button');bs.forEach(function(b){b.disabled=true});
+  try{say('원본 읽는 중…');var h;if(file)h=await file.text();else{var r=await F.call(W,location.pathname+'?_gh='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('이 페이지 원본을 읽지 못함');h=await r.text()}
+    var v=verOf(h);if(!/<html/i.test(h)||!/<\/html>\s*$/i.test(h)||!v||h.indexOf('dbfastec_cost_products_v2')<0)throw new Error('제품별 제조원가 파일이 아니거나 끝이 잘린 파일 · 올리지 않음');
+    say('저장소 버전 확인 중…');var g=await remote(c);
+    if(g.ver&&num(g.ver)>num(v))throw new Error('저장소가 더 새 버전('+vv(g.ver)+') · 이 파일('+vv(v)+')은 올리지 않음');
+    if(g.ver===v&&!file){badge(g.ver);return say('이미 올라가 있는 버전 '+vv(v)+' · 올릴 것 없음','ok')}
+    if(g.ver===v)throw new Error('저장소와 같은 버전 번호('+vv(v)+') · 번호를 올린 파일만 가능');
+    say('올리는 중… '+(h.length/1048576).toFixed(1)+'MB');var msg=txt(el('gh52msg').value);msg=msg?(msg.indexOf(vv(v))<0?vv(v)+' '+msg:msg):vv(v)+' 제품별 제조원가 관리 배포';
+    r=await api(c,'/contents/'+epath(c.path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64(h),branch:c.branch,sha:g.sha||undefined})});if(!r.ok)throw new Error(why(r));
+    var d=await r.json();badge(v,Date.now());say('✓ 올림 '+vv(v)+' · 홈페이지 반영 확인 중(1~2분)','ok',d.commit&&d.commit.html_url);live(c,v,0)}
+  catch(e){say(e&&e.message||String(e),'bad')}finally{bs.forEach(function(b){b.disabled=false})}}
+function page(c){return 'https://'+c.owner+'.github.io/'+c.repo+'/'+(c.path==='index.html'?'':c.path)+'?_gh='+Date.now()}
+function live(c,v,n){setTimeout(async function(){try{var r=await F.call(W,page(c),{cache:'no-store'});if(verOf(await r.text())===v)return say('✓ 홈페이지 반영 완료 '+vv(v)+' · 새로고침하면 새 버전','ok')}catch(e){}if(n<14)live(c,v,n+1);else say('올리기는 끝남 · 반영이 늦음, 잠시 뒤 «현재 배포 버전 확인»','')},n?12000:20000)}
+async function chk(){var c=read();say('확인 중…');try{var r=await F.call(W,page(c),{cache:'no-store'});if(!r.ok)throw new Error('페이지를 읽지 못함 (HTTP '+r.status+')');var v=verOf(await r.text());say('배포된 버전 '+vv(v)+' · 지금 화면 '+vv(W.APP_BUILD)+(v===W.APP_BUILD?' · 같음':' · 다름, 새로고침 필요'),v===W.APP_BUILD?'ok':'bad')}catch(e){say(e.message,'bad')}}
+function badge(v,at){var o=js(GK+'v');if(v){o.ver=v;if(at)o.at=at;o.chk=Date.now();put(GK+'v',o)}
+  set(el('gh52v'),vv(o.ver||W.APP_BUILD),'blue');var n=num(o.ver)-num(W.APP_BUILD);set(el('gh52u'),!o.ver?'확인 전':n>0?'새 버전 있음 · 새로고침':n<0?'이 화면은 아직 안 올림':'✓ 업로드됨',!o.ver?'':n?'bad':'ok');set(el('gh52t'),o.at?'올림 '+when(o.at):'','')}
+async function last(){var o=js(GK+'v');if(Date.now()-(o.chk||0)<600000&&num(o.ver)>=num(W.APP_BUILD))return badge();var c=cfg();try{var r=await api({owner:c.owner,repo:c.repo},'/commits?path='+encodeURIComponent(c.path)+'&sha='+encodeURIComponent(c.branch)+'&per_page=1'),a=r.ok?await r.json():null,k=a&&a[0]&&a[0].commit,m=k&&/v(\d+)\.(\d)\b/.exec(k.message||'');if(m)return badge('v'+m[1]+m[2],Date.parse(k.committer&&k.committer.date||''))}catch(e){}badge()}
+function gh(after){
+  if(el('gh52'))return;var c=cfg(),b=D.createElement('section');b.id='gh52';b.className='c52';
+  b.innerHTML='<div class="h52"><b>🚀 GitHub 업로드</b><small>새 버전 파일을 홈페이지에 배포</small><span id="gh52v" class="b52"></span><span id="gh52u" class="b52"></span><span id="gh52t" class="b52"></span><button type="button" class="m52"></button></div><div class="g52">'+[['owner','GitHub 계정'],['repo','저장소'],['path','파일 경로'],['branch','브랜치'],['token','GitHub 토큰 (이 PC에만 저장)'],['msg','커밋 메시지 (비우면 자동)']].map(function(x){return '<label>'+x[1]+'<input id="gh52'+x[0]+'" autocomplete="'+(x[0]==='token'?'new-password':'off')+'"'+(x[0]==='token'?' type="password"':'')+' value="'+esc(c[x[0]]||'')+'"></label>'}).join('')+'</div><div class="a52"><button type="button" class="go" data-g="up">🚀 지금 올리기</button><button type="button" data-g="pick">📄 파일 선택해 올리기</button><button type="button" data-g="chk">🔍 현재 배포 버전 확인</button><button type="button" data-g="sale">매출분석에 넣은 토큰 쓰기</button><button type="button" data-g="del" class="del">🗑 토큰 지우기</button><input type="file" id="gh52f" accept=".html,.htm,text/html" hidden></div><div id="gh52s" class="s52"></div><details class="d52"><summary>토큰 만드는 법·주의</summary><div>• GitHub → Settings → Developer settings → Fine-grained tokens → 저장소 product 만 선택 → Contents: Read and write<br>• 토큰은 이 PC 브라우저에만 저장 · 동기화·백업 파일에 안 들어감 · 공용 PC에서는 사용 금지<br>• 저장소보다 옛 버전이거나 다른 도구 파일이면 올리지 않음</div></details>';
+  after.insertAdjacentElement('beforebegin',b);
+  b.addEventListener('click',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-g');if(!a)return;if(a==='up')up();else if(a==='pick')el('gh52f').click();else if(a==='chk')chk();else if(a==='sale'){var t=txt(js('ghCfgV784').token);if(!t)return say('매출분석도구에 저장된 토큰 없음','bad');el('gh52token').value=t;read();say('토큰 가져옴 · product 저장소 권한이 있어야 올라감','ok')}else if(a==='del'){el('gh52token').value='';read();say('토큰 지움','')}});
+  b.addEventListener('change',function(e){if(e.target.id==='gh52f'){var f=e.target.files[0];e.target.value='';if(f)up(f)}else if(e.target.id!=='gh52msg')read()});
+  fold(b,'dbfFold52g',false);last()}
+function boot(){var n=0,t=setInterval(function(){n++;if(el('syncManagementPanel')||n>40){clearInterval(t);ui()}},250);
+  (function go(k){if(!W.bomSyncLoad||!D.documentElement.classList.contains('dbf-main-ready'))return k<60&&setTimeout(function(){go(k+1)},400);setTimeout(auto,linked()?0:1200)})(0);
+  var sb=el('bomSyncBtn');if(sb)new MutationObserver(function(){if(el('gs52t'))ui()}).observe(sb,{childList:true,subtree:true})}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+D.addEventListener('visibilitychange',function(){if(!D.hidden)setTimeout(auto,300)});W.addEventListener('bomSyncApplied',function(){setTimeout(ui,300)});
+setInterval(function(){if(!linked()||via())auto()},120000);
+})();
+</script>
 <script id="v1384-conn">
 /* 동기화 연결 안 된 PC: 도면·담당자 화면에 알리고 바로 연결 */
 (function(){
@@ -31854,27 +32005,29 @@ var b=e.querySelectorAll('button');b[0].onclick=function(){if(window.bomSyncSave
 var K='dbfastec_bom_gsync_v1',URL0='https://script.google.com/macros/s/AKfycbxSlND4ZKOpxISNQMRdV2d-LA5YxXS1BDe0k2TXKq6g7Tfm6PZ1Rse3mp0Nm4ndZXZdiQ/exec';
 function st(){try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return {}}}
 function on(){var s=st();return !!(String(s.url||'').trim()&&String(s.key||'').trim())}
+function ex(){return on()&&window.__lk52&&window.__lk52.need}
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 window.__connected40=on;
 window.__connect40=function(){
+  if(ex()){window.open(location.origin+'/sales/','_blank','noopener');return}
   var o=document.getElementById('cn40');if(o)o.remove();var s=st();o=document.createElement('div');o.id='cn40';o.className='cn40-overlay';
   var n=0;try{n=(JSON.parse(localStorage.getItem('dbfastec_bom_edit_log_v1')||'[]')||[]).length}catch(e){}
-  o.innerHTML='<div class="bx"><h3>동기화 연결<button type="button" aria-label="닫기">×</button></h3><div class="in"><label>서버 주소<input id="cn40u" value="'+esc(s.url||URL0)+'"></label><label>비밀키<input id="cn40k" type="password" autocomplete="off" placeholder="다른 PC의 «단가산정 기준 → 데이터·동기화»에 넣은 값" value="'+esc(s.key||'')+'"></label><label>내 이름<input id="cn40n" placeholder="수정이력·도면 등록자로 표시" value="'+esc(s.user||'')+'"></label><div class="ms" id="cn40m">연결하면 서버 자료로 맞춰짐 · 이 PC에만 있는 담당자는 합쳐짐'+(n&&!s.url?'<br>이 PC에서 고친 기록 '+n+'건 <button type="button" class="nc40-b" id="cn40b">먼저 백업 받기</button>':'')+'</div><button type="button" class="go" id="cn40g">연결하고 자료 받기</button></div></div>';
+  o.innerHTML='<div class="bx"><h3>동기화 연결<button type="button" aria-label="닫기">×</button></h3><div class="in"><div class="lk"><b>매출분석 로그인으로 연결</b><button type="button" id="cn40s">자동 연결</button></div><label>서버 주소<input id="cn40u" value="'+esc(s.url||URL0)+'"></label><label>비밀키<input id="cn40k" type="password" autocomplete="off" placeholder="다른 PC의 «단가산정 기준 → 데이터·동기화»에 넣은 값" value="'+esc(s.key||'')+'"></label><label>내 이름<input id="cn40n" placeholder="수정이력·도면 등록자로 표시" value="'+esc(s.user||'')+'"></label><div class="ms" id="cn40m">연결하면 서버 자료로 맞춰짐 · 이 PC에만 있는 담당자는 합쳐짐'+(n&&!s.url?'<br>이 PC에서 고친 기록 '+n+'건 <button type="button" class="nc40-b" id="cn40b">먼저 백업 받기</button>':'')+'</div><button type="button" class="go" id="cn40g">연결하고 자료 받기</button></div></div>';
   document.body.appendChild(o);var q=function(i){return document.getElementById(i)},m=q('cn40m');function ms(t,c){m.textContent=t;m.className='ms '+(c||'')}
   o.querySelector('h3 button').onclick=function(){o.remove()};var bk=q('cn40b');if(bk)bk.onclick=function(){try{window.exportJson()}catch(e){ms('백업 실패 · '+e.message,'bad')}};
-  (s.key?q('cn40n'):q('cn40k')).focus();
+  (s.key?q('cn40n'):q('cn40k')).focus();q('cn40s').onclick=async function(){var b=this;b.disabled=true;var r=await window.__lk52.link(function(t){ms(t,/실패|없음/.test(t)?'bad':'')});b.disabled=false;if(r){ms('✓ 연결 완료','ok');paint();setTimeout(function(){o.remove()},900)}};
   q('cn40g').onclick=async function(){
     var u=q('cn40u').value.trim(),k=q('cn40k').value.trim(),n=q('cn40n').value.trim(),b=this;if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return ms('서버 주소는 https://script.google.com/…/exec 모양이어야 함','bad');if(!k)return ms('비밀키 입력 필요','bad');if(!n)return ms('이름 입력 필요','bad');
     b.disabled=true;ms('서버 확인 중… (첫 연결은 10초 넘게 걸릴 수 있음)');
     try{var r=await fetch(u+'?action=drawing_auth_status&key='+encodeURIComponent(k)+'&_t='+Date.now(),{cache:'no-store'}),d;try{d=JSON.parse(await r.text())}catch(e){throw new Error('서버 주소가 맞지 않거나 접근 권한이 없음')}if(!d.ok)throw new Error(d.error||'연결 실패');
       var x=st();x.url=u;x.key=k;x.user=n;x.auto=true;localStorage.setItem(K,JSON.stringify(x));[['bomGsUrl',u],['bomGsKey',k],['bomGsUser',n]].forEach(function(p){var e=q(p[0]);if(e)e.value=p[1]});var a=q('bomGsAuto');if(a)a.checked=true;if(window.saveBomSyncInputs)window.saveBomSyncInputs();
-      ms('자료 받는 중…');var ok=await window.bomSyncLoad(false);if(!ok){var e2=q('bomSyncStatus');throw new Error(e2&&e2.textContent||'자료를 받지 못함')}
+      ms('자료 받는 중…');await window.__first52();var ok=await window.bomSyncLoad(false);if(!ok){var e2=q('bomSyncStatus');throw new Error(e2&&e2.textContent||'자료를 받지 못함')}
       ms('✓ 연결 완료','ok');paint();setTimeout(function(){o.remove()},900);
       try{if(window.refreshDrawingFilesV79)window.refreshDrawingFilesV79()}catch(e){}if(document.getElementById('v1326-account-overlay'))window.openDrawingShareAccountsV1326();
     }catch(e){ms('연결 실패 · '+(e&&e.message||e),'bad')}finally{b.disabled=false}}
 };
-function paint(){var c=on();['view-draw','view-drawowner'].forEach(function(v){var w=document.getElementById(v);if(!w||v!=='view-draw'&&w.closest('#view-draw'))return;var e=w.querySelector(':scope>.nc40');if(c){if(e)e.remove();return}if(e)return;e=document.createElement('div');e.className='nc40';e.innerHTML='이 PC는 동기화 연결 안 됨<span>도면 파일·담당자·공유계정이 이 PC에 있는 것만 보임</span><button type="button" class="nc40-b">동기화 연결</button>';e.lastChild.onclick=window.__connect40;w.insertBefore(e,w.firstChild)})}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();setTimeout(paint,1500);window.addEventListener('storage',function(e){if(e.key===K)paint()});window.addEventListener('bomSyncApplied',paint);
+function paint(){var c=on()&&!ex(),q=ex()?'매출분석 로그인 만료<span>동기화 멈춤 · 매출분석도구에 다시 로그인하면 이어짐</span>':'이 PC는 동기화 연결 안 됨<span>매출분석도구에 로그인하면 자동 연결 · 지금은 이 PC에 있는 도면·담당자만 보임</span>';['view-draw','view-drawowner'].forEach(function(v){var w=document.getElementById(v);if(!w||v!=='view-draw'&&w.closest('#view-draw'))return;var e=w.querySelector(':scope>.nc40');if(c){if(e)e.remove();return}if(e&&e.__q===q)return;if(e)e.remove();e=document.createElement('div');e.className='nc40';e.__q=q;e.innerHTML=q+'<button type="button" class="nc40-b">동기화 연결</button>';e.lastChild.onclick=window.__connect40;w.insertBefore(e,w.firstChild)})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();setTimeout(paint,1500);window.addEventListener('storage',function(e){if(e.key===K)paint()});window.addEventListener('bomSyncApplied',paint);window.__nc40=paint;
 })();
 </script>
 <style id="v1386-left">#view-quick .quick-step-table td input:is(.q89-proc,.q89-gubun,.q89-part,.q89-equip){text-align:left!important}</style>
