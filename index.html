@@ -23,7 +23,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 <script>window.__buyMap=function(){var m={},b=null;try{m=JSON.parse(localStorage.getItem("dbfastec_bom_purchase_prices_v1")||"{}")||{}}catch(e){}try{b=BASE.buyPrices}catch(e){}if(b)Object.keys(b).forEach(function(k){if(Number(b[k])>0)m[k]=Number(b[k]);else delete m[k]});try{var a=BASE.buyAuto;if(a)for(var q in a)if(!m[q]&&a[q]&&a[q].p>0)m[q]=a[q].p}catch(e){}return m};</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script>window.APP_BUILD='v1388';</script>
+<script>window.APP_BUILD='v1389';</script>
 <script id="v1350-ls-read-cache">
 /* 같은 저장자료(수백 KB~1.5MB)를 제품 901개마다 다시 풀어 읽어 화면이 멈추던 것 방지.
    __lsr(키,기본값) = 읽기 전용 공용 객체. 받은 쪽에서 고치지 말 것(고칠 때는 각 블록의 read 사용) */
@@ -217,12 +217,12 @@ html.dbf-main-ready #dbfFullPageLoader{opacity:0!important;visibility:hidden!imp
 <style id="v1336-version-first-paint-lock-style">
 /* 로딩 중 누적 구버전 스크립트가 버전 문구를 순차 변경해도 화면에는 최종 버전만 표시 */
 html body header #bomUserVersionWrap #bomAppVer{font-size:12px!important;white-space:nowrap!important}
-html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.8'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
+html body header #bomUserVersionWrap #bomAppVer::before{content:'버전 v138.9'!important;font-size:12px!important;font-weight:600!important;color:#94a3b8!important;white-space:nowrap!important}
 </style>
 <script id="v1336-browser-title-first-lock-script">
 (function(){
   'use strict';
-  var FINAL_VERSION='v138.8';
+  var FINAL_VERSION='v138.9';
   var FINAL_TITLE='제품별 제조원가 관리';
   window.__DBF_FINAL_VERSION=FINAL_VERSION;
   window.__DBF_FINAL_TITLE=FINAL_TITLE;
@@ -1916,12 +1916,12 @@ header .tabs #tab-dashboard.on{
 <button hidden id="salesImportBtn" onclick="document.getElementById('salesExcelInput').click()" title="거래처·제품·공용/전용/비규격 구분을 불러옵니다" type="button">📥 매출 엑셀</button>
 <button id="bomEditLogBtn" onclick="if(window.openBomEditLog){window.openBomEditLog()}" title="BOM 프로그램 수정이력" type="button">🕘 수정이력</button>
 <button id="bomSyncBtn" onclick="if(window.bomSyncSave){window.bomSyncSave(false)}" title="현재 변경사항을 구글시트에 즉시 저장·병합" type="button"><span class="sync-main">🔄 동기화</span><span class="sync-time"> · 미실행</span></button>
-<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.8</span></span>
+<span id="bomUserVersionWrap"><span class="bom-user-name">사용자 · 사용자 미등록</span><span class="bom-app-version" id="bomAppVer">버전 v138.9</span></span>
 <script id="v1336-visible-version-first-lock-script">
 (function(){
   'use strict';
   var el=document.getElementById('bomAppVer');if(!el)return;
-  var FIXED='버전 v138.8';
+  var FIXED='버전 v138.9';
   var desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   if(!desc||!desc.get||!desc.set)return;
   try{
@@ -1931,7 +1931,7 @@ header .tabs #tab-dashboard.on{
       get:function(){return desc.get.call(el)},
       set:function(v){if(String(v||'')!==FIXED)window.__dbfBlockedVersionWrites=(window.__dbfBlockedVersionWrites||0)+1;return FIXED}
     });
-    el.setAttribute('data-version-locked','v138.8');
+    el.setAttribute('data-version-locked','v138.9');
   }catch(e){}
 })();
 </script>
@@ -12401,7 +12401,7 @@ button[class*="reset" i]:hover{
     var table=document.querySelector('#view-price table.ptbl');
     if(table){
       var cg=table.querySelector('colgroup');if(!cg){cg=document.createElement('colgroup');table.insertBefore(cg,table.firstChild);}cg.innerHTML='<col class="pv58-proc"><col class="pv58-mode"><col class="pv58-basis"><col class="pv58-factor"><col class="pv58-unit"><col class="pv58-rate"><col class="pv58-flat"><col class="pv58-st"><col class="pv58-hour"><col class="pv58-ref"><col class="pv58-use"><col class="pv58-act">';
-      var hr=table.querySelector('thead tr');if(hr)hr.innerHTML='<th>공정명</th><th>산정방식</th><th>공정별 산정식</th><th class="num">기준변수</th><th>변수단위</th><th class="num">임율(원/시간)</th><th class="num">단위단가(원)</th><th class="num">평균 S/T(초)</th><th class="num">시간/수량(개/h)</th><th class="num">참고단가(시간)</th><th class="num">사용건</th><th></th>';
+      var hr=table.querySelector('thead tr');if(hr)hr.innerHTML='<th>공정명</th><th>산정방식</th><th>공정별 산정식</th><th class="num">기준변수</th><th>변수단위</th><th class="num">임율<span style="white-space:nowrap">(원/시간)</span></th><th class="num">단위단가(원)</th><th class="num">평균 S/T(초)</th><th class="num">시간/수량(개/h)</th><th class="num">참고단가(시간)</th><th class="num">사용건</th><th></th>';
     }
     var body=id('pricebody');if(!body)return;
     body.innerHTML=all.map(function(proc){
@@ -32195,5 +32195,26 @@ function set(n){lim=n;if(!st){st=D.createElement('style');D.head.appendChild(st)
 function more(){busy=0;var b=body();if(!b||b.rows.length<=lim)return;var r=b.rows[lim-1];if(!r||!b.offsetHeight)return;if(r.getBoundingClientRect().top<innerHeight+900)set(lim+200)}
 D.addEventListener('scroll',function(){if(!busy)busy=requestAnimationFrame(more)},{passive:true,capture:true});
 D.addEventListener('input',function(e){if(e.target&&e.target.id==='salesSearch')set(120)},true);D.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#view-saleslink th,#tab-saleslink'))set(120)},true)})();</script>
+<style id="v1389-pcol">
+html body:not(#_) #view-price .ptbl{min-width:1400px!important}
+html body:not(#_) #view-price .ptbl col.pv58-proc{width:118px!important}
+html body:not(#_) #view-price .ptbl col.pv58-mode{width:122px!important}
+html body:not(#_) #view-price .ptbl col.pv58-basis{width:auto!important}
+html body:not(#_) #view-price .ptbl col.pv58-factor{width:92px!important}
+html body:not(#_) #view-price .ptbl col.pv58-unit{width:92px!important}
+html body:not(#_) #view-price .ptbl col.pv58-rate{width:92px!important}
+html body:not(#_) #view-price .ptbl col.pv58-st{width:92px!important}
+html body:not(#_) #view-price .ptbl col.pv58-hour{width:104px!important}
+html body:not(#_) #view-price .ptbl col.pv58-flat{width:106px!important}
+html body:not(#_) #view-price .ptbl col.pv58-ref{width:100px!important}
+html body:not(#_) #view-price .ptbl col.pv58-use{width:108px!important}
+html body:not(#_) #view-price .ptbl col.pv58-act{width:52px!important}
+html body:not(#_) #view-price .ptbl thead th{white-space:normal!important;word-break:keep-all!important;line-height:1.35!important;vertical-align:middle!important}
+html body:not(#_) #view-price .ptbl tbody input.p-factor{width:50px!important}
+html body:not(#_) #view-price .ptbl tbody input.p-rate{width:56px!important}
+html body:not(#_) #view-price .ptbl tbody input.p-flat{width:52px!important;flex:0 0 52px!important}
+html body:not(#_) #view-price .ptbl tbody :is(input.p-factor,input.p-rate,input.p-flat){min-width:0!important;padding-left:3px!important;padding-right:4px!important;box-sizing:border-box!important}
+html body:not(#_) #view-price .ptbl .p-flat-wrap{min-width:0!important;gap:4px!important}
+</style>
 </body>
 </html>
